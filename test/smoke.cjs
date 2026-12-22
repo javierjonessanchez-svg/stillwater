@@ -3,7 +3,7 @@ const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),
 const shots=process.env.SHOTS;
 (async()=>{
  const srv=spawn('node',[path.join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:4199}});await new Promise(r=>srv.stdout.once('data',r));
- const b=await chromium.launch(),ctx=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined}),p=await ctx.newPage(),errs=[];let n=0;
+ const b=await chromium.launch(),ctx=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined}),_=await ctx.addInitScript(()=>{globalThis.STILLWATER_TEST={url:''}}),p=await ctx.newPage(),errs=[];let n=0;
  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
  const ok=(c,m)=>{assert(c,m);n++;console.log('ok',m)},snap=async s=>shots&&p.screenshot({path:`${shots}/${s}.png`,scale:'css'});
  const cur=()=>p.evaluate(()=>{const f=document.querySelector('#feed');return f.children[Math.round(f.scrollTop/f.clientHeight)]?.dataset.id});

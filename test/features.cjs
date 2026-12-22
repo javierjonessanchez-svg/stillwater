@@ -2,7 +2,7 @@
 const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs'),assert=require('assert'),shots=process.env.SHOTS;
 (async()=>{
  const srv=spawn('node',[path.join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:4197}});await new Promise(r=>srv.stdout.once('data',r));const H='http://localhost:4197/';
- const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined,permissions:['clipboard-read','clipboard-write']}),p=await c.newPage();p.setDefaultTimeout(8000);let n=0;const errs=[],ok=(x,m)=>{assert(x,m);n++;console.log('ok',m)};p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+ const b=await chromium.launch(),c=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined,permissions:['clipboard-read','clipboard-write']}),_=await c.addInitScript(()=>{globalThis.STILLWATER_TEST={url:''}}),p=await c.newPage();p.setDefaultTimeout(8000);let n=0;const errs=[],ok=(x,m)=>{assert(x,m);n++;console.log('ok',m)};p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
  const snap=s=>shots&&p.screenshot({path:`${shots}/f-${s}.png`,scale:'css'}),w=ms=>p.waitForTimeout(ms),cur=()=>p.evaluate(()=>{const f=document.querySelector('#feed');return f.children[Math.round(f.scrollTop/f.clientHeight)]?.dataset.id}),st=()=>p.evaluate(()=>JSON.parse(localStorage.stillwater));
  try{
  await p.goto(H);await p.click('[data-p="JHN.1.1"]');await w(700);

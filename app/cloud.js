@@ -1,6 +1,6 @@
 // A small Supabase client: sign-in and database calls. The session stays on this device.
 import {SUPABASE_URL,SUPABASE_KEY} from './config.js';
-const URL_=(globalThis.STILLWATER_TEST?.url||SUPABASE_URL).replace(/\/+$/,''),KEY=globalThis.STILLWATER_TEST?.key||SUPABASE_KEY,SK='stillwater-session';
+const URL_=(globalThis.STILLWATER_TEST?.url??SUPABASE_URL).replace(/\/+$/,''),KEY=globalThis.STILLWATER_TEST?.key||SUPABASE_KEY,SK='stillwater-session';
 export const pub={api:URL_,pub:KEY};
 export const enabled=!!(URL_&&KEY);
 let ses=null;const load=()=>{try{ses=JSON.parse(localStorage.getItem(SK))}catch{ses=null}return ses};load();

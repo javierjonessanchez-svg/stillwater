@@ -1,4 +1,4 @@
-const SHELL='shell-6',DATA='data-2';
+const SHELL='shell-7',DATA='data-2';
 const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','scene.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/pool.json','data/psalm_titles.json',
  ...['latin-400-normal','latin-400-italic','latin-500-normal'].map(f=>`fonts/alegreya-${f}.woff2`),...['400','500','700'].map(w=>`fonts/alegreya-sans-latin-${w}-normal.woff2`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
