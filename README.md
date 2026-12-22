@@ -12,7 +12,7 @@ The Bible, one verse per screen, with classic commentary and Greek and Hebrew st
 Phones need an `https://` address. Any free static host works. Publish the `app` folder:
 
 - **Netlify Drop (quickest):** sign in, open https://app.netlify.com/drop and drag in the `app` folder.
-- **GitHub Pages:** make the repository public, set Settings > Pages > Source to "GitHub Actions", then run the "Publish" action.
+- **GitHub Pages:** make the repository public, set Settings > Pages > Source to "GitHub Actions", and every push to `main` publishes by itself.
 
 Then open the address on each phone:
 
