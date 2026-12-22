@@ -110,13 +110,14 @@ function slide(x){
   el.append(inn);x.el=el;x.inn=inn;return el}
 /* For You, themes and saved verses: one painted scene each */
 const T3=()=>S.look==='night';
+const facing=x=>!!x.card?.nd||S.mode==='theme'&&/^need:/.test(S.theme);
 function card(x){
   const c=x.card||{kind:'verse',topics:[]},el=document.createElement('article'),p=toneOf(x.mood),w=c.w,main=c.kind==='quote'?`“${c.q}”`:x.t;el.className='v s k-'+c.kind;el.dataset.id=x.id;
   el.style.background=`linear-gradient(${p[0]},${p[1]} 38%,${p[2]} 66%,${p[5]} 66.5%)`;
   const size=SIZES.find(s=>main.length<=s[0])[1]*.96;
   el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="in">${special(c)??(w?`<p class="gk" lang="${w[0][0]==='H'?'he':'el'}">${esc(w[1])}</p><p class="say">${esc(w[2])}</p><p class="t" style="--fs:1.7rem">${esc(w[3])}</p><p class="def1">${esc(w[4].replace(/[;,:]\s*(abstractly|figuratively|literally|specially|by implication|concretely|generally|properly)\W*$/i,''))}.</p>`:`<p class="t" style="--fs:${size}rem"><span${S.hl[x.id]?.[0]&&c.kind==='verse'?` class="hl${S.hl[x.id][0]}"`:''}>${esc(main)}</span></p>${c.kind==='quote'?`<p class="say">${esc(AUTHORS[c.a]?.[0]||'')}</p>`:''}`)}</div>
   <div class="cap"><button class="ref">${esc(human(x.id))}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>${['verse','story','again','rest'].includes(c.kind)?'':`<p class="under">${esc(x.t)}</p>`}</div>`;
-  el.querySelector('.ref').onclick=e=>{e.stopPropagation();react(x,'context');goTo(x.id)};
+  el.querySelector('.ref').onclick=e=>{e.stopPropagation();react(x,'context');goTo(x.id,facing(x))};
   x.el=el;x.inn=el.querySelector('.in');x.painted=false;wire(x,c);return el}
 const fs1=(t,k=1)=>SIZES.find(s=>t.length<=s[0])[1]*k;
 /* cards that aren't a plain verse. Returns nothing for the kinds card() already draws. */
@@ -220,21 +221,22 @@ function settle(first){
   if(moved||first){
     const last=B[x.b].ch[x.c-1];document.querySelector('meta[name=theme-color]').content=x.mood?toneOf(x.mood)[0]:mix(tone(x.b)[0],[0,0,0],0);
     if(x.mood)root.style.setProperty('--bg',toneOf(x.mood)[1]);
-    if(S.mode==='order'){S.pos=x.id;if(x.v>=last&&!first){(S.read[x.b]??={})[x.c]=1;planRead(x.b,x.c)}}else S.tpos=x.n;
+    if(S.mode==='order'){if(quiet);else{S.pos=x.id;if(x.v>=last&&!first){(S.read[x.b]??={})[x.c]=1;planRead(x.b,x.c)}}}else S.tpos=x.n;
     save(!first&&S.mode!=='foryou');if(!x.mood)study(x.b,x.c).catch(()=>{});if(playing&&!first)speak()}
   if(x.mood)paintNear(i);alive();resumeLive();
   const near=list.cards?3:9,far=list.cards?5:13;
   if(!busy&&!first&&((i<near&&win[0].n>0)||(i>win.length-far&&win.at(-1).n<list.len-1)))build(x.n,true)}
 const step=d=>feed.scrollBy({top:d*H,behavior:calm.matches?'auto':'smooth'});
-async function openFeed(mode,at,theme=S.theme){ // only switch once the new verses have loaded
+async function openFeed(mode,at,theme=S.theme,q=false){ // only switch once the new verses have loaded
   const was=[S.mode,S.theme,list];leave();cur=null;
   if(mode==='foryou'&&!deck)try{const[p,feedX,meaning,sr]=await Promise.all([get('pool.json'),...['feed.json','meaning.json','sermons.json'].map(f=>get(f).catch(()=>null))]);await Promise.all((sr||[]).map(async q=>{q.t=await verse(q.ref,'bsb').catch(()=>'')}));
     const by=new Map(p.v.map(x=>[x[0],x]));deck=rank.cards(p,{feed:feedX,meaning,sermons:sr?.filter(q=>q.t),needs:await Promise.all(S.about.needs.map(async id=>({id,...NEEDS[id],v:await Promise.all(NEEDS[id].refs.map(async q=>[q,await verse(q,'bsb').catch(()=>'')]))}))),pray:Object.keys(THEMES).filter(t=>PRAY[t]).map(t=>{const v=by.get(PRAYREF[t]);return v&&[t,v[0],v[1],PRAY[t].honest]}).filter(Boolean)});S.fy||=rank.fresh()}catch{toast('For You needs the internet once. Opening your Bible instead.',3600);mode='order'}
-  S.mode=mode;S.theme=theme;list=makeList();stop();document.body.classList.toggle('fy',mode!=='order'&&S.mode!=='order');
+  S.mode=mode;S.theme=theme;quiet=q;list=makeList();stop();document.body.classList.toggle('fy',mode!=='order'&&S.mode!=='order');
   if(S.mode==='order'&&!valid(S.pos))S.pos='JHN.1.1';
   const ok=await build(S.mode==='order'?toGlobal(parse(typeof at==='string'?at:S.pos)):Math.min(+at||0,list.len-1));
   if(ok===false&&was[2]){[S.mode,S.theme,list]=was;save(false)}document.body.classList.toggle('fy',S.mode!=='order');tabs();sound();return ok}
-function goTo(id){closeSheet();openFeed('order',id)}
+/* quiet: opened from something private, so it isn't kept as the place friends see. It ends when the Bible is opened any other way */
+let quiet=false;function goTo(id,q=false){closeSheet();openFeed('order',id,S.theme,q)}
 new ResizeObserver(()=>{const h=feed.clientHeight;if(!h||h===H)return;H=h;if(win.length&&cur){win.forEach(x=>{x.fitted=false;x.keyed=false;x.el=null});const n=cur.n;win=[];build(n)}}).observe(feed);
 
 /* ---------- time, goal ---------- */
@@ -285,8 +287,8 @@ const slideIn=d=>{if(!calm.matches)for(const e of[body,$('#sheetTitle')])e.anima
 /* the tab bar */
 function tabs(){const on=!sheet.hidden&&sheet.dataset.tab||(S.mode==='order'?'bible':'foryou');document.querySelectorAll('#tabbar button').forEach(b=>b.dataset.tab===on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const pg=!sheet.hidden&&sheet.classList.contains('page');document.body.classList.toggle('paged',pg);document.body.classList.toggle('sheeted',!sheet.hidden)}
 function openTab(t){const at=!sheet.hidden&&sheet.dataset.tab;if(at===t)return stack.length>1?(stack.length=1,show(),slideIn(-1)):body.scrollTo({top:0,behavior:'smooth'});
-  if(t==='foryou'||t==='bible'){const want=t==='bible'?'order':'foryou';if(at||!sheet.hidden){closeSheet();if(S.mode===want)return}
-    if(S.mode===want)return t==='bible'?openWhere():step(1);return openFeed(want,want==='foryou'?fyAt:undefined)}
+  if(t==='foryou'||t==='bible'){const want=t==='bible'?'order':'foryou';if(at||!sheet.hidden){closeSheet();if(S.mode===want&&!(quiet&&t==='bible'))return}
+    if(S.mode===want&&!(quiet&&t==='bible'))return t==='bible'?openWhere():step(1);return openFeed(want,want==='foryou'?fyAt:undefined)}
   if(!sheet.hidden)hideSheet();stop();page=t;({home:openHome,friends:()=>friends()})[t]();page=null}
 $('#tabbar').onclick=e=>{const b=e.target.closest('button');if(b)openTab(b.dataset.tab)};
 let srm=null,viewNo=0;const guard=()=>{const n=viewNo;return()=>n===viewNo&&!sheet.hidden};
@@ -522,12 +524,12 @@ function openTaste(){open('Your For You feed',()=>{S.fy||=rank.fresh();const w=O
   put(`<p>It learns from what you like, save, share, study, and how long you stay. One card in five is something different on purpose, because a good feed shouldn’t only show you what you already enjoy.</p>
   <h3>Showing more of</h3>${up.length?chip(up):'<p class="mute">Nothing yet. Keep scrolling.</p>'}<h3>Showing less of</h3>${dn.length?chip(dn):'<p class="mute">Nothing yet.</p>'}${w.length?'<p class="mute">Tap one to forget it.</p>':''}
   <h3>Add a topic</h3><div class="chips">${[...new Set([...Object.keys(THEMES),'Faith','Creation','Justice','Salvation','Joy','Courage','Humility','Holy Spirit'])].filter(t=>!(S.fy.w['topic:'+t]>.08)).map(t=>`<button data-add="${t}">${t}</button>`).join('')}</div>
-  <p class="mute">This stays on your phone${cloud?', and in your own backup if you sign in':''}. Friends never see it.</p><button class="link" id="fr">Start over</button>`);
+  <p class="mute">This stays on your phone. It isn’t in your account, and friends never see it.</p><button class="link" id="fr">Start over</button>`);
   const redo=()=>{S.fy.at=Date.now();save();if(fyList)fyList.cards.length=Math.min(fyList.cards.length,fyAt+1);if(S.mode==='foryou'&&cur)build(cur.n,true);show()};
   bind('[data-k]',b=>{delete S.fy.w[b.dataset.k];redo()});bind('[data-add]',b=>{S.fy.w['topic:'+b.dataset.add]=.8;redo()});bind('#fr',()=>{if(confirm('Forget everything For You has learned?')){S.fy=rank.fresh();redo()}})},true)}
 function openCard(){stop();const x=cur,c=S.mode==='foryou'&&x.card;open(human(x.id),()=>{
   put((c?`<p class="mute">${esc(rank.why(S.fy,c))}</p>`:'')+menu([['context','Read it in its chapter',''],['listen','Listen',''],...(c?[['less','Less like this','']]:[])]));
-  bind('[data-m]',b=>({context:()=>{react(x,'context');goTo(x.id)},listen:()=>{react(x,'listen');closeSheet();play()},less:()=>{react(x,'less');closeSheet();toast('You’ll see less like this');setTimeout(()=>step(1),350)}})[b.dataset.m]())})}
+  bind('[data-m]',b=>({context:()=>{react(x,'context');goTo(x.id,facing(x))},listen:()=>{react(x,'listen');closeSheet();play()},less:()=>{react(x,'less');closeSheet();toast('You’ll see less like this');setTimeout(()=>step(1),350)}})[b.dataset.m]())})}
 function openShare(){stop();const x=cur;open('Share',()=>{put(menu([['image','As a picture',''],['copy','As text','']]));bind('[data-m]',b=>{react(x,'share');b.dataset.m==='image'?shareImage():shareText(x.card?.kind==='quote'?`“${x.card.q}”\n${AUTHORS[x.card.a][0]}, on ${human(x.id)}\n${home()}#${x.id}`:`${x.t}\n${human(x.id)} (${x.tr||S.tr.toUpperCase()})\n${home()}#${x.id}`)})})}
 function openTopics(){open('What to scroll',()=>{put(`<div class="gal"><button class="topic big" data-th="For You"><canvas aria-hidden="true"></canvas><span>For You</span></button>${Object.keys(THEMES).map(t=>tile(t)).join('')}${Object.keys(S.saved).length?tile('Saved verses'):''}</div>`);
   paintTiles();bind('[data-th]',b=>{const t=b.dataset.th;if(t==='For You'){closeSheet();if(S.mode!=='foryou')openFeed('foryou',fyAt)}else if(t==='Saved verses'){closeSheet();openFeed('saved')}else theme(t)})})}

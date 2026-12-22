@@ -17,12 +17,15 @@ create index if not exists requests_group on public.requests(group_id,day desc);
 create table if not exists public.request_prayed(
   request_id uuid not null references public.requests on delete cascade, user_id uuid not null references public.profiles on delete cascade,
   primary key(request_id,user_id));
--- what friends see of your character
-alter table public.profiles add column if not exists card jsonb check(card is null or octet_length(card::text)<=2000);
+-- your character, if you choose to show it. Same rule as your reading: only people in your groups, never someone you've blocked, and nobody at all while your reading is hidden.
+alter table public.profiles drop column if exists card;
+create table if not exists public.cards(user_id uuid primary key references public.profiles on delete cascade,card jsonb not null check(octet_length(card::text)<=1000));
 
 alter table public.study_done enable row level security;alter table public.requests enable row level security;alter table public.request_prayed enable row level security;
 revoke all on public.study_done,public.requests,public.request_prayed from anon,authenticated,public; -- only through the functions below
-grant update(card) on public.profiles to authenticated;
+alter table public.cards enable row level security;revoke all on public.cards from anon,authenticated,public;grant select,insert,update,delete on public.cards to authenticated;
+drop policy if exists mine on public.cards;create policy mine on public.cards for all to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
+drop policy if exists friends on public.cards;create policy friends on public.cards for select to authenticated using(app.together(user_id) and app.shares(user_id) and not app.blocked(user_id));
 
 create or replace function public.start_study(g uuid,study text,start date) returns void language plpgsql security definer set search_path='' as $$
 begin

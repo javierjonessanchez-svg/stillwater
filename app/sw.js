@@ -1,4 +1,4 @@
-const SHELL='shell-13',DATA='data-3';
+const SHELL='shell-14',DATA='data-3';
 const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','needs.js','studies.js','share.js','day.js','sermons.js','music.js','scene.js','season.js','live.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/meaning.json','data/sermons.json','data/feed.json','data/studies.json','data/share.json','data/pool.json','data/psalm_titles.json',
  ...['latin-400-normal','latin-400-italic','latin-500-normal'].map(f=>`fonts/alegreya-${f}.woff2`),...['400','500','700'].map(w=>`fonts/alegreya-sans-latin-${w}-normal.woff2`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));

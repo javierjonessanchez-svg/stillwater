@@ -2,7 +2,7 @@
 import test from 'node:test';import assert from 'node:assert';import{execSync}from'child_process';
 const U=process.env.SB||'http://localhost:4400',K=process.env.KEY||'anon',day=new Date().toISOString().slice(0,10);
 const req=async(p,t,m='GET',b)=>{const r=await fetch(U+p,{method:m,headers:{apikey:K,...(t?{authorization:'Bearer '+t}:{}),'content-type':'application/json'},body:b?JSON.stringify(b):undefined});const x=await r.text();return{s:r.status,d:x?JSON.parse(x):null}};
-const mk=async n=>{const r=await req('/auth/v1/signup',null,'POST',{email:`${n}${Date.now()}${Math.random().toString(36).slice(2)}@example.com`,password:'correct horse battery'}),t=r.d.access_token,id=r.d.user.id;await req('/rest/v1/profiles',t,'POST',{id,name:n});return{id,run:(f,b)=>req('/rest/v1/rpc/'+f,t,'POST',b),get:q=>req('/rest/v1/'+q,t),patch:(q,b)=>req('/rest/v1/'+q,t,'PATCH',b)}};
+const mk=async n=>{const r=await req('/auth/v1/signup',null,'POST',{email:`${n}${Date.now()}${Math.random().toString(36).slice(2)}@example.com`,password:'correct horse battery'}),t=r.d.access_token,id=r.d.user.id;await req('/rest/v1/profiles',t,'POST',{id,name:n});return{id,run:(f,b)=>req('/rest/v1/rpc/'+f,t,'POST',b),get:q=>req('/rest/v1/'+q,t),post:(q,b)=>req('/rest/v1/'+q,t,'POST',b),patch:(q,b)=>req('/rest/v1/'+q,t,'PATCH',b)}};
 const no=r=>assert(r.s>=400,JSON.stringify(r));
 test('group plans and prayer',async()=>{const[a,b,c]=await Promise.all(['Ana','Ben','Cruz'].map(mk)),g=(await a.run('create_group',{name:'T',week:5,pact:''})).d,code=(await a.get('invites?select=code')).d[0].code;await b.run('join_group',{code});
  // plans
@@ -17,5 +17,7 @@ test('group plans and prayer',async()=>{const[a,b,c]=await Promise.all(['Ana','B
  no(await a.run('close_request',{request:r,remove:false}));no(await c.run('pray_for',{request:r,yes:true}));assert.equal((await a.run('pray_for',{request:r,yes:true})).s,204);assert.equal((await b.run('prayers',{g})).d.find(x=>x.id===r).count,1);
  if(!process.env.SB){const row=execSync(`psql -h 127.0.0.1 -p 5544 -U postgres -qAt -c "select * from public.requests where id='${r}'"`)+'';assert(!row.includes(b.id)&&!row.includes(key),'even the database doesn’t hold who wrote it')}
  assert.equal((await b.run('close_request',{request:r,remove:false,key})).s,204);assert.equal((await a.run('close_request',{request:r,remove:true})).s,204,'the group’s owner can remove anything');no(await a.run('close_request',{request:r,remove:true}));
- // profile card
- assert.equal((await b.patch(`profiles?id=eq.${b.id}`,{card:{l:3}})).s,204);assert.equal((await a.get(`profiles?select=card&id=eq.${b.id}`)).d[0].card.l,3);assert.equal((await c.get(`profiles?select=card&id=eq.${b.id}`)).d.length,0);no(await b.patch(`profiles?id=eq.${b.id}`,{card:{x:'y'.repeat(3000)}}));await a.patch(`profiles?id=eq.${b.id}`,{card:{l:99}});assert.equal((await b.get(`profiles?select=card&id=eq.${b.id}`)).d[0].card.l,3)});
+ // characters: only people in your groups, and nobody while your reading is hidden or you've blocked them
+ const card=x=>x.get(`cards?select=card&user_id=eq.${b.id}`),n0=async x=>assert.deepEqual((await card(x)).d,[]);await b.patch(`profiles?id=eq.${b.id}`,{share:true});
+ assert.equal((await b.post('cards',{user_id:b.id,card:{l:3}})).s,201);assert.equal((await card(a)).d[0].card.l,3);await n0(c);no(await a.post('cards',{user_id:b.id,card:{l:99}}));await a.patch(`cards?user_id=eq.${b.id}`,{card:{l:99}});assert.equal((await card(a)).d[0].card.l,3);no(await b.patch(`cards?user_id=eq.${b.id}`,{card:{x:'y'.repeat(1500)}}));
+ await b.patch(`profiles?id=eq.${b.id}`,{share:false});await n0(a);await b.patch(`profiles?id=eq.${b.id}`,{share:true});await a.post('blocks',{blocked:b.id});await n0(a)});

@@ -16,7 +16,7 @@ export function social(x){
     if(uid()!==id)return;
     const old=pack(S),before=JSON.stringify(old),o=r?merge(pack(S),pack(clean(r.data))):pack(S),now=JSON.stringify(o);
     Object.assign(S,o);save(false);if(now!==before)refresh(old);
-    if(!r||JSON.stringify(merge(r.data,r.data))!==now)await C.upsert('user_state',{user_id:id,data:o,updated_at:new Date().toISOString()});
+    if(!r||'fy'in r.data/* older versions stored what the feed learned: take it out */||JSON.stringify(merge(r.data,r.data))!==now)await C.upsert('user_state',{user_id:id,data:o,updated_at:new Date().toISOString()});
     await activity()})().finally(()=>busy=null)}
   // the last two weeks, so a day read offline still counts toward the streak
   async function activity(){const o=[],d=new Date();for(let i=0;i<14;i++){const k=dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i,12)),m=Math.max(S.done[k]?1:0,Math.min(1440,Math.floor((i?S.days[k]||0:secsToday())/60))),fin=!!S.done[k];
