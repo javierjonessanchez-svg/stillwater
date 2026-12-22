@@ -81,9 +81,27 @@ few=[]
 def put(i,l):
     few.extend((i,k+1,len(x['n']),bool(x['q'])) for k,x in enumerate(l) if len(x['n'])<2 or not x['q'])
     json.dump(l,open(f'{R}/app/data/studies/{i}.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+# Added to a day: m = a modern teacher's own words with the credit each owner asks for; w = videos; a, c, f, k = the arguments, two sides and checks (tools/answers.py).
+sys.dont_write_bytecode=True;sys.path.insert(0,R+'/tools');import answers
+MOD=json.load(open(R+'/tools/teachers.json',encoding='utf-8'));WATCH=collections.defaultdict(list)
+for l in open(R+'/tools/watch.txt',encoding='utf-8'):
+    if l[0]!='#':
+        k,who,t,v=l.rstrip('\n').split('|');assert re.fullmatch(r'[\w-]{11}',v),l;WATCH[k].append([who,t,v])
+DAYS={f"{s['id']}.{i+1}" for s in out for i in range(len(s['d']))};IDS={s['id'] for s in out}
+assert not (set(MOD)|set(answers.A))-DAYS and not set(WATCH)-DAYS-IDS,((set(MOD)|set(answers.A))-DAYS,set(WATCH)-DAYS-IDS)
+def by(m):
+    if m['type']=='ebook':return '© Desiring God. Website: desiringGod.org'
+    return f"© Ligonier Ministries {m['year']}. Used by permission of Ligonier Ministries."
+def extra(k,x):
+    if k in MOD:
+        m=MOD[k];assert len(m['text'].split())<=250,k;x['m']={**{y:m[y] for y in('who','title','year','url','text')},'by':by(m)}
+    x.update(answers.A.get(k,{}))
+    if k in WATCH:x['w']=WATCH[k]
+    return x
 for s in out:
-    put(s['id'],[study(d[1],d[2],' '.join([d[0],d[3],d[4]]),(s['id'],k+1)) for k,d in enumerate(s['d'])]);s['d']=[[d[0],d[1],d[2],d[4],d[5]] for d in s['d']]
+    put(s['id'],[extra(f"{s['id']}.{k+1}",study(d[1],d[2],' '.join([d[0],d[3],d[4]]),(s['id'],k+1))) for k,d in enumerate(s['d'])]);s['d']=[[d[0],d[1],d[2],d[4],d[5]] for d in s['d']]
 for b in('JAS','PHP','RUT','MRK','JHN','ACT','PRO'):put('b-'+b,[study(b,[[c+1,1,c+1,len(v)]],' '.join(v)[:600]) for c,v in enumerate(book(b))])
 json.dump(out,open(R+'/app/data/studies.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
-F=R+'/app/data/files.json';json.dump(sorted(x for x in json.load(open(F)) if not x.startswith('data/studies') and x!='data/studies.json')+['data/studies.json']+['data/studies/'+x for x in sorted(os.listdir(R+'/app/data/studies'))],open(F,'w'),separators=(',',':'))
+json.dump({'p':answers.P,'g':answers.G,'w':{k:v for k,v in WATCH.items() if k in IDS}},open(R+'/app/data/share.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+F=R+'/app/data/files.json';json.dump(sorted(x for x in json.load(open(F)) if not x.startswith('data/studies') and x not in('data/studies.json','data/share.json'))+['data/share.json','data/studies.json']+['data/studies/'+x for x in sorted(os.listdir(R+'/app/data/studies'))],open(F,'w'),separators=(',',':'))
 print(len(out),'studies',sum(len(s['d']) for s in out),'days; thin:',few)

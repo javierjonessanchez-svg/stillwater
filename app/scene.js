@@ -19,9 +19,9 @@ export const toneOf=m=>P[m];
 export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.devicePixelRatio||1)){
   c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
   let s=hash(id+mood);for(let i=0;i<5;i++)s=s*16807%2147483647;const R=()=>(s=s*16807%2147483647)/2147483647,between=(a,b)=>a+(b-a)*R();
-  const[top,mid,hor,light,far,near]=P[mood],dark=mood==='night'||mood==='storm',L=H*between(.63,.69),sunX=W*between(.18,.82),sunY=dark?H*between(.13,.2):L-H*between(.015,.1);
+  const stars=[];const[top,mid,hor,light,far,near]=P[mood],dark=mood==='night'||mood==='storm',L=H*between(.63,.69),sunX=W*between(.18,.82),sunY=dark?H*between(.13,.2):L-H*between(.015,.1);
   let q=g.createLinearGradient(0,0,0,L);q.addColorStop(0,top);q.addColorStop(.55,mid);q.addColorStop(1,hor);g.fillStyle=q;g.fillRect(0,0,W,L+1);
-  if(mood==='night'||mood==='dawn')for(let i=0;i<(mood==='night'?150:36);i++){g.fillStyle=fade('#ffffff',between(.12,.75)*(mood==='night'?1:.5));g.beginPath();g.arc(W*R(),L*.8*R(),between(.35,1.15),0,7);g.fill()}
+  if(mood==='night'||mood==='dawn')for(let i=0;i<(mood==='night'?150:36);i++){g.fillStyle=fade('#ffffff',between(.12,.75)*(mood==='night'?1:.5));const x=W*R(),y=L*.8*R(),r=between(.35,1.15);if(r>.7&&y<L*.72)stars.push({x,y,r,p:(i*7)%19});g.beginPath();g.arc(x,y,r,0,7);g.fill()}
   const glow=(x,y,r,a)=>{const z=g.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,fade(light,a));z.addColorStop(.35,fade(light,a*.32));z.addColorStop(1,fade(light,0));g.fillStyle=z;g.fillRect(0,0,W,L)};
   glow(sunX,sunY,W*(dark?.5:.85),dark?.3:.55);
   if(mood!=='storm'){const r=W*(dark?.03:.052);g.fillStyle=fade(light,.95);g.beginPath();if(dark&&hash(id)%2){g.arc(sunX,sunY,r,.9,4.5);g.quadraticCurveTo(sunX+r*.05,sunY+r*.05,sunX+r*Math.cos(.9),sunY+r*Math.sin(.9))}else g.arc(sunX,sunY,r,0,7);g.fill()}
@@ -34,10 +34,11 @@ export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.deviceP
     const ridge=x=>{const u=x/W*f;let y=Math.sin(u*3.1+ph[0])*.5+Math.sin(u*7.3+ph[1])*.24;if(mood!=='desert')y+=Math.abs(Math.sin(u*13+ph[2]))*.16+Math.sin(u*31+ph[3])*.05+Math.sin(u*71+ph[1])*.02;return base-Math.max(0,y+.42)*amp};
     const z=g.createLinearGradient(0,base-amp,0,L);z.addColorStop(0,mix(far,near,t*.8));z.addColorStop(1,mix(mix(far,near,t*.8),hor,(1-t)*.42));g.fillStyle=z;g.beginPath();g.moveTo(0,L+1);for(let x=0;x<=W+2;x+=2)g.lineTo(x,ridge(x));g.lineTo(W,L+1);g.fill();ground=ridge;if(deck&&mood!=='sea'&&mood!=='desert')snowRidge(g,W,ridge,t,mix(mix(hor,light,.45),'#eef4fb',.55));
     if(j===n-1&&['forest','mist','dawn','night'].includes(mood)){g.fillStyle=mix(far,near,.92);for(let x=-4;x<W+4;x+=between(2.2,6)){if(Math.sin(x/W*7+ph[2])<-.15)continue;const h=H*between(.012,.036),y=Math.min(L,ridge(x)+3);g.beginPath();g.moveTo(x,y-h);g.lineTo(x+h*.19,y+2);g.lineTo(x-h*.19,y+2);g.fill();if(deck){g.save();g.globalAlpha=.55;g.fillStyle=mix(light,'#eef4fb',.7);g.beginPath();g.moveTo(x,y-h);g.lineTo(x-h*.12,y-h*.3);g.lineTo(x-h*.02,y-h*.45);g.fill();g.restore();g.fillStyle=mix(far,near,.92)}}}}
-  if(deck)dressScene(g,W,H,L,mood,hash(id+'deck'),sunX,near,ground);
+  const live={W,H,L,k,mood,dark,light,hor,near,sunX,stars,deck,pick:hash(id+'deck'),bulbs:[],stars2:[],lamps:[],chimneys:[]}; // what live.js can set moving
+  if(deck)dressScene(g,W,H,L,mood,hash(id+'deck'),sunX,near,ground,live);c.scene=live;
   // the water holds everything above it, upside down and broken into bands
   const D=H-L;g.fillStyle=near;g.fillRect(0,L,W,D);
-  for(let y=0;y<D;y+=1.5){const u=y/D,src=L-y*1.28-1;if(src<0)break;g.drawImage(c,0,src*k,c.width,2*k,Math.sin(y*.42+Math.sin(y*.11)*3)*u*7-u*8,L+y,W+u*16,2)}
+  for(let y=0;y<D;y+=1.5){const u=y/D,src=L-y*1.28-1;if(src<0)break;g.drawImage(c,0,src*k,c.width,2*k,Math.sin(y*.16+Math.sin(y*.05)*2)*u*6-u*8,L+y,W+u*16,2)}
   q=g.createLinearGradient(0,L,0,H);q.addColorStop(0,fade(near,.12));q.addColorStop(.45,fade(near,.5));q.addColorStop(1,fade(near,.93));g.fillStyle=q;g.fillRect(0,L,W,D);
   if(mood!=='storm')for(let i=0;i<70;i++){const u=R()**1.4,w=W*between(.01,.05)*(1+u*2.4);g.fillStyle=fade(light,between(.08,.42)*(1-u));g.fillRect(sunX+(R()-.5)*W*(.05+u*.24)-w/2,L+u*D*.8+1,w,between(.7,1.7))}
   g.fillStyle=fade(light,.22);g.fillRect(0,L-.4,W,.9);

@@ -28,11 +28,16 @@ Keep the same address when you update. Notes and progress belong to the address,
 | To change | Edit |
 |---|---|
 | Theme verse lists | `app/themes.js` |
+| Studies and plans, day by day | `tools/studies.txt`, then run `tools/build_studies.py` |
+| Arguments, both sides, practice conversations | `tools/answers.py`, then the same script |
+| Teachers' excerpts and videos | `tools/teachers.json`, `tools/watch.txt`, then the same script |
 | Links to modern teachers, free books | `app/links.js` |
 | Colours, type | `app/app.css`, and `INK` in `app/app.js` |
 | Behaviour | `app/app.js` |
 
-There is no build step. After changing anything in `app/data`, raise the number in `data-2` in both `app/sw.js` and `app/app.js`.
+Teachers' excerpts come with conditions: keep the app free and without ads, don't change the wording, keep the credit and link, and stay under 250 words from any Ligonier piece ([their policy](https://www.ligonier.org/copyright-policy)). Desiring God's ebooks allow free, unaltered sharing. Everyone else's work is linked, not copied.
+
+There is no build step. After changing anything in `app/data`, raise the number in `data-3` in both `app/sw.js` and `app/app.js`.
 
 Tests: `node --test test/sync.test.mjs`, and `node test/smoke.cjs` (needs Playwright). `test/features.cjs` and `test/regressions.cjs` need only Playwright. `test/groups.test.mjs`, `test/reminders.test.mjs` and `test/accounts.cjs` make throwaway accounts, so point them at a test Supabase project, never your real one. `tools/` holds the scripts that made `app/data` from the original sources; you don't need them to run the app.
 

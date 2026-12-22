@@ -45,3 +45,6 @@ g-together|4|*
 longing|1|*
 longing|2|*
 money|3|*
+x-answer|6|*
+x-answer|3|God’s wisdom does not need to be spoken
+x-share|6|the seed is the word of God
