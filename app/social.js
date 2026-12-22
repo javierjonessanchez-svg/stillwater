@@ -19,7 +19,7 @@ export function social(x){
     if(!r||JSON.stringify(merge(r.data,r.data))!==now)await C.upsert('user_state',{user_id:id,data:o,updated_at:new Date().toISOString()});
     await activity()})().finally(()=>busy=null)}
   // the last two weeks, so a day read offline still counts toward the streak
-  async function activity(){const o=[],d=new Date();for(let i=0;i<14;i++){const k=dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i,12)),m=Math.min(1440,Math.floor((i?S.days[k]||0:secsToday())/60)),fin=!!S.done[k];
+  async function activity(){const o=[],d=new Date();for(let i=0;i<14;i++){const k=dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i,12)),m=Math.max(S.done[k]?1:0,Math.min(1440,Math.floor((i?S.days[k]||0:secsToday())/60))),fin=!!S.done[k];
       if(m)o.push({user_id:uid(),day:k,minutes:m,goal:Math.round(fin?Math.min(S.goal,m):Math.max(S.goal,m+1)),ref:S.pos})}if(o.length)await C.upsert('activity',o)}
   function soon(){if(!uid())return;clearTimeout(timer);timer=setTimeout(()=>sync().catch(()=>{}),8000)}
   document.addEventListener('visibilitychange',()=>{if(uid()){clearTimeout(timer);sync().catch(()=>{})}});
