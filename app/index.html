@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stillwater</title>
+<meta name="description" content="The Bible, one verse at a time, with classic commentary and Greek and Hebrew study.">
+<meta name="theme-color" content="#1F6650">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stillwater">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="water" aria-hidden="true"><svg viewBox="0 0 2400 40" preserveAspectRatio="none"><path d="M0 20 Q150 0 300 20 T600 20 T900 20 T1200 20 T1500 20 T1800 20 T2100 20 T2400 20 V40 H0Z"/></svg></div>
+
+<header id="top">
+  <button id="where" aria-label="Choose a book and chapter"><span id="whereText"></span></button>
+  <button id="goal" aria-label="Today's reading"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle id="goalArc" cx="18" cy="18" r="15" pathLength="100"/></svg><span id="goalText"></span></button>
+  <button id="btnSearch" aria-label="Search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+</header>
+
+<main id="feed" tabindex="0" aria-label="Verses"></main>
+
+<nav id="bar" aria-label="Verse actions">
+  <button data-act="study"><svg class="i" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.500 3.500 4.800v13.500c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500Zm0 0V20"/></svg>Study</button>
+  <button data-act="save" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M6.500 4h11v16L12 15.800 6.500 20Z"/></svg><span>Save</span></button>
+  <button data-act="share"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v7h14v-7"/></svg>Share</button>
+  <button data-act="play" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path class="pl" d="M8 5v14l11-7Z"/><path class="pa" d="M9 5v14M15 5v14"/></svg><span>Listen</span></button>
+  <button data-act="more"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>More</button>
+</nav>
+
+<div id="scrim" hidden></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <div id="grab" aria-hidden="true"></div>
+  <div class="sheetHead"><button id="back" aria-label="Back" hidden><svg class="i" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="sheetTitle"></h2><button id="close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div id="tabs" role="tablist" hidden></div>
+  <div id="body"></div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="welcome" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
