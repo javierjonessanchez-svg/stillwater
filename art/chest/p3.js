@@ -4,7 +4,7 @@ const GRAV=900;
 const spray=(n,f)=>Array.from({length:n},(_,i)=>f(i,n));
 const flying=(p,t)=>{const e=(1-exp(-p.k*t))/p.k;return[p.x+p.vx*e,p.y+p.vy*e+p.g*(t-e)/p.k]}; // thrown, slowed by air, falling at a steady pace
 const spr=(g,s,x,y,r,a)=>{if(a<=.004||r<=.2)return;g.globalAlpha=a>1?1:a;g.drawImage(s,x-r,y-r,r*2,r*2)};
-const oval=(g,x,y,rx,ry,w,c,a)=>{if(a<=.004||rx<=0)return;g.globalAlpha=min(1,a);g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.stroke()};
+const oval=(g,x,y,rx,ry,w,c,a)=>{if(a<=.004||rx<=0)return;g.strokeStyle=c;for(const[k,o]of[[2.8,.13],[1.7,.2],[.9,.3],[.3,.95]]){g.globalAlpha=min(1,a*o);g.lineWidth=max(.8,w*k);g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.stroke()}}; // a ring of light: bright thread, soft edges
 
 function show(id,T,K){ // T holds the clock marks and places; returns {back,front} painters
  const cs=TIERS[id].colors,i=IDS.indexOf(id),u=T.u,B=T.B,Lx=T.land;
@@ -165,8 +165,8 @@ export function openChest(host,{kind='traveller',tier='common',art:itemArt='',na
    // fingers of light fanning up from behind the lid
    g.save();g.translate(p.x,T.my+4*u);for(let n=0;n<7;n++){const h=(105+13*l+16*sin(t*2.1+n*1.7))*u*(.5+.7*L)+24*u,z=g.createLinearGradient(0,-40*u,0,-h);z.addColorStop(0,rgba(c[0],.55));z.addColorStop(1,rgba(c[0],0));g.save();g.rotate((n-3)*.36+.05*sin(t*1.7+n*2));g.fillStyle=z;g.globalAlpha=a*L*.75;g.beginPath();g.moveTo(-9*u,0);g.lineTo(-19*u,-h);g.lineTo(19*u,-h);g.lineTo(9*u,0);g.fill();g.restore()}g.restore()});
   const g=gf,gap=max(1.2,54*sin(p.th*PI/180)),y=(parcel?88:86)-gap/2;g.save();g.translate(p.x,p.y);g.rotate(p.r*PI/180);g.scale(p.sx*u,p.sy*u);g.translate(-100,-160);
-  mk((c,a)=>{for(const x of[48,152]){g.globalAlpha=a*L*.9;const ry=12+gap*1.6;g.drawImage(K.glow(c[0]),x-42,y-ry,84,ry*2)}
-   for(const x of[25,120]){g.globalAlpha=a*min(1,L*1.3);g.fillStyle=blend(c[0],'#ffffff',.55);g.beginPath();g.ellipse(x+27.5,y,29,gap/2,0,0,TAU);g.fill()}});
+  mk((c,a)=>{const line=(x0,x1,h,o,q)=>{const z=g.createLinearGradient(x0,0,x1,0),hi=blend(c[0],'#ffffff',q);for(const[k,b]of[[0,0],[.08,.7],[.3,1],[.44,.62],[.56,.62],[.7,1],[.92,.7],[1,0]])z.addColorStop(k,rgba(hi,b));g.fillStyle=z;g.globalAlpha=o;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo(100,y-h*2,x1,y);g.quadraticCurveTo(100,y+h*2,x0,y);g.fill()};
+   const ry=11+gap*1.5;g.globalAlpha=a*L*.8;g.drawImage(K.glow(c[0]),2,y-ry,196,ry*2);const th=min(gap,13);line(18,182,th*.8,a*min(1,L*.8),.1);line(21,179,th*.52,a*min(1,L*1.1),.5);line(25,175,th*.2,a*min(1,L*1.3),.92)});
   g.restore()}
  const AUR=i===4&&[['#6FF0CF','#7FB6FF',.3,.34,1.1,0],['#9FE3FF','#C79BFF',.42,.3,.8,2.4],['#FFC2E6','#9C8BFF',.24,.26,1.4,4.4]].map(([a,b,...r])=>[cv(1,64,g=>fill(g,g.createLinearGradient(0,0,0,64),[[0,rgba(b,0)],[.35,rgba(b,.35)],[.78,rgba(a,.8)],[.92,rgba(a,.5)],[1,rgba(a,0)]],1,64)),...r]);
  function aurora(){const g=E.ga;g.clearRect(0,0,72,96);for(const[s,y,h,f,p]of AUR)for(let x=0;x<72;x++){const v=x/72,w=sin(v*4.2*f+t*.42+p)*.5+sin(v*9.5*f-t*.3+p*2)*.24,hh=96*h*(.72+.28*sin(v*13*f+t*.8+p));g.globalAlpha=.32+.28*sin(v*7*f-t*.55+p)*sin(v*23+t*.9);g.drawImage(s,x,96*y+w*11-hh+14,1,hh)}}
