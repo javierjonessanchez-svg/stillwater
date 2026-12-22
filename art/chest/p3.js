@@ -6,6 +6,31 @@ const flying=(p,t)=>{const e=(1-exp(-p.k*t))/p.k;return[p.x+p.vx*e,p.y+p.vy*e+p.
 const spr=(g,s,x,y,r,a)=>{if(a<=.004||r<=.2)return;g.globalAlpha=a>1?1:a;g.drawImage(s,x-r,y-r,r*2,r*2)};
 const oval=(g,x,y,rx,ry,w,c,a)=>{if(a<=.004||rx<=0)return;g.strokeStyle=c;for(const[k,o]of[[2.8,.13],[1.7,.2],[.9,.3],[.3,.95]]){g.globalAlpha=min(1,a*o);g.lineWidth=max(.8,w*k);g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.stroke()}}; // a ring of light: bright thread, soft edges
 
+/* ---------- impact frames: at the moment the lid flies the clock stops on a few high-contrast drawings, the way action anime does it.
+   They are dark with bright lines, not white-outs, and go dark once per opening, so nothing strobes ---------- */
+const HOLD=[.1,.16,.26,.36,.44],INK='#07070d'; // how long the clock stands still for each tier
+const hash=n=>{const x=sin(n*127.1+11.7)*43758.5453;return x-floor(x)};
+// tapered strokes racing in from the edges of the screen, leaving a ragged clear middle
+export const speedLines=(g,{W,H,x,y,r=120,n=90,seed:q=1,color='#fff',a=1,w=1})=>{const R=hypot(W,H);g.globalAlpha=a;g.fillStyle=color;g.beginPath();for(let k=0;k<n;k++){const h=hash(k+q*97),b=hash(k*3.3+q),t=(k+h*.9)/n*TAU,r0=r*(.86+b*b*1.5),d=(.004+.02*h*h)*w,c=cos(t),z=sin(t);g.moveTo(x+c*r0,y+z*r0*.92);g.lineTo(x+cos(t-d)*R,y+sin(t-d)*R);g.lineTo(x+cos(t+d)*R,y+sin(t+d)*R);g.closePath()}g.fill()};
+// a jagged star of ink or light
+export const splash=(g,{x,y,r,n=15,seed:q=1,color='#fff',a=1,inner=.5,rot=0,sy=1})=>{g.globalAlpha=a;g.fillStyle=color;g.beginPath();for(let k=0;k<n*2;k++){const t=rot+(k+(hash(k+q*31)-.5)*.75)/n/2*TAU,m=k%2?inner*(.8+.35*hash(k*1.7+q)):.55+1.15*hash(k*2.9+q)**2.6;g[k?'lineTo':'moveTo'](x+cos(t)*r*m,y+sin(t)*r*m*sy)}g.closePath();g.fill()};
+// one brush cut: thick in the middle, needle ends, slightly bent. It runs from q to p along its length
+export const slash=(g,{x,y,len,ang,w,p=1,q=0,color='#fff',a=1,bend=.08})=>{if(p<=q)return;g.save();g.translate(x,y);g.rotate(ang);g.globalAlpha=a;g.fillStyle=color;const N=18,pt=(f,s)=>[(f-.5)*len,(sin(f*PI)-1)*len*bend+s*w*.5*max(0,sin(cl((f-q)/(p-q))*PI))**2.2];g.beginPath();for(let k=0;k<=N;k++)g[k?'lineTo':'moveTo'](...pt(mix(q,p,k/N),-1));for(let k=N;k>=0;k--)g.lineTo(...pt(mix(q,p,k/N),1));g.fill();g.restore()};
+// s: seconds since the clock stopped. Returns a filter for the chest: a black shape against the light on the middle drawing
+function impact(b,g,s,i,cs,T){
+ const N=HOLD[i],{W,H}=T,x=T.mx,y=T.my+18*T.u,u=T.u,tail=s-N,cuts=i>2?[[0,-.6,0],[2,-.44,34]]:i>1?[[1,-.6,0]]:[],L=hypot(W,H)*1.15;
+ if(s<=0||tail>.36)return'';
+ if(tail<0){const m=i<2?1:i>2?3:2,f=s/N*m,nth=floor(f),pop=1+.07*exp(-(f%1)*5),dark=nth===1;
+  b.globalAlpha=[.3,.6,.88,.95,.97][i];b.fillStyle=dark?blend(cs[2],INK,.55):INK;b.fillRect(0,0,W,H);
+  speedLines(b,{W,H,x,y,r:(125+26*i)*u*pop,n:[30,54,84,110,130][i],seed:nth+1,color:dark?cs[0]:blend(cs[0],cs[1],.6),a:[.3,.5,.75,.88,.92][i],w:.7+.16*i});
+  for(const[r,c,q,z]of[[112+24*i,cs[2],3,.4],[98+22*i,cs[0],3,.37],[76+19*i,cs[1],3,.33]])splash(b,{x,y,r:r*u*pop,seed:nth+q,n:24+i*4,color:c,rot:nth*.2,sy:.84,inner:z});
+  for(const[k,an,dy]of cuts)if(nth>=k){slash(g,{x,y:y+dy*u,len:L,ang:an,w:(28+5*i)*u,color:INK});slash(g,{x,y:y+dy*u,len:L,ang:an,w:(15+3.2*i)*u,color:dark?cs[1]:'#fff'})}
+  return dark?'brightness(0)':i>1?'contrast(1.35) saturate(1.25)':''}
+ const e=out3(tail/.36),z=1-e;b.globalAlpha=[.18,.4,.6,.7,.75][i]*z*z;b.fillStyle=INK;b.fillRect(0,0,W,H); // the clock runs again: the drawing breaks up and flies outwards
+ speedLines(b,{W,H,x,y,r:(130+30*i)*u*(1+e*1.6),n:40+18*i,seed:9,color:cs[1],a:(.35+.12*i)*z,w:.8*z+.1});
+ for(const[k,an,dy]of cuts)slash(g,{x,y:y+dy*u,len:L,ang:an,w:(11+2.6*i)*u*z,q:e*.96,color:k===2?cs[0]:'#fff',a:.95});
+ return''}
+
 function show(id,T,K){ // T holds the clock marks and places; returns {back,front} painters
  const cs=TIERS[id].colors,i=IDS.indexOf(id),u=T.u,B=T.B,Lx=T.land;
  // motes that keep rising slowly for as long as the card is open
@@ -94,7 +119,7 @@ export function openChest(host,{kind='traveller',tier='common',art:itemArt='',na
  /* clock marks, in seconds after the tap */
  const T={},A=1.2+.45*i,BEAT=.45,beats=i+2,RISE=[.85,.95,1.08,1.25,1][i];
  T.B=A;T.bloom=A+1.45;T.go=i===4?T.bloom:A+.09+(kind==='royal'?.14:0);T.land=T.go+RISE*(i===4?.75:.92);T.say=T.land+(i===4?.12:-.06);T.end=T.say+.75;
- let W,H,fx=null,mode='drop',t=0,last=0,raf=0,over=false,cue=0,skipped=false,shown=false,when=0;
+ let W,H,fx=null,mode='drop',t=0,last=0,raf=0,over=false,h=0,flt='',cue=0,skipped=false,shown=false,when=0;
  function layout(){
   W=host.clientWidth||innerWidth;H=host.clientHeight||innerHeight;const wide=W>H&&H<560;host.classList.toggle('cx-wide',wide);
   const pr=D.createElement('div');pr.style.cssText='position:absolute;height:env(safe-area-inset-top,0px)';host.append(pr);const sat=pr.offsetHeight;pr.remove();
@@ -154,6 +179,7 @@ export function openChest(host,{kind='traveller',tier='common',art:itemArt='',na
   if(!calm)seam(p,on,opened);
   if(kind==='royal'&&v>0&&!calm){const o=io(seg(v,0,.34))*(1-.75*seg(opened,0,.5)),r=(46+22*seg(v,.1,.4))*u*p.q;spr(gf,K.glow('#FF9CC6'),p.x,p.y-56*u*p.sy,r,o*.85)}
   if(on){fx.back(gb,t);fx.front(gf,t)}
+  if(h&&!calm){const n=impact(gb,gf,h,i,cs,T);if(n!==flt)E.cb.style.filter=E.cf.style.filter=flt=n}
   words()}
  /* light in the crack of the lid. Its colour climbs one tier a beat and stops at the real one, never past it */
  const lvl=b=>min(i,max(0,b));
@@ -179,14 +205,14 @@ export function openChest(host,{kind='traveller',tier='common',art:itemArt='',na
 
  /* sounds, each played once as the clock passes it */
  const cues=[];if(sound&&!calm){for(let b=0;b<beats;b++)cues.push([.03+b*BEAT,()=>sfx.beat(lvl(b),b)]);cues.push([A-UNTIE,sfx.untie[kind]],[A-.12,parcel?()=>{}:sfx.creak],[A,()=>{sfx.pop();sfx.shimmer(i)}],[T.land-(i===4?.6:.3),()=>sfx.chord(id),1],[T.land,sfx.land]);cues.sort((a,b)=>a[0]-b[0])}
- const run=n=>{raf=requestAnimationFrame(run);const d=last?min(.05,(n-last)/1e3):0;last=n;t+=d;if(mode==='go')while(cue<cues.length&&t>=cues[cue][0])cues[cue++][1]();paint()};
+ const run=n=>{raf=requestAnimationFrame(run);const d=last?min(.05,(n-last)/1e3):0;last=n;if(mode==='go'&&h<HOLD[i]&&t+d>=A){t=A;h+=d}else{t+=d;if(h)h+=d}if(mode==='go')while(cue<cues.length&&t>=cues[cue][0])cues[cue++][1]();paint()};
  const vis=()=>{cancelAnimationFrame(raf);raf=last=0;if(over)return;if(D.hidden)sound&&ac?.suspend?.();else{if(sound&&mode==='go')ac?.resume?.();if(!calm)raf=requestAnimationFrame(run)}};
  function tap(){
   if(mode==='drop'){if(sound&&audio()&&!calm)sfx.tap();mode='go';t=0;
    if(calm){t=T.end+3;paint();for(const e of parts)css(e,'none',1);for(const e of pips)css(e,'none');for(const k in E)if(E[k].animate&&!E[k].classList.contains('cx-l'))E[k].animate([{opacity:0},{opacity:getComputedStyle(E[k]).opacity}],{duration:200,easing:'ease-out'});txt.animate([{opacity:0},{opacity:1}],{duration:200,easing:'ease-out'});if(sound&&ac)sfx.chord(id)}
    return}
   if(!shown&&!skipped){skipped=true; // jump to the item arriving: the burst of light covers the cut
-   const to=i===4?T.bloom:A+.16;if(t<to){if(sound&&ac){while(cue<cues.length&&cues[cue][0]<=to&&!cues[cue][2])cue++;sfx.pop();sfx.shimmer(i)}t=to}}}
+   const to=i===4?T.bloom:A+.16;if(t<to){h=i===4?9:HOLD[i];if(sound&&ac){while(cue<cues.length&&cues[cue][0]<=to&&!cues[cue][2])cue++;sfx.pop();sfx.shimmer(i)}t=to}}}
  function finish(){if(over||performance.now()-when<350)return;over=true;host.style.opacity=0;setTimeout(()=>{cancelAnimationFrame(raf);D.removeEventListener('keydown',key,true);D.removeEventListener('visibilitychange',vis);removeEventListener('resize',size);host.removeEventListener('click',click);
   for(const c of host.querySelectorAll('canvas'))c.width=c.height=0;host.replaceChildren();host.classList.remove('cx-host','cx-wide');for(const a of['role','aria-modal','aria-label'])host.removeAttribute(a);had==null?host.removeAttribute('style'):host.setAttribute('style',had);
   busy--;if(ac)setTimeout(()=>busy||ac.suspend(),2500);back?.focus?.({preventScroll:true});done()},200)}
