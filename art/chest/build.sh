@@ -1,0 +1,1 @@
+cd "$(dirname "$0")"; (cat p1.js p2.js p3.js; [ "$1" = dev ] && echo 'export const _art=art;') | sed -E 's/([0-9]*\.[0-9]*[1-9])00\b/\1/g' > ../chest.js; node --check --input-type=module < ../chest.js && wc -c ../chest.js

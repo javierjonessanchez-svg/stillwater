@@ -1,0 +1,329 @@
+[
+ {
+  "id": "a_helm",
+  "name": "Tower-guard helmet",
+  "slot": "head",
+  "tier": "rare",
+  "line": "Hammered to a point so stones and arrows slide right off.",
+  "ref": "2CH.26.14",
+  "set": "uzziah",
+  "look": "Tall conical hammered-bronze helmet drawn up to a point, with hinged cheek plates, a gold brow band studded in teal and a bronze-beaded mail curtain over the neck. A dyed teal horsehair tail streams from the finial and sways, and a slow glint crosses the metal."
+ },
+ {
+  "id": "a_scale",
+  "name": "Bronze scale coat",
+  "slot": "body",
+  "tier": "rare",
+  "line": "King Uzziah had armor for every soldier. Imagine the jingling at roll call.",
+  "ref": "2CH.26.14",
+  "set": "uzziah",
+  "look": "Knee-length coat of overlapping leaf-shaped bronze scales sewn on teal wool, with bronze shoulder plates, a dark leather belt with a rosette buckle and a teal and gold fringed hem. A slow band of light travels down the scales, and the fringe can sway."
+ },
+ {
+  "id": "a_shield",
+  "name": "Round bronze shield",
+  "slot": "off",
+  "tier": "rare",
+  "line": "Dinner is on the table when somebody shouts: oil the shields!",
+  "ref": "ISA.21.5",
+  "set": "uzziah",
+  "look": "Round bronze shield about forearm-wide, a studded rim around a teal leather face, with eight raised bronze petals round a domed boss. Three wool tassels in teal and red swing from the lower rim while light slides over the oiled metal."
+ },
+ {
+  "id": "a_spear",
+  "name": "Watchman spear",
+  "slot": "hand",
+  "tier": "common",
+  "line": "Bronze tip, blue wool, very good for looking important on a wall.",
+  "ref": "2CH.26.14",
+  "set": "uzziah",
+  "look": "Long ash-wood spear with a leaf-shaped bronze head, gold binding rings and a bronze butt cap. A collar of teal dyed wool sits under the blade; the piece is still."
+ },
+ {
+  "id": "a_greaves",
+  "name": "Bronze greaves",
+  "slot": "feet",
+  "tier": "common",
+  "line": "The most famous bronze legs belonged to a giant who forgot about slings.",
+  "ref": "1SA.17.6",
+  "set": "uzziah",
+  "look": "Shaped bronze shin guards with a central ridge, a curved knee line and a gold lower edge, tied over plain leather sandals. Warm polished metal, no movement."
+ },
+ {
+  "id": "a_diadem",
+  "name": "Crown of Susa",
+  "slot": "head",
+  "tier": "epic",
+  "line": "It landed on an orphan girl who was keeping a secret.",
+  "ref": "EST.2.17",
+  "set": "susa",
+  "look": "High Persian gold crown with stepped battlements, a lapis band of white rosettes, teardrop turquoise inlays and one red centre stone. A sheer violet veil edged in gold falls behind to the shoulders and drifts, while two beaded drops swing at the temples in a soft gold light."
+ },
+ {
+  "id": "a_court",
+  "name": "Inner court robe",
+  "slot": "body",
+  "tier": "epic",
+  "line": "She dressed, took a breath, and walked in uninvited.",
+  "ref": "EST.5.1",
+  "set": "susa",
+  "look": "Floor-length lapis-blue robe scattered with white rosettes, opening over a pleated white linen panel edged in gold, with banded sleeves and a wide purple girdle set with a turquoise stone. Two long tassels swing from the girdle, light passes down the cloth and single rosettes twinkle."
+ },
+ {
+  "id": "a_mordecai",
+  "name": "Cloak of a cheering city",
+  "slot": "cloak",
+  "tier": "legendary",
+  "line": "He wore sackcloth at the gate, then walked out in purple and the whole city shouted.",
+  "ref": "EST.8.15",
+  "set": "susa",
+  "look": "Full-length purple fine-linen cloak with gold edging and embroidered rosettes, a white shoulder cape with blue flowers and a beaded gold chain across the chest. Gold tassels swing at the corners and the cloak has its own warm light, with coloured petals and sparks falling as if a crowd were throwing them."
+ },
+ {
+  "id": "a_sceptre",
+  "name": "Golden sceptre",
+  "slot": "hand",
+  "tier": "legendary",
+  "line": "If the king holds it out, you may breathe again.",
+  "ref": "EST.5.2",
+  "set": "susa",
+  "look": "Slim gold rod ringed with lapis and carnelian, topped by a golden pomegranate held in blue lotus petals with a red stone at its centre. The head breathes a warm light, small sparks rise from it and two purple tassels swing below."
+ },
+ {
+  "id": "a_susashoes",
+  "name": "Palace floor slippers",
+  "slot": "feet",
+  "tier": "common",
+  "line": "Made for floors of marble and mother-of-pearl. No running.",
+  "ref": "EST.1.6",
+  "set": "susa",
+  "look": "Soft lapis-blue court slippers with a gently curled toe tipped by a pearl, gold piping at the ankle, a white rosette on top and a line of pearl beading along the sole. Worn over cream stockings; no movement."
+ },
+ {
+  "id": "a_nemes",
+  "name": "Nile headcloth",
+  "slot": "head",
+  "tier": "common",
+  "line": "Joseph looked so Egyptian that his own brothers never guessed.",
+  "ref": "GEN.42.8",
+  "set": "nile",
+  "look": "Egyptian striped linen headcloth in gold and deep blue, smooth over the crown with two pleated lappets falling to the chest, held by a gold brow band with a turquoise teardrop. The Bible does not mention the cloth itself, only that his brothers did not recognise him; still, with crisp pleats."
+ },
+ {
+  "id": "a_linen",
+  "name": "Fine linen of Egypt",
+  "slot": "body",
+  "tier": "rare",
+  "line": "He woke up in prison and went to bed in this.",
+  "ref": "GEN.41.42",
+  "set": "nile",
+  "look": "Long finely pleated white linen garment with a wide bead collar in lapis, carnelian, turquoise and gold and a gold belt with blue inlay. A gold medallion hangs at the chest for the gold chain in the verse, and the long striped belt panel sways."
+ },
+ {
+  "id": "a_turban",
+  "name": "Furnace-proof turban",
+  "slot": "head",
+  "tier": "epic",
+  "line": "Went into the fire and came out without even smelling of it.",
+  "ref": "DAN.3.27",
+  "look": "Large Babylonian turban wound in layers of saffron and crimson silk with thin gold edging, a pale feather and a red jewel at the front. The loose end sways behind the ear and slow embers rise around it, though the cloth is spotless."
+ },
+ {
+  "id": "a_coins",
+  "name": "Nine-coin headband",
+  "slot": "head",
+  "tier": "rare",
+  "line": "There should be ten. Somebody is about to sweep the whole house.",
+  "ref": "LUK.15.8",
+  "look": "Teal embroidered headband with nine hanging silver coins and one bare thread where the tenth should be, tied at the side with a short trailing scarf. The coins swing out of step; wearing them on a headband is a design idea, the parable only says she had ten."
+ },
+ {
+  "id": "a_apron",
+  "name": "Noah's workshop apron",
+  "slot": "body",
+  "tier": "common",
+  "line": "Pockets for pegs, patches of pitch, sawdust included.",
+  "ref": "GEN.6.14",
+  "look": "Cream work shirt with rolled sleeves under a heavy stitched leather apron, teal-grey trousers below. The chest strap holds a wooden mallet and pegs, with a pitch stain and a curl of wood shaving on the pocket; no movement."
+ },
+ {
+  "id": "a_hannah",
+  "name": "Robe that grows with you",
+  "slot": "body",
+  "tier": "common",
+  "line": "A mother sewed her boy a new little one every single year.",
+  "ref": "1SA.2.19",
+  "look": "Child-style long robe built in rows, each hem band a different woven cloth (coral, cream, blue, mustard, green, plum) joined with visible white stitching as if a new strip were added every year. A small patched pocket carries a stitched heart and two little tassels hang at the neck; no movement."
+ },
+ {
+  "id": "a_snow",
+  "name": "Snow-day scarlet",
+  "slot": "cloak",
+  "tier": "rare",
+  "line": "When it snows, her whole household is ready.",
+  "ref": "PRO.31.21",
+  "look": "Thick scarlet wool cloak with a high rolled collar over cream fleece, woven bands of ochre and indigo with cream zigzags, and a cream fringe. Two wool tie-tassels swing at the throat; keep it ancient weaving and avoid pompoms, snowflakes and white fur trim so it does not read as Santa."
+ },
+ {
+  "id": "a_shinar",
+  "name": "Cloak from Shinar",
+  "slot": "cloak",
+  "tier": "epic",
+  "line": "So beautiful that a man buried one under his tent. It did not go well.",
+  "ref": "JOS.7.21",
+  "look": "Deep lapis Babylonian cloak patterned like glazed palace brick: gold lines, a turquoise band of white rosettes, stepped cream zigzags and a large rosette clasp. Heavy gold fringe swings along the hem and small lights twinkle in the weave, with a faint blue glow behind."
+ },
+ {
+  "id": "a_timbrel",
+  "name": "Miriam's tambourine",
+  "slot": "hand",
+  "tier": "rare",
+  "line": "First thing she reached for on the far side of the sea.",
+  "ref": "EXO.15.20",
+  "look": "Hand drum with a wooden frame, pale skin painted with a teal and orange flower, and eight small bronze jingles round the rim. Held by the lower edge, with red, teal and purple ribbons that swing."
+ },
+ {
+  "id": "a_trowel",
+  "name": "Wall-builder trowel",
+  "slot": "hand",
+  "tier": "common",
+  "line": "One hand for the wall, one hand ready for trouble.",
+  "ref": "NEH.4.17",
+  "look": "Pointed mason's trowel with a worn grey metal blade, a turned wooden handle with two brass rings and a dab of lime mortar along the lower edge. Plain working tool, no movement; show plenty of clean blade so it does not read as a dagger."
+ },
+ {
+  "id": "a_jar",
+  "name": "Jar with a surprise",
+  "slot": "off",
+  "tier": "epic",
+  "line": "Three hundred of these, one signal, one very confused army.",
+  "ref": "JDG.7.16",
+  "look": "Round clay pitcher with one handle and cream painted bands, cracked so that torchlight shows through in jagged lines. A flame flickers just above the mouth while the glow breathes and the cracks brighten and dim."
+ },
+ {
+  "id": "a_purple",
+  "name": "Lydia's purple cloth",
+  "slot": "off",
+  "tier": "common",
+  "line": "She sold the good stuff, and she was a very good listener.",
+  "ref": "ACT.16.14",
+  "look": "Bundle of three cloth rolls in violet, blue-purple and magenta tied with gold cord, carried under one arm. A length of the best purple hangs loose with a gold border and fringe; no movement."
+ },
+ {
+  "id": "a_gibeon",
+  "name": "Suspiciously old sandals",
+  "slot": "feet",
+  "tier": "common",
+  "line": "Worn out on purpose. They fooled Joshua completely.",
+  "ref": "JOS.9.5",
+  "look": "Battered brown leather sandals with a teal patch sewn on in big stitches, a red patch at the heel, knotted string for laces and a sole coming away at the edge. Comically worn out, no movement."
+ },
+ {
+  "id": "a_peacock",
+  "name": "Solomon's peacock",
+  "slot": "companion",
+  "tier": "epic",
+  "line": "Came in on a ship full of gold and is sure it was the main cargo.",
+  "ref": "1KI.10.22",
+  "look": "Peacock with a bright blue body, gold crest beads and a full fan of green feathers with gold, teal and indigo eyes. Two layers of the fan open and sway against each other in a soft teal glow."
+ },
+ {
+  "id": "a_camel",
+  "name": "Thirsty young camel",
+  "slot": "companion",
+  "tier": "common",
+  "line": "Rebekah offered to water a whole line of these. With one jar.",
+  "ref": "GEN.24.19",
+  "look": "Young sandy camel with long lashes and a woolly topknot, wearing a red woven saddle cloth over its hump with a turquoise band and gold fringe. Only the ordinary companion hop."
+ },
+ {
+  "id": "a_fish",
+  "name": "Great fish, small size",
+  "slot": "companion",
+  "tier": "rare",
+  "line": "Three days, three nights, one very sorry passenger.",
+  "ref": "JON.1.17",
+  "look": "Friendly deep-blue great fish floating beside the shoulder, cream belly, pale spots and a wide smile (the text says a great fish, not a whale). The tail beats and a small spout of water rises and falls."
+ },
+ {
+  "id": "a_gates",
+  "name": "Gates of Gaza",
+  "slot": "back",
+  "tier": "legendary",
+  "line": "Doors, posts, bar and all. Samson carried them off at midnight.",
+  "ref": "JDG.16.3",
+  "look": "Pair of huge plank city gates with bronze straps and studs, both posts and the crossbar still attached, carried on the back by two rope shoulder straps and wider than the wearer. The gates rock with each breath under a moonlit blue glow with a crescent moon, twinkling stars and rising dust."
+ },
+ {
+  "id": "a_quiver",
+  "name": "Jonathan's bow and arrows",
+  "slot": "back",
+  "tier": "common",
+  "line": "Three arrows that were really a secret message to a friend.",
+  "ref": "1SA.20.20",
+  "look": "Tooled red-brown leather quiver with zigzag stitching across the back, holding exactly three arrows fletched red, white and teal, and a curved wooden bow on the other side. A stitched strap with a bronze ring crosses the chest; no movement."
+ },
+ {
+  "id": "a_spice",
+  "name": "Sheba caravan pack",
+  "slot": "back",
+  "tier": "rare",
+  "line": "Nobody ever brought that much spice again.",
+  "ref": "1KI.10.10",
+  "look": "Caravan back pack: a rolled red carpet across the shoulders above two bulging woven saddlebags in ochre, red, turquoise and blue. Leather shoulder straps in front, and six coloured tassels swing under the bags."
+ },
+ {
+  "id": "a_belt",
+  "name": "Elijah's leather belt",
+  "slot": "waist",
+  "tier": "common",
+  "line": "A king knew exactly who it was from the hair and the belt.",
+  "ref": "2KI.1.8",
+  "look": "Broad brown leather belt with light saddle stitching, a heavy bronze buckle, a hanging strap end and a small round pouch. Plain desert gear, no movement."
+ },
+ {
+  "id": "a_sash",
+  "name": "Merchant's woven sash",
+  "slot": "waist",
+  "tier": "rare",
+  "line": "She makes them, sells them, and is still up before the sun.",
+  "ref": "PRO.31.24",
+  "look": "Wide woven sash in mustard, teal and red with zigzags and white dots, knotted at the hip. Two long tails with diamond motifs and red fringe swing out of step."
+ },
+ {
+  "id": "a_ink",
+  "name": "Scribe's writing kit",
+  "slot": "waist",
+  "tier": "common",
+  "line": "Six men came with weapons. The one in linen brought pens.",
+  "ref": "EZK.9.2",
+  "look": "Cream linen sash with a blue edge carrying a scribe's kit: a leather pen case with three reed pens and a red seal, and a small blue ink pot on a cord. No movement."
+ },
+ {
+  "id": "a_wheels",
+  "name": "Wheel within a wheel",
+  "slot": "aura",
+  "tier": "ultra",
+  "line": "Ezekiel saw them gleam like beryl and nearly ran out of words.",
+  "ref": "EZK.1.16",
+  "look": "One great beryl-green wheel with twelve spokes and lights set round its rim stands behind the wearer, with a second golden wheel turning inside it the other way, set at an angle so both read clearly. A thin gold ring circles the feet, rays and sparks rise and the whole glow breathes; add three jewels orbiting in front of and behind the body."
+ },
+ {
+  "id": "a_deep",
+  "name": "Jonah's deep water",
+  "slot": "aura",
+  "tier": "legendary",
+  "line": "Seaweed round his head, and he still stopped to pray.",
+  "ref": "JON.2.5",
+  "look": "A pocket of deep blue-green sea around the wearer, with tall seaweed swaying at both sides, two small bright fish drifting and thin currents overhead. Bubbles rise in front of the character and light falls from above."
+ },
+ {
+  "id": "a_palm",
+  "name": "Palm of Deborah",
+  "slot": "aura",
+  "tier": "epic",
+  "line": "Court is in session. Best shade in the hill country.",
+  "ref": "JDG.4.5",
+  "look": "Two leaning date palms frame the wearer, with ringed trunks, broad green fronds and clusters of orange dates over a warm afternoon glow. The crowns sway out of step and a few green leaves drift down."
+ }
+]
