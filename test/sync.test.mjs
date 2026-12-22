@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert';import {merge} from '../app/sync.js';
+const b=o=>({at:0,saved:{},gone:{},notes:{},noteAt:{},read:{},days:{},...o});
+const both=(x,y,f)=>{f(merge(b(x),b(y)));f(merge(b(y),b(x)))};
+test('keeps saves from both phones',()=>both({saved:{a:1}},{saved:{b:2}},o=>assert.deepEqual(o.saved,{a:1,b:2})));
+test('an unsave beats an older save',()=>both({saved:{a:1}},{gone:{a:5}},o=>assert.deepEqual(o.saved,{})));
+test('saving again beats an older unsave',()=>both({saved:{a:9}},{gone:{a:5}},o=>assert.deepEqual(o.saved,{a:9})));
+test('newest note wins',()=>both({notes:{a:'old'},noteAt:{a:1}},{notes:{a:'new'},noteAt:{a:2}},o=>assert.equal(o.notes.a,'new')));
+test('a deleted note stays deleted',()=>both({notes:{a:'old'},noteAt:{a:1}},{noteAt:{a:2}},o=>assert.deepEqual(o.notes,{})));
+test('notes from before accounts survive',()=>both({notes:{a:'x'}},{},o=>assert.equal(o.notes.a,'x')));
+test('minutes take the larger, chapters add up',()=>both({days:{d:100},read:{JHN:{1:1}}},{days:{d:300},read:{JHN:{2:1}}},o=>{assert.equal(o.days.d,300);assert.deepEqual(o.read,{JHN:{1:1,2:1}})}));
+test('newest place and settings win',()=>both({at:1,pos:'A'},{at:2,pos:'B'},o=>assert.equal(o.pos,'B')));

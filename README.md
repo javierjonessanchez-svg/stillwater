@@ -1,6 +1,6 @@
 # Stillwater
 
-The Bible, one verse per screen, with classic commentary and Greek and Hebrew study. Free, no accounts, no ads, no tracking. Works on iPhone, Android and computers.
+The Bible, one verse per screen, with classic commentary and Greek and Hebrew study. Free, no ads, no tracking, and no account needed. Works on iPhone, Android and computers.
 
 ## Run it on your PC
 
@@ -32,13 +32,29 @@ Keep the same address when you update. Notes and progress belong to the address,
 | Colours, type | `app/app.css`, and `INK` in `app/app.js` |
 | Behaviour | `app/app.js` |
 
-There is no build step. After changing anything in `app/data`, raise `data-1` to `data-2` in both `app/sw.js` and `app/app.js`.
+There is no build step. After changing anything in `app/data`, raise the number in `data-2` in both `app/sw.js` and `app/app.js`.
 
-`node test/smoke.cjs` runs the browser test (needs Playwright). `tools/` holds the scripts that made `app/data` from the original sources; you don't need them to run the app.
+Tests: `node --test test/sync.test.mjs`, and `node test/smoke.cjs` (needs Playwright). `test/groups.test.mjs` and `test/accounts.cjs` make throwaway accounts, so point them at a test Supabase project, never your real one. `tools/` holds the scripts that made `app/data` from the original sources; you don't need them to run the app.
 
-## How friends work
+## Accounts and groups (optional)
 
-No server. A check-in is a message with a link that holds the sender's name, minutes, weekly days, pact, passage and prayer request. Anyone with the link can read those, so treat it like any message. On iPhone, links open in Safari rather than the installed app, so paste the message into Friends instead.
+Without this step the app works fully, and friends can still swap check-ins by message. To turn on accounts, sync, groups and messages with a free [Supabase](https://supabase.com) project:
+
+1. **SQL Editor:** paste all of `supabase/setup.sql` and run it. Do this first.
+2. **Authentication > Sign In / Providers > Email:** turn **Confirm email** off and set the minimum password length to 10. Supabase's free email service only delivers to your own team, so friends would never get a confirmation email.
+3. Put the Project URL and the publishable (or anon) key in `app/config.js`, then publish. Both are meant to be public. Never put the secret or service_role key, or the database password, in this project.
+4. Once your friends have joined, turn off **Allow new users to sign up** so strangers can't make accounts.
+
+Good to know:
+
+- People see only their own data and their groups' names, reading and messages. The rules are in the database, not just the app.
+- Messages are not end-to-end encrypted. Whoever owns the Supabase project can read what's stored.
+- There is no automatic password reset. The project owner can reset one from the Supabase dashboard.
+- Free projects pause after a week without use. Resume them from the dashboard. Reading keeps working meanwhile.
+
+### Check-ins without accounts
+
+A check-in is a message with a link that holds the sender's name, minutes, weekly days, pact, passage and prayer request. Anyone with the link can read those. On iPhone, links open in Safari rather than the installed app, so paste the message into the app instead.
 
 ## Sources and licences
 

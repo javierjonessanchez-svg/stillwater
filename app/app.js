@@ -1,14 +1,17 @@
 import {THEMES} from './themes.js';
 import {LINKS,LIBRARY} from './links.js';
+import {social,enabled} from './social.js';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const feed=$('#feed'),water=$('#water'),wave=$('#water svg'),sheet=$('#sheet'),body=$('#body'),root=document.documentElement;
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- saved state (this device only) ---------- */
 const KEY='stillwater';
-const S=Object.assign({name:'',goal:15,tr:'bsb',size:1,look:'colour',keys:true,voice:true,mode:'order',theme:'Peace',pos:'JHN.1.1',tpos:0,saved:{},notes:{},read:{},days:{},friends:{},week:5,pact:'',started:false},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const S=Object.assign({name:'',goal:15,tr:'bsb',size:1,look:'colour',keys:true,voice:true,mode:'order',theme:'Peace',pos:'JHN.1.1',tpos:0,saved:{},gone:{},notes:{},noteAt:{},at:0,read:{},days:{},friends:{},week:5,pact:'',started:false},JSON.parse(localStorage.getItem(KEY)||'{}'));
 let warned=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('This phone is out of storage, so changes may not be kept.')}}};
+/* save() marks a change the reader made; save(false) just writes to the phone */
+let cloud=null;
+const save=(mine=true)=>{if(mine){S.at=Date.now();cloud?.soon()}try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('This phone is out of storage, so changes may not be kept.')}}};
 const pad=n=>String(n).padStart(2,'0'), dayKey=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const secsToday=()=>S.days[dayKey()]||0, goalSecs=()=>S.goal*60;
 const met=k=>(S.days[k]||0)>=goalSecs();
@@ -100,7 +103,7 @@ function settle(first){
     $('[data-act=save]').setAttribute('aria-pressed',!!S.saved[x.id]);$('[data-act=save] span').textContent=S.saved[x.id]?'Saved':'Save';
     document.querySelector('meta[name=theme-color]').content=mix(tone(x.b)[0],[0,0,0],0);
     if(S.mode==='order'){S.pos=x.id;if(x.v>=last)(S.read[x.b]??={})[x.c]=1}else S.tpos=x.n;
-    save();study(x.b,x.c).catch(()=>{});
+    save(!first);study(x.b,x.c).catch(()=>{});
     if(playing&&!first)speak();
   }
   if(!busy&&!first&&((i<5&&x.n>5)||(i>win.length-7&&x.n<list.len-7)))build(x.n,true)}
@@ -115,8 +118,8 @@ function ring(){const p=Math.min(100,secsToday()/goalSecs()*100);$('#goalArc').s
 setInterval(()=>{if(document.hidden||!S.started||(!playing&&Date.now()-touched>9e4))return;
   const k=dayKey(),was=S.days[k]||0;S.days[k]=was+1;
   if(was<goalSecs()&&was+1>=goalSecs()){ring();toast(`${S.name?S.name+', that’s':'That’s'} your ${S.goal} minutes for today. ${days(weekDays())} of ${S.week} this week. Stay, or go and rest.`,6000)}
-  if(++ticks%5===0){save();ring()}},1000);
-addEventListener('pagehide',save);
+  if(++ticks%5===0){save(false);if(ticks%60===0)cloud?.soon();ring()}},1000);
+addEventListener('pagehide',()=>save(false));
 
 /* ---------- listen / hands-free ---------- */
 let playing=false,timer=0,lock=null;
@@ -126,10 +129,10 @@ function speak(){
   clearTimeout(timer);if(!playing||!cur)return;const id=cur.id,go=()=>{if(playing&&cur.id===id){if(cur.n>=list.len-1)stop();else step(1)}};
   if(S.voice&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cur.t);u.lang='en-US';u.rate=.92;u.onend=()=>timer=setTimeout(go,650);u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))timer=setTimeout(go,2500+cur.t.length*60)};window._u=u;speechSynthesis.speak(u)}
   else timer=setTimeout(go,2500+cur.t.length*60)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();stop()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save(false);stop()}});
 
 /* ---------- save, share ---------- */
-function toggleSave(x,y){const on=!S.saved[cur.id];on?S.saved[cur.id]=Date.now():delete S.saved[cur.id];save();$('[data-act=save]').setAttribute('aria-pressed',on);$('[data-act=save] span').textContent=on?'Saved':'Save';
+function toggleSave(x,y){const on=!S.saved[cur.id];if(on)S.saved[cur.id]=Date.now();else{delete S.saved[cur.id];S.gone[cur.id]=Date.now()}save();$('[data-act=save]').setAttribute('aria-pressed',on);$('[data-act=save] span').textContent=on?'Saved':'Save';
   if(on){navigator.vibrate?.(12);if(x&&!calm.matches)for(let i=0;i<2;i++){const r=document.createElement('i');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';document.body.append(r);setTimeout(()=>r.remove(),1100)}}}
 let tap={t:0};
 feed.addEventListener('click',e=>{const n=Date.now();if(n-tap.t<320&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<40){if(!S.saved[cur.id])toggleSave(e.clientX,e.clientY);tap={t:0};getSelection()?.removeAllRanges()}else tap={t:n,x:e.clientX,y:e.clientY}});
@@ -207,7 +210,7 @@ async function peek(id){let i=id.replace(/-\d+$/,'');open(human(i),async()=>{put
 async function tLinks(x){const r=((await study(x.b,x.c)).x?.[x.v]||[]);const t=await Promise.all(r.map(async i=>{const s=i.replace(/-\d+$/,''),e=+(i.split('-')[1]||0),o=parse(s),d=(await text(o.b))[o.c-1];return[s,human(s)+(e?'–'+e:''),d.slice(o.v-1,Math.min(e||o.v,o.v+3)).join(' ')]}));if(!still(x))return;
   put(t.length?t.map(a=>`<button class="row" data-r="${a[0]}"><b>${esc(a[1])}</b><span class="tx">${esc(a[2])}</span></button>`).join(''):'<p>No related verses are listed for this one.</p>');bind('.row',b=>goTo(b.dataset.r))}
 async function tCompare(x){const[a,b]=await Promise.all([verse(x.id,'bsb'),verse(x.id,'kjv')]);if(!still(x))return;const no='This translation leaves the verse out of the main text.';put(`<h3>Berean Standard Bible</h3><p class="long">${esc(a||no)}</p><h3>King James Version</h3><p class="long">${esc(b||no)}</p>`)}
-async function tNote(x){put(`<label for="nt" class="mute">Only you can see this. It stays on this phone.</label><p><textarea id="nt" class="field" placeholder="What stands out to you?">${esc(S.notes[x.id]||'')}</textarea></p>`);$('#nt').oninput=e=>{e.target.value.trim()?S.notes[x.id]=e.target.value:delete S.notes[x.id];save()}}
+async function tNote(x){put(`<label for="nt" class="mute">${cloud?.signedIn()?'Private, and backed up to your account.':'Only you can see this. It stays on this phone.'}</label><p><textarea id="nt" class="field" placeholder="What stands out to you?">${esc(S.notes[x.id]||'')}</textarea></p>`);$('#nt').oninput=e=>{e.target.value.trim()?S.notes[x.id]=e.target.value:delete S.notes[x.id];S.noteAt[x.id]=Date.now();save()}}
 
 /* ---------- choose a passage ---------- */
 function openWhere(){open('Read',()=>{
@@ -239,7 +242,8 @@ const dec=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(
 function readCheckin(str){const m=/hi=([\w-]+)/.exec(str);if(!m)return false;try{const o=dec(m[1]);if(typeof o.n!=='string'||!o.n.trim()||!/^\d{4}-\d\d-\d\d$/.test(o.d))return false;
   const n=o.n.trim().slice(0,30),old=S.friends[n];if(old&&old.d>o.d)return n;S.friends[n]={d:o.d,m:Math.min(1440,+o.m||0),g:Math.min(1440,+o.g||0),w:Math.min(7,+o.w||0),t:Math.min(7,+o.t||5),p:String(o.p||'').slice(0,120),r:valid(o.r)?o.r:'JHN.1.1',q:String(o.q||'').slice(0,280)};save();return n}catch{return false}}
 const home=()=>location.origin+location.pathname;
-function openFriends(push=false){open('Friends',()=>{
+const friends=push=>cloud?cloud.groups(push):openFriends(push);
+function openFriends(push=false){open(cloud?'Check-ins':'Friends',()=>{
   const f=Object.entries(S.friends).sort((a,b)=>b[1].d.localeCompare(a[1].d)),n=weekDays(),ago=d=>{const k=Math.round((new Date(dayKey()+'T12:00')-new Date(d+'T12:00'))/864e5);return k<=0?'today':k===1?'yesterday':`${k} days ago`};
   put(`<p>Send your group a check-in. When a friend sends theirs, tap the link or paste it here. Nothing goes through a server.</p>
   ${S.name?'':'<p><label for="fn">Your name</label><input id="fn" class="field" maxlength="30" autocomplete="given-name"></p>'}
@@ -259,8 +263,8 @@ function openFriends(push=false){open('Friends',()=>{
   $('#pc').oninput=e=>{if(!e.target.value.includes('hi='))return;const k=readCheckin(e.target.value);if(k){show();toast(`${k}’s check-in added`)}else toast('That check-in is incomplete. Copy the whole message and paste again.')}},push)}
 
 /* ---------- more, settings, credits ---------- */
-function openMore(){open('More',()=>{put(['friends|Friends|Check in with each other','books|Books and devotionals|Free from Piper, Sproul, Tozer, Moody and others','saved|Saved verses and notes|'+Object.keys(S.saved).length+' saved, '+Object.keys(S.notes).length+' with notes','image|Share this verse as an image|','copy|Copy this verse|','settings|Settings|Goal, translation, text size, offline','credits|Where the texts come from|'].map(r=>{const[a,b,c]=r.split('|');return`<button class="row" data-m="${a}"><b>${b}</b><span class="mute">${c}</span></button>`}).join(''));
-  bind('[data-m]',b=>({friends:()=>openFriends(true),books:openBooks,saved:openSaved,image:()=>{shareImage()},copy:()=>copy(`${cur.t}\n${human(cur.id)} (${S.tr.toUpperCase()})`),settings:()=>openSettings(true),credits:openCredits})[b.dataset.m]())})}
+function openMore(){open('More',()=>{put([...(cloud?['account|Account|'+(cloud.signedIn()?'Sync, privacy, export':'Back up and read with friends')]:[]),'friends|Friends|'+(cloud?'Groups, messages and prayer':'Check in with each other'),'books|Books and devotionals|Free from Piper, Sproul, Tozer, Moody and others','saved|Saved verses and notes|'+Object.keys(S.saved).length+' saved, '+Object.keys(S.notes).length+' with notes','image|Share this verse as an image|','copy|Copy this verse|','settings|Settings|Goal, translation, text size, offline','credits|Where the texts come from|'].map(r=>{const[a,b,c]=r.split('|');return`<button class="row" data-m="${a}"><b>${b}</b><span class="mute">${c}</span></button>`}).join(''));
+  bind('[data-m]',b=>({account:()=>cloud.account(),friends:()=>friends(true),books:openBooks,saved:openSaved,image:()=>{shareImage()},copy:()=>copy(`${cur.t}\n${human(cur.id)} (${S.tr.toUpperCase()})`),settings:()=>openSettings(true),credits:openCredits})[b.dataset.m]())})}
 function openBooks(){open('Books and devotionals',()=>put('<p class="mute">Each one opens on the publisher’s or library’s own website, so you need internet.</p>'+LIBRARY.map(([h,l])=>`<h3>${h}</h3>`+l.map(([t,a,u])=>`<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener noreferrer" href="${u}"><b>${t}</b><span class="mute">${a}</span></a>`).join('')).join('')),true)}
 function openSaved(){open('Saved verses and notes',async()=>{const ids=[...new Set([...Object.keys(S.notes),...Object.keys(S.saved)])].filter(valid).sort((a,b)=>toGlobal(parse(a))-toGlobal(parse(b)));
   if(!ids.length)return put('<p>Double-tap a verse to save it. It will be kept here.</p>');const t=await Promise.all(ids.map(i=>verse(i).catch(()=>'')));
@@ -278,7 +282,7 @@ function openSettings(push){open('Settings',()=>{
   $('#fi').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!d||typeof d.saved!=='object'||!valid(d.pos))throw 0;for(const k in S)if(k in d&&typeof d[k]===typeof S[k])S[k]=d[k];save();location.reload()}catch{toast('That file isn’t a Stillwater backup.')}}},push)}
 let dling=false;
 async function download(){if(dling)return;const say=t=>{const e=$('#dlp');if(e)e.innerHTML=t};if(!('caches'in window))return say('Offline saving needs the https:// address of the app.');dling=true;
-  try{const c=await caches.open('data-1'),l=await get('files.json'),q=[...l];let n=0,bad=0;navigator.storage?.persist?.();
+  try{const c=await caches.open('data-2'),l=await get('files.json'),q=[...l];let n=0,bad=0;navigator.storage?.persist?.();
     await Promise.all(Array.from({length:8},async()=>{while(q.length){const f=q.pop();try{if(!await c.match(f)){const r=await fetch(f);if(!r.ok)throw 0;await c.put(f,r)}}catch{bad++}n++;if(n%20===0||n===l.length)say(`<progress max="${l.length}" value="${n}"></progress> ${Math.round(n/l.length*100)}%`)}}));
     say(bad?`${bad} files didn’t save. Check your connection and free space, then tap again to finish.`:'Everything is saved. The app now works without internet.')}catch{say('Couldn’t start. Check your connection and try again.')}dling=false}
 function openCredits(){open('Where the texts come from',()=>put(`<p>Everything in this app is public domain or openly licensed. Nothing here is sold.</p>
@@ -290,13 +294,13 @@ function openCredits(){open('Where the texts come from',()=>put(`<p>Everything i
 <h3>Please note</h3><p>The older authors wrote in the language and views of their time, and they sometimes disagree with one another.</p>`),true)}
 
 /* ---------- controls ---------- */
-$('#where').onclick=openWhere;$('#btnSearch').onclick=openSearch;$('#goal').onclick=()=>openFriends();
+$('#where').onclick=openWhere;$('#btnSearch').onclick=openSearch;$('#goal').onclick=()=>friends();
 $('#bar').onclick=e=>{const b=e.target.closest('button');if(!b||!cur)return;({study:()=>openStudy('notes'),save:()=>{const r=b.getBoundingClientRect();toggleSave(r.left+r.width/2,r.top+22)},share:()=>shareText(`${cur.t}\n${human(cur.id)} (${S.tr.toUpperCase()})\n${home()}#${cur.id}`),play:()=>playing?stop():play(),more:openMore})[b.dataset.act]()};
 addEventListener('keydown',e=>{if(!sheet.hidden||!$('#welcome').hidden||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const onBtn=e.target.tagName==='BUTTON';
   if(['ArrowDown','j','PageDown'].includes(e.key)||(e.key===' '&&!onBtn)){e.preventDefault();step(1)}else if(['ArrowUp','k','PageUp'].includes(e.key)){e.preventDefault();step(-1)}else if(e.key==='s')toggleSave();else if(e.key==='/'){e.preventDefault();openSearch()}else if(e.key==='Enter'&&!onBtn)openStudy('notes')});
 
 /* ---------- start ---------- */
-function hash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;history.replaceState(null,'',home());if(h.startsWith('hi=')){const n=readCheckin(h);return n?{friend:n}:null}return valid(h)?{ref:h}:null}
+function hash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;history.replaceState(null,'',home());if(h.startsWith('hi=')){const n=readCheckin(h);return n?{friend:n}:null}if(/^join=[A-Za-z0-9]{6,20}$/.test(h))return{join:h.slice(5)};return valid(h)?{ref:h}:null}
 function welcome(then){const w=$('#welcome');w.hidden=false;w.innerHTML=`<form><h1>Read slowly.</h1><p>One verse at a time, with classic commentary and the Greek and Hebrew behind it.</p>
 <fieldset><label for="wn">Your name (optional)</label><input class="field" id="wn" maxlength="30" autocomplete="given-name"></fieldset>
 <fieldset><legend>Minutes a day</legend><div class="chips" id="wg">${[5,10,15,30].map(n=>`<button type="button" data-g="${n}" aria-pressed="${n===S.goal}">${n}</button>`).join('')}</div></fieldset>
@@ -304,7 +308,12 @@ function welcome(then){const w=$('#welcome');w.hidden=false;w.innerHTML=`<form><
   w.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.g;w.querySelectorAll('[data-g]').forEach(q=>q.setAttribute('aria-pressed',q===b))});
   w.querySelector('form').onsubmit=e=>e.preventDefault();
   w.querySelectorAll('[data-p]').forEach(b=>{b.type='button';b.onclick=()=>{S.name=$('#wn').value.trim();S.started=true;const p=b.dataset.p;if(p!=='theme')S.pos=p;save();w.hidden=true;navigator.storage?.persist?.();then(p==='theme'?'theme':'order');toast('Swipe up for the next verse. Swipe left to study it.',4500)}})}
-function begin(h,mode){list=null;ring();if(h?.ref)openFeed('order',h.ref);else openFeed(mode||S.mode,(mode||S.mode)!=='order'?S.tpos:undefined);if(h?.friend){openFriends();toast(`${h.friend}’s check-in added`)}}
+function begin(h,mode){startCloud();list=null;ring();if(h?.ref)openFeed('order',h.ref);else openFeed(mode||S.mode,(mode||S.mode)!=='order'?S.tpos:undefined);if(h?.friend){openFriends();toast(`${h.friend}’s check-in added`)}if(h?.join){if(cloud)cloud.join(h.join);else toast('Groups aren’t set up in this app yet.')}}
+function startCloud(){if(cloud||!enabled)return;let first=true;
+  cloud=social({S,save,open,show,put,bind,toast,esc,human,valid,dayKey,secsToday,weekDays,days,goTo,shareText,home,$,checkins:openFriends,close:closeSheet,pop:()=>stack.pop(),title:()=>sheet.hidden?'':$('#sheetTitle').textContent,current:()=>cur?.id||S.pos,
+    wipe(){Object.assign(S,{name:'',saved:{},gone:{},notes:{},noteAt:{},read:{},days:{},friends:{},pact:'',at:0});delete S.owner;save(false);ring()},
+    refresh(old){root.style.setProperty('--size',S.size);ring();const moved=first&&(old.pos!==S.pos||old.mode!==S.mode||old.theme!==S.theme);first=false;
+      if(moved&&sheet.hidden&&!playing)openFeed(S.mode,S.mode==='order'?undefined:S.tpos);else if(['tr','size','look','keys'].some(k=>old[k]!==S[k])&&cur)refresh()}})}
 root.style.setProperty('--size',S.size);H=feed.clientHeight||innerHeight;
 const h0=hash();S.started?begin(h0):welcome(m=>begin(h0,m));
 addEventListener('hashchange',()=>{const h=hash();if(h&&S.started){closeSheet();begin(h)}});

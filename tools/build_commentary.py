@@ -38,6 +38,7 @@ def tidy(t):
         t = n
     t = re.sub(r'(?<!\{)\{(?=\w)', '(', t).replace('}', ')').replace(' \\ ', ' ').replace('\\r', ' ').replace('\u00ad', '').replace('\xa0', ' ').replace('\ufeff', '')
     t = re.sub(r'\s*(?<!-)--(?!-)\s*', '—', t)
+    t = re.sub(r'_{2,}', '', t)
     paras = [re.sub(r'\s+', ' ', p).strip() for p in re.split(r'\n\s*\n', t)]
     paras = [re.sub(r' +([,;:.?!](?:\s|$))', r'\1', p) for p in paras if p]
     return '\n\n'.join(paras)
@@ -284,7 +285,7 @@ def strip_bilingual(t):
 
 ORD = (r'(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|[a-z]+teen(?:th)?|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ](?:one|two|three|four|five|six|seven|eight|nine)|[a-z]+tieth|'
        r'(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[- ]?(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)|hundredth)')
-LECTURE = re.compile(r'\s*\bLecture (?i:(?:(?:one |two )?hundred (?:and )?)?(?:one )?' + ORD + r')\b[.,]?\s*(?=[A-Z“‘(]|$)')
+LECTURE = re.compile(r'\s*\b(?:Lecture|LECTURE) (?i:(?:(?:one |two )?hundred (?:and )?)?(?:one )?' + ORD.replace('[- ]?(?:first', '[- ]*(?:first') + r')\b[.,]?\s*(?=[A-Z“‘(]|$)')
 BETA = re.compile(r'\S*(?:&[lg]t;|&amp;[lg]t;|[{}|~<>])\S*')
 
 
@@ -439,7 +440,7 @@ def jfb():
 
 def wesley():
     # the module prints compounds as "peace - offering"; rejoin those spelled with a hyphen by the other authors
-    HYPH = {w.lower() for a in notes if a != 'wesley' for L in notes[a].values() for n in L for w in re.findall(r'\b\w+-\w+\b', n[2])}
+    HYPH = {w.lower() for a in ('henry', 'spurgeon', 'jfb') for L in notes[a].values() for n in L for w in re.findall(r'\b\w+-\w+\b', n[2])}
     HYPH |= {'to-day', 'to-morrow', 'to-night', 'to-gether'}
     for book, ch, v, raw, _ in sword('wesley', '<IIH'):
         k = raw.find('It may be proper to subjoin here a short view')
@@ -447,7 +448,7 @@ def wesley():
             raw = raw[:k]
         t = re.sub(r'<br\s*/?>', '\n\n', raw)
         t = re.sub(r'<[^>]+>', '', t).replace('\ufffd', ' ')
-        t = re.sub(r'(\w+) - (\w+)', lambda m: f'{m[1]}-{m[2]}' if f'{m[1]}-{m[2]}'.lower() in HYPH else m[0], t)
+        t = re.sub(r'(\w+) - (\w+)', lambda m: f'{m[1]}-{m[2]}' if f'{m[1]}-{m[2]}'.lower() in HYPH and (m[2][0].islower() or m[1][0].isupper()) else m[0], t)
         add('wesley', book, ch, v, v, t)
 
 
@@ -496,7 +497,7 @@ BADIN = re.compile(r'''\d|[\[\](){}…*=/]|\.\.|—\s*$|\b(?:verses?|ver|chapter
 render|renders|rendering|version|versions|expositors?|commentators?|interpreters?|jerome|augustine|luther|chrysostom|scott|gill|kimchi|erasmus|calmet|horsley|hengstenberg|delitzsch|alexander|bonar|perowne|lecture|reply|argument|prophet\ (?:now|speaks|says)|our\ prophet|
 word|words|expression|metaphor|allusion|alludes|paragraph|parenthesis|signif\w+|denot\w+|implies|import|literally|figurative\w*|namely|viz|etc|ibid|i\.e|e\.g|aforesaid|aforementioned|above-mentioned|before-mentioned|
 above|aforetime|foregoing|preceding|following|hereafter\ mentioned|as\ follows|we\ have\ (?:here|seen|read)|we\ read|we\ find|we\ may\ observe|says\ he|he\ says|saith\ he|he\ means|is\ meant|it\ is\ said|as\ if\ he|quoth|
-jews?|jewish|judaism|even\ women|weaker\ sex|barbar\w+|papists?|popish|popery|papacy|turks?|heretics?|negro\w*|savages?|slaves?|concubines?|harlots?|whor\w+|circumcis\w+|dung|bowels|womb|niggard\w*|
+jews?|jewish|judaism|even\ women|weaker\ sex|barbar\w+|wives|pulled\ out|papists?|popish|popery|papacy|turks?|heretics?|negro\w*|savages?|slaves?|concubines?|harlots?|whor\w+|circumcis\w+|dung|bowels|womb|niggard\w*|
 here|hereby|herein|thereof|therein|thereby|therewith|whereof|former|latter|likewise|also|therefore|furthermore|moreover|however|others|too|et|est|non|qui|quae|dei|deus|sic|per\ se|vide|this|these|those|such)\b'''.replace('\n', ''), re.I | re.X)
 PRON = re.compile(r"\b(?:he|she|they|him|her|them|his|their|it|its|himself|themselves|itself)\b", re.I)
 CUE = re.compile(r'''\b(?:God|Lord|Christ|Jesus|Saviour|Savior|Redeemer|Spirit|Father|grace|faith|mercy|love|prayer|pray|gospel|heaven|heavenly|holy|holiness|believers?|saints?|Christians?|soul|souls|hearts?|sin|sins|sinners?|
@@ -557,6 +558,8 @@ def quality(s):
         base = -1.2
     else:
         base = 0
+    if re.search(r'\w-(?:the|an?|those|and|but|that|what|if|let|it|is|he|she|we|they|not|see|in|of|to) ', s):     # dash printed as hyphen
+        return None
     w = s.split()
     if len(w) < 9 or not re.search(r'\b(?:is|are|was|were|be|has|have|had|can|cannot|will|shall|must|may|should|would|do|does|did|makes?|gives?|brings?|comes?|let|[a-z]+(?:ed|es|eth|s))\b', s):
         return None
@@ -579,9 +582,124 @@ BONUS = {'spurgeon': 1.1, 'henry': .7, 'meyer': .55, 'wesley': .1, 'calvin': 0}
 MIN_Q, MIN_TOTAL = {'spurgeon': .9, 'henry': .9, 'meyer': 1.0, 'wesley': 1.3, 'calvin': 1.8}, 2.1
 
 
+# Hand-picked for well-known verses: the first words of a sentence that must occur in a note covering that verse
+PICKS = '''GEN 1:1|From what we see of heaven and earth, we learn
+GEN 1:27|Man, when he was made, was to glorify
+GEN 50:20|Things do not happen by chance
+EXO 14:14|If God brings his people into straits
+DEU 6:5|We are to love God with all our heart
+DEU 31:6|Those shall speed well, who have God with them
+JOS 24:15|Those that are bound for heaven, must be willing
+1SA 16:7|We can tell how men look
+NEH 8:10|You may not be able to joy in yourself
+JOB 1:21|If in all our troubles we look to the Lord
+JOB 19:25|Job was taught of God to believe
+PSA 1:1|O for grace to be thus separate
+PSA 19:1|Any part of creation has more instruction
+PSA 34:18|Broken hearts think God far away
+PSA 46:10|Either by terror or love God will subdue
+PSA 55:22|To cast our burden upon God, is to rest
+PSA 90:12|We are more anxious to count the stars
+PSA 118:24|Sabbath days ought to be rejoicing days
+PSA 119:11|No cure for sin in the life is equal
+PSA 121:1|Help comes to saints only from above
+PRO 16:3|Roll the burden of thy care upon God
+PRO 18:10|The Divine power, made known in and through
+PRO 22:6|As soon as possible every child should be led
+ECC 3:1|To expect unchanging happiness
+ECC 12:13|Let us love God with the loving fear
+ISA 9:6|Let us place the government of our lives
+ISA 26:3|Our trust should be permanent
+ISA 40:31|In the strength of Divine grace their souls
+ISA 41:10|Heart and flesh might fail, but He
+ISA 43:2|Those that have God for them need not fear
+ISA 53:5|Our sins were the thorns in Christ
+ISA 55:8|We forgive, and cannot forget
+LAM 3:22|Bad as things are, it is owing
+LAM 3:23|God's compassions fail not; of this
+DAN 3:17|God will deliver us, either from death
+MIC 6:8|The only path to real satisfaction
+ZEP 3:17|Many are the troubles of the righteous, but
+MAT 5:14|Beware of the bushel
+MAT 5:16|Our light must shine, by doing
+MAT 6:33|Thoughtfulness for our souls is the best cure
+MAT 6:34|As we must not boast of tomorrow
+MAT 11:28|Christ invites all to come to him for rest
+MAT 28:19|The salvation they were to preach, is a common
+MAT 28:20|Believers shall have the constant presence
+MRK 10:45|If you are not called to suffer with Him
+LUK 6:31|Let us then aim to be merciful
+LUK 23:34|As soon as Christ was fastened to the cross
+JHN 1:1|As speech reveals the hidden thoughts of men
+JHN 1:14|Men discover their weaknesses to those most
+JHN 3:3|Birth is the beginning of life; to be born again
+JHN 3:16|Behold and wonder, that the great God
+JHN 3:17|God sent One to save us, that was dearest
+JHN 11:35|Tears of compassion resemble those of Christ
+JHN 13:34|By this it appears, that if the followers
+JHN 15:5|Abide in me, says the Lord, and I will be in thee
+JHN 15:13|Our love is not like His, unless
+ACT 2:38|There were no exceptions in Peter
+ROM 1:16|Faith is all in all, both in the beginning
+ROM 3:23|From the universal need the Apostle turns
+ROM 5:8|Christ died to save us, not in our sins
+ROM 6:23|Though the way is up-hill
+ROM 8:1|Believers may be chastened of the Lord
+ROM 8:28|Those who love God are loved by God
+ROM 8:38|None can take Christ from the believer
+ROM 8:39|Troubles neither cause nor show
+ROM 12:1|If God be all we profess to believe
+ROM 12:21|Learn to defeat ill designs against you
+ROM 15:13|The outlook on the earth-side may be dark
+1CO 13:4|Jesus sits for His portrait
+1CO 16:14|Christians should be careful that charity
+2CO 5:7|Faith is for this world, and sight
+2CO 5:21|Our offended God has reconciled us
+GAL 2:20|Those who have true faith, live by that faith
+GAL 5:22|As we live and walk in the Spirit, we are safe
+GAL 6:9|We are all very apt to tire in duty
+EPH 2:8|All this is the gift of God
+EPH 2:10|We have been created for good works
+EPH 3:20|When he has given us exceeding, yea
+EPH 4:32|Mark how God's forgiveness causes us
+PHP 4:7|While we pray, the Angel of Peace
+PHP 4:13|All things are possible to those who derive
+PHP 4:19|God’s measure is his riches in glory
+COL 3:23|No angel in heaven’s high temple
+1TH 5:17|Prayer will help forward all lawful business
+2TI 3:16|The infinite variety of Scripture adapts
+HEB 4:12|When God sets it home by his Spirit
+HEB 4:16|Mercy and grace are the things we want
+HEB 11:6|Those who would find God, must seek him
+JAS 1:2|Christianity teaches men to be joyful
+JAS 4:7|If we yield to temptations, the devil
+1PE 2:9|All true believers are a holy priesthood
+1JN 1:9|Let us plead guilty before God
+1JN 3:1|Little does the world think that these poor
+1JN 4:19|We first venture on God
+REV 3:20|Christ still graciously, by his word and Spirit
+REV 21:4|The old world, with all its troubles'''.split('\n')
+
+
+def picked():
+    out = {}
+    for p in PICKS:
+        ref, start = p.split('|')
+        book, cv = ref.split()
+        ch, v = map(int, cv.split(':'))
+        hit = [(a, s) for a in BONUS for x, y, t in notes[a].get((book, ch), []) if x and x <= v <= y
+               for para in t.split('\n\n') for s in sentences(para) if s.startswith(start) and len(s) <= 190]
+        if hit:
+            out[book, ch, v] = hit[0]
+        else:
+            warn('pick', 'not found', p)
+    return out
+
+
 def build_keys():
     keys = collections.defaultdict(dict)
-    used = set()
+    pick = picked()
+    used = {s for _, s in pick.values()}
     for (book, ch), verses in KJV.items():
         cand = collections.defaultdict(list)
         for a in BONUS:
@@ -618,15 +736,17 @@ def build_keys():
                         tot = q + best[0] + BONUS[a]
                         if tot >= MIN_TOTAL:
                             cand[best[1]].append((round(tot, 4), a, s))
-        res = {}
+        res = {str(v): list(pick[b, c, v]) for b, c, v in pick if (b, c) == (book, ch)}
         for v in sorted(cand):
+            if str(v) in res:
+                continue
             for tot, a, s in sorted(cand[v], key=lambda x: (-x[0], x[2])):
                 if s not in used:
                     used.add(s)
                     res[str(v)] = [a, s]
                     break
         if res:
-            keys[book][str(ch)] = res
+            keys[book][str(ch)] = dict(sorted(res.items(), key=lambda x: int(x[0])))
     return keys
 
 
