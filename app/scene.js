@@ -1,4 +1,6 @@
 // Paints a quiet landscape for each card: sky, hills and still water. Drawn on the phone, so there is nothing to download or license.
+import {snowRidge,dressScene} from './season.js';
+let season='';export const setSeason=s=>season=s;
 const P={ // sky top, sky middle, horizon, light, far hill, near hill
  dawn:['#1d2350','#6b4470','#d98a6a','#ffd9a0','#7a5674','#1c1a33'],
  gold:['#3a2a3c','#8a4f3c','#dc9a4e','#ffe2a4','#8a5a44','#241a20'],
@@ -25,12 +27,14 @@ export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.deviceP
   if(mood!=='storm'){const r=W*(dark?.03:.052);g.fillStyle=fade(light,.95);g.beginPath();if(dark&&hash(id)%2){g.arc(sunX,sunY,r,.9,4.5);g.quadraticCurveTo(sunX+r*.05,sunY+r*.05,sunX+r*Math.cos(.9),sunY+r*Math.sin(.9))}else g.arc(sunX,sunY,r,0,7);g.fill()}
   // long thin cloud
   for(let i=0,n=mood==='storm'?16:mood==='night'?3:7;i<n;i++){const y=L*between(mood==='storm'?.02:.45,.95),w=W*between(.4,1.1),h=between(3,mood==='storm'?26:9),x=W*between(-.2,1.1);g.save();g.translate(x,y);g.scale(1,h/w);const z=g.createRadialGradient(0,0,0,0,0,w/2);const col=mood==='storm'?mix(top,hor,R()*.5):mix(hor,light,.4);z.addColorStop(0,fade(col,mood==='storm'?.42:.3));z.addColorStop(1,fade(col,0));g.fillStyle=z;g.fillRect(-w/2,-w/2,w,w);g.restore()}
+  let ground=()=>L;const deck=season==='christmas';
   // hills, each nearer one darker
   const n=mood==='sea'?1:mood==='mist'?4:3,steep=mood==='desert'?.35:between(.7,1.25);
   for(let j=0;j<n;j++){const t=n===1?.25:j/(n-1),base=L-H*(mood==='sea'?.006:(1-t)*between(.05,.09)+.004),amp=H*(mood==='sea'?.02:between(.05,.1)*(1-t*.45))*steep,ph=[R()*9,R()*9,R()*9,R()*9],f=between(.7,1.4);
     const ridge=x=>{const u=x/W*f;let y=Math.sin(u*3.1+ph[0])*.5+Math.sin(u*7.3+ph[1])*.24;if(mood!=='desert')y+=Math.abs(Math.sin(u*13+ph[2]))*.16+Math.sin(u*31+ph[3])*.05+Math.sin(u*71+ph[1])*.02;return base-Math.max(0,y+.42)*amp};
-    const z=g.createLinearGradient(0,base-amp,0,L);z.addColorStop(0,mix(far,near,t*.8));z.addColorStop(1,mix(mix(far,near,t*.8),hor,(1-t)*.42));g.fillStyle=z;g.beginPath();g.moveTo(0,L+1);for(let x=0;x<=W+2;x+=2)g.lineTo(x,ridge(x));g.lineTo(W,L+1);g.fill();
-    if(j===n-1&&['forest','mist','dawn','night'].includes(mood)){g.fillStyle=mix(far,near,.92);for(let x=-4;x<W+4;x+=between(2.2,6)){if(Math.sin(x/W*7+ph[2])<-.15)continue;const h=H*between(.012,.036),y=Math.min(L,ridge(x)+3);g.beginPath();g.moveTo(x,y-h);g.lineTo(x+h*.19,y+2);g.lineTo(x-h*.19,y+2);g.fill()}}}
+    const z=g.createLinearGradient(0,base-amp,0,L);z.addColorStop(0,mix(far,near,t*.8));z.addColorStop(1,mix(mix(far,near,t*.8),hor,(1-t)*.42));g.fillStyle=z;g.beginPath();g.moveTo(0,L+1);for(let x=0;x<=W+2;x+=2)g.lineTo(x,ridge(x));g.lineTo(W,L+1);g.fill();ground=ridge;if(deck&&mood!=='sea'&&mood!=='desert')snowRidge(g,W,ridge,t,mix(mix(hor,light,.45),'#eef4fb',.55));
+    if(j===n-1&&['forest','mist','dawn','night'].includes(mood)){g.fillStyle=mix(far,near,.92);for(let x=-4;x<W+4;x+=between(2.2,6)){if(Math.sin(x/W*7+ph[2])<-.15)continue;const h=H*between(.012,.036),y=Math.min(L,ridge(x)+3);g.beginPath();g.moveTo(x,y-h);g.lineTo(x+h*.19,y+2);g.lineTo(x-h*.19,y+2);g.fill();if(deck){g.save();g.globalAlpha=.55;g.fillStyle=mix(light,'#eef4fb',.7);g.beginPath();g.moveTo(x,y-h);g.lineTo(x-h*.12,y-h*.3);g.lineTo(x-h*.02,y-h*.45);g.fill();g.restore();g.fillStyle=mix(far,near,.92)}}}}
+  if(deck)dressScene(g,W,H,L,mood,hash(id+'deck'),sunX,near,ground);
   // the water holds everything above it, upside down and broken into bands
   const D=H-L;g.fillStyle=near;g.fillRect(0,L,W,D);
   for(let y=0;y<D;y+=1.5){const u=y/D,src=L-y*1.28-1;if(src<0)break;g.drawImage(c,0,src*k,c.width,2*k,Math.sin(y*.42+Math.sin(y*.11)*3)*u*7-u*8,L+y,W+u*16,2)}
