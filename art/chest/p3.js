@@ -6,30 +6,52 @@ const flying=(p,t)=>{const e=(1-exp(-p.k*t))/p.k;return[p.x+p.vx*e,p.y+p.vy*e+p.
 const spr=(g,s,x,y,r,a)=>{if(a<=.004||r<=.2)return;g.globalAlpha=a>1?1:a;g.drawImage(s,x-r,y-r,r*2,r*2)};
 const oval=(g,x,y,rx,ry,w,c,a)=>{if(a<=.004||rx<=0)return;g.strokeStyle=c;for(const[k,o]of[[2.8,.13],[1.7,.2],[.9,.3],[.3,.95]]){g.globalAlpha=min(1,a*o);g.lineWidth=max(.8,w*k);g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.stroke()}}; // a ring of light: bright thread, soft edges
 
-/* ---------- impact frames: at the moment the lid flies the clock stops on a few high-contrast drawings, the way action anime does it.
-   They are dark with bright lines, not white-outs, and go dark once per opening, so nothing strobes ---------- */
-const HOLD=[.1,.16,.26,.36,.44],INK='#07070d'; // how long the clock stands still for each tier
+/* ---------- impact frames: as the lid flies the clock stops on a few rough ink drawings, then breaks.
+   Built the way action anime builds a hit: a razor cut, one drawing in reversed tones, a burst of fine lines, forked lightning and
+   broken rock, first drawings quick and later ones held, the camera shaking faster than the drawings change.
+   Only one drawing is light, and it is a mid tone, so nothing strobes ---------- */
+const MARKS=[[.1],[.07,.17],[.07,.16,.3],[.07,.16,.27,.46],[.07,.16,.28,.56]],INK='#05060b'; // when each held drawing ends
+const HOLD=MARKS.map(m=>m[m.length-1]);
 const hash=n=>{const x=sin(n*127.1+11.7)*43758.5453;return x-floor(x)};
-// tapered strokes racing in from the edges of the screen, leaving a ragged clear middle
-export const speedLines=(g,{W,H,x,y,r=120,n=90,seed:q=1,color='#fff',a=1,w=1})=>{const R=hypot(W,H);g.globalAlpha=a;g.fillStyle=color;g.beginPath();for(let k=0;k<n;k++){const h=hash(k+q*97),b=hash(k*3.3+q),t=(k+h*.9)/n*TAU,r0=r*(.86+b*b*1.5),d=(.004+.02*h*h)*w,c=cos(t),z=sin(t);g.moveTo(x+c*r0,y+z*r0*.92);g.lineTo(x+cos(t-d)*R,y+sin(t-d)*R);g.lineTo(x+cos(t+d)*R,y+sin(t+d)*R);g.closePath()}g.fill()};
-// a jagged star of ink or light
-export const splash=(g,{x,y,r,n=15,seed:q=1,color='#fff',a=1,inner=.5,rot=0,sy=1})=>{g.globalAlpha=a;g.fillStyle=color;g.beginPath();for(let k=0;k<n*2;k++){const t=rot+(k+(hash(k+q*31)-.5)*.75)/n/2*TAU,m=k%2?inner*(.8+.35*hash(k*1.7+q)):.55+1.15*hash(k*2.9+q)**2.6;g[k?'lineTo':'moveTo'](x+cos(t)*r*m,y+sin(t)*r*m*sy)}g.closePath();g.fill()};
-// one brush cut: thick in the middle, needle ends, slightly bent. It runs from q to p along its length
-export const slash=(g,{x,y,len,ang,w,p=1,q=0,color='#fff',a=1,bend=.08})=>{if(p<=q)return;g.save();g.translate(x,y);g.rotate(ang);g.globalAlpha=a;g.fillStyle=color;const N=18,pt=(f,s)=>[(f-.5)*len,(sin(f*PI)-1)*len*bend+s*w*.5*max(0,sin(cl((f-q)/(p-q))*PI))**2.2];g.beginPath();for(let k=0;k<=N;k++)g[k?'lineTo':'moveTo'](...pt(mix(q,p,k/N),-1));for(let k=N;k>=0;k--)g.lineTo(...pt(mix(q,p,k/N),1));g.fill();g.restore()};
-// s: seconds since the clock stopped. Returns a filter for the chest: a black shape against the light on the middle drawing
+const inkOn=(g,c,a)=>{g.globalAlpha=a;g.fillStyle=c;g.beginPath()};
+// hundreds of hairlines racing in from the edges, bunched the way a pen bunches them, with a few heavier wedges
+export const speedLines=(g,{W,H,x,y,r=120,n=260,seed:q=1,color='#fff',a=1,w=1,heavy=.06})=>{const R=hypot(W,H);inkOn(g,color,a);for(let k=0;k<n;k++){const c=floor(k/9),f=(hash(c*7.7+q)+(hash(k*1.9+q)-.5)*.055)*TAU,big=hash(k*5.1+q)<heavy,r0=r*(.82+hash(k*3.3+q)**2*2.2)*(1+.25*hash(c+q)),d=(big?.006+.012*hash(k):.0007+.0022*hash(k*2.2)**2)*w,C=cos(f),Z=sin(f);g.moveTo(x+C*r0,y+Z*r0);g.lineTo(x+cos(f-d)*R,y+sin(f-d)*R);g.lineTo(x+cos(f+d)*R,y+sin(f+d)*R);g.closePath()}g.fill()};
+// needles of light bursting from the middle
+export const needles=(g,{x,y,r,n=120,seed:q=1,color='#fff',a=1,w=1,sy=.85})=>{inkOn(g,color,a);for(let k=0;k<n;k++){const f=(k+hash(k*1.3+q))/n*TAU,l=r*(.5+1.5*hash(k*2.7+q)**4),h=w*(.6+2.6*hash(k*4.1+q)**3),C=cos(f),Z=sin(f)*sy;g.moveTo(x-Z*h,y+C*h);g.lineTo(x+C*l,y+Z*l);g.lineTo(x+Z*h,y-C*h);g.closePath()}g.fill()};
+// a razor cut: one hard thin core with loose dry-brush strands lying along it. It runs from q to p along its length
+export const slash=(g,{x,y,len,ang,w,p=1,q=0,color='#fff',a=1,bend=.05,strands=16,seed:z=1})=>{if(p-q<.01)return;g.save();g.translate(x,y);g.rotate(ang);inkOn(g,color,a);const N=22,one=(o,h,f0,f1)=>{const at=(f,m)=>[(f-.5)*len,(sin(f*PI)-1)*len*bend+o*sin(f*PI)+m*h*sin(cl((f-f0)/(f1-f0))*PI)];for(let k=0;k<=N;k++)g[k?'lineTo':'moveTo'](...at(mix(f0,f1,k/N),-1));for(let k=N;k>=0;k--)g.lineTo(...at(mix(f0,f1,k/N),1));g.closePath()};
+ one(0,w*.22,q,p);for(let k=0;k<strands;k++){const c=hash(k*3.7+z),l=.14+.42*hash(k*1.9+z),f0=max(q,c*(1-l)),f1=min(p,c*(1-l)+l);if(f1>f0)one((hash(k*6.1+z)-.5)*w*2.6,.25+w*.045*hash(k*2.3+z),f0,f1)}g.fill();g.restore()};
+// forked lightning: hard angles, thinning to nothing
+export const bolt=(g,{x,y,X,Y,w=3,seed:q=1,color='#fff',a=1,fork=2})=>{const n=9,L=hypot(X-x,Y-y)||1,nx=-(Y-y)/L,ny=(X-x)/L,P=[];for(let k=0;k<=n;k++){const f=k/n,o=k&&k<n?(hash(k*3.1+q)-.5)*L*.2*(k%2?1:-.8):0,e=k&&k<n?(hash(k*1.7+q)-.5)*.07:0;P.push([mix(x,X,f+e)+nx*o,mix(y,Y,f+e)+ny*o])}inkOn(g,color,a);P.forEach(([c,d],k)=>g[k?'lineTo':'moveTo'](c+nx*w*(1-k/n)*.5,d+ny*w*(1-k/n)*.5));for(let k=n;k>=0;k--)g.lineTo(P[k][0]-nx*w*(1-k/n)*.5,P[k][1]-ny*w*(1-k/n)*.5);g.fill();
+ if(fork)for(const k of[3,5,7]){const[c,d]=P[k],t=Math.atan2(Y-y,X-x)+(hash(k+q)>.5?1:-1)*(.45+.5*hash(k*2+q)),l=L*(.16+.24*hash(k*5+q));bolt(g,{x:c,y:d,X:c+cos(t)*l,Y:d+sin(t)*l,w:w*.55,seed:q+k*13,color,a,fork:fork-1})}};
+// broken rock: hard-edged pieces, one lit face, one in shade, thrown towards you
+const shards=(g,{x,y,s,n,u,lit,dark,line,seed:q=1,a=1})=>{for(let k=0;k<n;k++){const f=-PI/2+(hash(k*2.1+q)-.5)*PI*1.75,z=hash(k*3.9+q),v=(110+330*z)*u,e=(1-exp(-2.4*s))/2.4*3.1,X=x+cos(f)*(46*u+v*e*.42),Y=y+sin(f)*(34*u+v*e*.42)+130*u*s*s,r=(2+9*z*z*z+2*hash(k))*u*(1+s*z*1.4),t=hash(k*7)*TAU+s*(hash(k*9)-.5)*13,m=4+k%3,V=[];for(let i=0;i<m;i++){const h=t+(i+(hash(k*11+i)-.5)*.7)/m*TAU,R=r*(.55+.7*hash(k*5+i*3));V.push([X+cos(h)*R,Y+sin(h)*R*.8])}
+  g.globalAlpha=a;g.fillStyle=dark;g.beginPath();V.forEach((c,i)=>g[i?'lineTo':'moveTo'](...c));g.closePath();g.fill();g.fillStyle=lit;g.beginPath();g.moveTo(...V[0]);g.lineTo(...V[1]);g.lineTo(X+r*.12,Y-r*.05);g.closePath();g.fill();if(r>4*u){g.strokeStyle=line;g.lineWidth=.8;g.beginPath();V.forEach((c,i)=>g[i?'lineTo':'moveTo'](...c));g.closePath();g.stroke()}}};
+// a broken ring of pen strokes, seen almost edge on
+const shock=(g,{x,y,r,seed:q=1,color,a,w=1,sy=.3})=>{g.strokeStyle=color;for(let k=0;k<46;k++){const f=hash(k*1.7+q)*TAU,l=.05+.4*hash(k*2.9+q)**2,o=1+(hash(k*4.3+q)-.5)*.13;g.globalAlpha=a*(.35+.65*hash(k+q));g.lineWidth=w*(.4+1.5*hash(k*3.1+q)**3);g.beginPath();g.ellipse(x,y,r*o,r*o*sy,0,f,f+l);g.stroke()}};
+const shake=(s,i,u)=>{const e=s-HOLD[i];if(s<=0||e>.5||i<1)return[0,0];const k=floor(s*60),m=(e<0?.35+.65*exp(-((s*7)%1)*3):exp(-e*8))*(1.6+1.5*i)*u;return[(hash(k*1.3)-.5)*2*m,(hash(k*2.9+5)-.5)*2*m]};
+// s: seconds since the clock stopped. b lies behind the chest, g in front. Returns a filter that redraws the chest as ink with a hard rim of light
 function impact(b,g,s,i,cs,T){
- const N=HOLD[i],{W,H}=T,x=T.mx,y=T.my+18*T.u,u=T.u,tail=s-N,cuts=i>2?[[0,-.6,0],[2,-.44,34]]:i>1?[[1,-.6,0]]:[],L=hypot(W,H)*1.15;
- if(s<=0||tail>.36)return'';
- if(tail<0){const m=i<2?1:i>2?3:2,f=s/N*m,nth=floor(f),pop=1+.07*exp(-(f%1)*5),dark=nth===1;
-  b.globalAlpha=[.3,.6,.88,.95,.97][i];b.fillStyle=dark?blend(cs[2],INK,.55):INK;b.fillRect(0,0,W,H);
-  speedLines(b,{W,H,x,y,r:(125+26*i)*u*pop,n:[30,54,84,110,130][i],seed:nth+1,color:dark?cs[0]:blend(cs[0],cs[1],.6),a:[.3,.5,.75,.88,.92][i],w:.7+.16*i});
-  for(const[r,c,q,z]of[[112+24*i,cs[2],3,.4],[98+22*i,cs[0],3,.37],[76+19*i,cs[1],3,.33]])splash(b,{x,y,r:r*u*pop,seed:nth+q,n:24+i*4,color:c,rot:nth*.2,sy:.84,inner:z});
-  for(const[k,an,dy]of cuts)if(nth>=k){slash(g,{x,y:y+dy*u,len:L,ang:an,w:(28+5*i)*u,color:INK});slash(g,{x,y:y+dy*u,len:L,ang:an,w:(15+3.2*i)*u,color:dark?cs[1]:'#fff'})}
-  return dark?'brightness(0)':i>1?'contrast(1.35) saturate(1.25)':''}
- const e=out3(tail/.36),z=1-e;b.globalAlpha=[.18,.4,.6,.7,.75][i]*z*z;b.fillStyle=INK;b.fillRect(0,0,W,H); // the clock runs again: the drawing breaks up and flies outwards
- speedLines(b,{W,H,x,y,r:(130+30*i)*u*(1+e*1.6),n:40+18*i,seed:9,color:cs[1],a:(.35+.12*i)*z,w:.8*z+.1});
- for(const[k,an,dy]of cuts)slash(g,{x,y:y+dy*u,len:L,ang:an,w:(11+2.6*i)*u*z,q:e*.96,color:k===2?cs[0]:'#fff',a:.95});
- return''}
+ const N=HOLD[i],{W,H}=T,x=T.mx,y=T.my+16*T.u,u=T.u,e=s-N,L=hypot(W,H)*1.2,hi=blend(cs[0],'#ffffff',.72);
+ if(s<=0||e>.6)return'';
+ const cuts=i>2?[[-.62,0],[-.5,30*u]]:i>1?[[-.62,0]]:[],arcs=[0,0,3,5,7][i],stone={x,y:y+30*u,u,lit:hi,dark:blend(cs[2],INK,.72),line:cs[0],n:[5,10,20,30,40][i]};
+ const zap=(c,q,w,a)=>{for(let k=0;k<arcs;k++){const f=(k+.3+hash(k*3+q)*.6)/arcs*TAU,r=(135+30*i+60*hash(k+q))*u;bolt(c,{x:x+cos(f)*58*u,y:y+sin(f)*36*u,X:x+cos(f)*r,Y:y+sin(f)*r,w:w*u,seed:q+k*17,color:k%3===2?hi:'#fff',a})}};
+ if(e<0){const M=MARKS[i],nth=M.findIndex(m=>s<m),t0=nth?M[nth-1]:0,boil=floor((s-t0)*(i>3?7:12)),q=nth*7+boil*3+2,still=min(nth,2)*7+2,pop=1+.09*exp(-(s-t0)*26);
+  if(i>1&&nth===0){ // the cut: near-black, one razor line, nothing else
+   inkOn(b,INK,.96);b.fillRect(0,0,W,H);speedLines(b,{W,H,x,y,r:190*u,n:70,seed:3,color:cs[0],a:.35,heavy:0});slash(g,{x,y,len:L,ang:-.62,w:13*u,strands:7,p:.2+.8*out3(s/M[0])});return`brightness(.12) drop-shadow(-1px -1px 0 ${cs[0]})`}
+  if(i>1&&nth===1){ // tones reversed: black ink on a mid tone
+   inkOn(b,blend(blend(cs[0],cs[2],.42),INK,i>3?.46:i>2?.2:0),1);b.fillRect(0,0,W,H);speedLines(b,{W,H,x,y,r:(104+12*i)*u,n:330+50*i,seed:still,color:INK,a:.95,w:1.5,heavy:.13});needles(b,{x,y,r:92*u*pop,n:150,seed:still,color:hi,w:1.3*u});shock(b,{x,y:y+44*u,r:132*u,seed:still,color:INK,a:1,w:1.8*u});
+   for(let k=0;k<arcs;k++){const f=(k+hash(k*5))/arcs*TAU;bolt(b,{x:x+cos(f)*50*u,y:y+sin(f)*32*u,X:x+cos(f)*230*u,Y:y+sin(f)*230*u,w:5*u,seed:q+k*29,color:INK})}shards(g,{...stone,s:.03,dark:INK,line:INK});for(const[an,dy]of cuts)slash(g,{x,y:y+dy,len:L,ang:an,w:19*u,color:INK,strands:26,seed:still});return'brightness(0)'}
+  inkOn(b,INK,[.35,.7,.95,.98,.98][i]);b.fillRect(0,0,W,H); // the burst: black field, fine light lines
+  spr(b,K0(cs[2]),x,y,(150+34*i)*u,.6);speedLines(b,{W,H,x,y,r:(112+18*i)*u*pop,n:[70,150,280,380,340][i],seed:still,color:cs[0],a:[.4,.6,.8,.85,.62][i]});if(i>1)speedLines(b,{W,H,x,y,r:(150+20*i)*u*pop,n:i>3?90:150,seed:still+40,color:'#fff',a:i>3?.6:.8,w:.8,heavy:.03});
+  needles(b,{x,y,r:(86+15*i)*u*pop,n:70+22*i,seed:still,color:cs[0],w:(1.1+.2*i)*u});needles(b,{x,y,r:(64+12*i)*u*pop,n:60+18*i,seed:still+9,color:'#fff',w:(1+.2*i)*u});
+  if(i)shock(b,{x,y:y+44*u,r:(100+16*i)*u*(1+.2*(s-t0)),seed:still,color:hi,a:.9,w:1.5*u});zap(b,q,4.4,1);if(nth>2)zap(g,q+90,2.6,.95);
+  shards(g,{...stone,s:.05+(s-t0)*.22});for(const[an,dy]of nth>2||i===2?cuts:cuts.slice(0,1)){slash(g,{x,y:y+dy,len:L,ang:an,w:26*u,color:INK,strands:0});slash(g,{x,y:y+dy,len:L,ang:an,w:17*u,strands:24,seed:still})}
+  return i>1?`contrast(1.55) saturate(.7) brightness(.72) drop-shadow(-1px -1px 0 ${hi})`:''}
+ const o=out3(cl(e/.36)),z=1-o,l=1-cl(e/.6); // the clock runs again: the drawing tears apart and flies outwards
+ if(z>.01){inkOn(b,INK,[.2,.45,.7,.8,.82][i]*z*z);b.fillRect(0,0,W,H);speedLines(b,{W,H,x,y,r:(130+26*i)*u*(1+o*2),n:[50,110,200,260,300][i],seed:60,color:cs[1],a:(.45+.1*i)*z,w:.9});if(i)shock(b,{x,y:y+44*u,r:(116+24*i)*u*(1+o*1.5),seed:4,color:hi,a:z,w:1.6*u});for(const[an,dy]of cuts)slash(g,{x,y:y+dy,len:L,ang:an,w:14*u*z,q:o*.97,color:'#fff',strands:14,seed:5})}
+ if(i>1&&l>.25&&floor(e*24)%3<2)zap(b,floor(e*12)*31+7,3*l,.9*l);shards(g,{...stone,s:.09+e*1.5,a:l});return''}
+let kGlow;const K0=c=>(kGlow??=kitOf()).glow(c);
 
 function show(id,T,K){ // T holds the clock marks and places; returns {back,front} painters
  const cs=TIERS[id].colors,i=IDS.indexOf(id),u=T.u,B=T.B,Lx=T.land;
@@ -57,14 +79,14 @@ function show(id,T,K){ // T holds the clock marks and places; returns {back,fron
   const RB=[[cs[0],cs[1],0],[cs[3],'#FFE3F5',TAU/3],['#7C6BFF','#DCD9FF',TAU*2/3]],N=46,sparks=spray(44,k=>({a:rnd()*TAU,h:rnd(),r:3+rnd()*6,b:rnd()*.7,l:.5+rnd()*.8,c:cs[k%4],o:.4+rnd()*.7}));
   // a ribbon winds up out of the chest, passes behind the item and in front of it, then stays, circling
   const ribbon=(g,t,[c,hi,ph],front)=>{const s=t-B;if(s<=0)return;const rise=io(seg(s,0,1.15)),stay=io(seg(s,.75,1)),turn=ph+s*mix(3.6,1.5,stay)*1.1,pts=[];
-   for(let k=0;k<=N;k++){const f=k/N,h=rise*1.06-(1-f)*mix(.95,.62,stay);if(h<0)continue;const a=turn-(1-f)*TAU*mix(1.25,.92,stay),yT=mix(T.my,T.iy-T.I*.5,h),yS=T.iy+sin(a+ph*2)*T.I*.2+(f-.5)*T.I*.26*cos(ph+1),r=mix((42+58*sin(min(1,h)*PI*.8))*u*1.05,T.I*.78,stay),z=sin(a);pts.push([mix(mix(T.mx,T.ix,cl(h)),T.ix,stay)+cos(a)*r,mix(yT+z*10*u,yS+z*T.I*.1,stay),z,sin(f*PI)**.6*(1+.35*z)*T.I*.05])}
+   for(let k=0;k<=N;k++){const f=k/N,h=rise*1.06-(1-f)*mix(.95,.62,stay);if(h<0)continue;const a=turn-(1-f)*TAU*mix(1.25,.92,stay),yT=mix(T.my,T.iy-T.I*.5,h),yS=T.iy+sin(a+ph*2)*T.I*.2+(f-.5)*T.I*.26*cos(ph+1),r=mix((42+58*sin(min(1,h)*PI*.8))*u*1.05,T.I*.78,stay),z=sin(a);pts.push([mix(mix(T.mx,T.ix,cl(h)),T.ix,stay)+cos(a)*r,mix(yT+z*10*u,yS+z*T.I*.1,stay),z,sin(f*PI)**.8*(1+.5*z)*T.I*.02])}
    for(let k=0;k<pts.length-1;){const side=pts[k][2]>=0;let e=k;while(e<pts.length-1&&(pts[e+1][2]>=0)===side)e++;const m=min(e+1,pts.length-1);if(side===front&&m>k){const run=pts.slice(k,m+1),poly=(q,col,al)=>{g.globalAlpha=al;g.fillStyle=col;g.beginPath();run.forEach(([x,y,,w],n)=>g[n?'lineTo':'moveTo'](x,y-w*q));for(let n=run.length;n--;)g.lineTo(run[n][0],run[n][1]+run[n][3]*q);g.fill()},d=front?1:.55;poly(2.1,c,.16*d);poly(1,c,.85*d);poly(.42,hi,.8*d)}k=m}};
   return{back(g,t){halo(g,t);for(const r of RB)ribbon(g,t,r,false)},front(g,t){for(const r of RB)ribbon(g,t,r,true);const s=t-B;for(const p of sparks){const l=(s-p.b)/p.l;if(l<=0)continue;const c=l%1,again=l>1;if(again&&t<Lx)continue;const r=(again?T.I*(.55+.3*p.o):70*u*p.o*(.5+l)),a=p.a+s*(again?.5:2.4);spr(g,K.star(p.c),(again?T.ix:T.mx)+cos(a)*r,again?T.iy+sin(a)*r*.9:mix(T.my,T.iy-T.I*.5,p.h*l+.1),p.r*(1.2+(1-c)*.8),sin(c*PI)*(again?.75:1))}drift(g,t)}}},
  legendary(){
   const conf=spray(86,k=>{const a=-PI/2+(rnd()-.5)*1.45,v=(700+rnd()*900)*T.H/852;return{x:(rnd()-.5)*80*u,y:0,vx:cos(a)*v*1.05,vy:sin(a)*v*1.35,k:1.9+rnd()*.9,g:105+rnd()*70,r:4+rnd()*4.5,sp:3+rnd()*6,sw:rnd()*9,b:rnd()*.1,rot:rnd()*6,s:k%3,c:['#FFD24A','#FFF0B0','#F59B1C','#FFE07A','#FF9A5C'][k%5]}}),glints=spray(18,()=>({a:rnd()*TAU,d:.45+rnd()*.5,p:rnd(),s:.35+rnd()*.3,r:7+rnd()*9}));
   for(const p of conf)p.c2=blend(p.c,'#B4560A',.35);
   return{back(g,t){const s=t-B;for(const[b,m]of[[0,1],[.12,.78]]){const p=seg(s,b,.9),r=mix(20,300,out5(p))*u*m;if(p>0&&p<1)oval(g,T.mx,T.my-20*u*p,r,r,mix(16,1,p)*u,cs[b?1:0],(1-p)**1.4*.75)}halo(g,t)},
-   front(g,t){const s0=t-B,D=T.kf;if(s0>0)for(const p of conf){const s=s0-p.b;if(s<=0||s>5.6)continue;const[x,y]=flying(p,s),X=T.mx+x+sin(s*1.7+p.sw)*16*min(1,s),Y=T.my+y;if(Y>T.H+20)continue;const f=cos(s*p.sp+p.sw),a=p.rot+sin(s*1.3+p.sw)*1.1,ca=cos(a),sa=sin(a),fy=abs(f)<.16?.16:f;g.setTransform(ca*D,sa*D,-sa*fy*D,ca*fy*D,X*D,Y*D);g.globalAlpha=min(1,s*12)*(1-seg(s,4.2,1.4));g.fillStyle=f>0?p.c:p.c2;g.beginPath();if(p.s===1)g.ellipse(0,0,p.r*.8,p.r*.8,0,0,TAU);else{const w=p.s?p.r*1.7:p.r,h=p.s?p.r*.5:p.r*.72,q=h*.6;g.moveTo(-w+q,-h);g.arcTo(w,-h,w,h,q);g.arcTo(w,h,-w,h,q);g.arcTo(-w,h,-w,-h,q);g.arcTo(-w,-h,w,-h,q)}g.fill()}
+   front(g,t){const s0=t-B,D=T.kf;if(s0>0)for(const p of conf){const s=s0-p.b;if(s<=0||s>5.6)continue;const[x,y]=flying(p,s),X=T.mx+x+sin(s*1.7+p.sw)*16*min(1,s),Y=T.my+y;if(Y>T.H+20)continue;const f=cos(s*p.sp+p.sw),a=p.rot+sin(s*1.3+p.sw)*1.1,ca=cos(a),sa=sin(a),fy=abs(f)<.16?.16:f;g.setTransform(ca*D,sa*D,-sa*fy*D,ca*fy*D,X*D,Y*D);g.globalAlpha=min(1,s*12)*(1-seg(s,4.2,1.4));g.fillStyle=f>0?p.c:p.c2;g.beginPath();const w=p.r*(p.s?1.5:.8),h=p.r*(p.s===1?.45:.2);g.moveTo(-w,0);g.lineTo(-w*.1,-h);g.lineTo(w,-h*.2);g.lineTo(w*.2,h);g.closePath();g.fill()}
     g.setTransform(D,0,0,D,0,0);const on=seg(t,Lx-.2,.6);if(on)for(const p of glints){const c=(t*p.s+p.p)%1;spr(g,K.star(cs[0]),T.ix+cos(p.a)*T.I*p.d,T.iy+sin(p.a)*T.I*p.d,p.r*sin(c*PI)*1.4,on*sin(c*PI))}drift(g,t)}}},
  ultra(){
   const PEARL=['#C8FFF2','#FFFFFF','#C3CCFF','#FFDDF0','#FFF3D6'],F=B+.35,Z=T.bloom,stars=spray(96,k=>{const a=rnd()*TAU,far=.55+rnd()*.6;return{x:T.W/2+cos(a)*T.W*far*.9,y:T.H*.42+sin(a)*T.H*far*.62,a,b:F+rnd()*.35,e:Z-.16+rnd()*.14,r:5+rnd()**2*11,c:PEARL[k%5],sw:.5+rnd()*.9}}),orb=spray(20,k=>({a:k/20*TAU,r:.62+rnd()*.3,s:.18+rnd()*.2,z:4+rnd()*6,c:PEARL[k%5],w:rnd()*9}));
@@ -109,7 +131,7 @@ export function openChest(host,{kind='traveller',tier='common',art:itemArt='',na
  const gb=E.b.getContext('2d'),gf=E.f.getContext('2d'),moving=['cb','cf','item','col','shade','inner','dome','rim',...C.ties.map(x=>x[0])];
  const add=(k,e,after)=>{e.dataset.k=k;after.after(e);E[k]=e};
  if(i===4){const n=D.createElement('div'),a=cv(72,96);n.className=a.className='cx-f';add('night',n,E.wash);add('aur',a,n);E.ga=a.getContext('2d')}
- if(i===3)for(const[k,n]of[['ray1',14],['ray2',9]]){const c=sunburst(cs[0],cs[1],n);c.className='cx-a';add(k,c,E.wash);moving.push(k)}
+ if(i===3)for(const[k,n]of[['ray1',38],['ray2',23]]){const c=sunburst(cs[0],cs[1],n);c.className='cx-a';add(k,c,E.wash);moving.push(k)}
  E.col.append(column(cs));
  if(kind==='royal')for(const k of['doorL','doorR']){const e=D.createElement('div');e.className='cx-a cx-door';e.append(door(cs));add(k,e,E.col);moving.push(k)}
  E.wash.style.background=`radial-gradient(90% 60% at 50% 45%,${rgba(cs[0],.55)},${rgba(cs[2],.28)} 55%,${rgba(cs[2],0)})`;
@@ -147,7 +169,7 @@ export function openChest(host,{kind='traveller',tier='common',art:itemArt='',na
     const k=io(seg(t,A-.26,.24));s=mix(s,-.17,k);th=mix(th,.8,k);y*=1-k;r*=1-k}
   else{const a=t-A,m=io(seg(a,.12,.75));s=-.17+.178*spring(a,2.5,.26);y=-14*T.u*(1+.35*i)*sin(PI*seg(a,.02,.3));if(a>.32)s-=.05*exp(-8*(a-.32))*cos((a-.32)*22);th=76*(kind==='royal'?spring(a,1.7,.38):kind==='silver'?spring(a,1.85,.34):spring(a,2.05,.3));
     X=mix(T.hx,T.cx,m);Y=mix(T.hy,T.fy,m);q=mix(1,T.q,m);if(i>2)y+=3*ring(a,7,6);s+=.006*sin(a*2.2)*seg(a,1.4,.6)}
-  const sy=q*(1+s);T.mx=X;T.my=Y+y-79*T.u*sy;return{x:X,y:Y+y,r,sx:q*(1-s*.62),sy,th,air:-y,q,Y}}
+  const sy=q*(1+s);T.mx=X;T.my=Y+y-79*T.u*sy;const[qx,qy]=calm?[0,0]:shake(h,i,T.u),z=h&&h<HOLD[i]&&!calm?1.05:1;T.mx+=qx;T.my+=qy;return{x:X+qx,y:Y+y+qy,r,sx:q*(1-s*.62)*z,sy:sy*z,th,air:-y,q,Y}}
  function paint(){
   const u=T.u,p=chestAt(),foot=` translate(${-100*u}px,${-160*u}px)`,tr=`translate(${p.x}px,${p.y}px) rotate(${p.r}deg) scale(${p.sx},${p.sy})`+foot,sh=1-min(.55,max(0,p.air)/(H*.5));
   css(E.cb,tr);css(E.cf,tr);css(E.shade,`translate(${p.x}px,${p.Y}px) scale(${sh*(parcel?p.q:p.sx)},${p.q*sh})`+foot,.35+.65*sh**2);
@@ -189,7 +211,7 @@ export function openChest(host,{kind='traveller',tier='common',art:itemArt='',na
   if(L<=.01)return;const mk=f=>{for(const[l,a]of pv===lv?[[lv,1]]:[[pv,1-m],[lv,m]])if(a>.01)f(TIERS[IDS[l]].colors,a,l)};
   mk((c,a,l)=>{const g=gb,r=(118+16*l)*u*(.8+.3*L);g.globalAlpha=a*L*.85;g.drawImage(K.glow(c[0]),p.x-r*1.15,T.my-r,r*2.3,r*2);
    // fingers of light fanning up from behind the lid
-   g.save();g.translate(p.x,T.my+4*u);for(let n=0;n<7;n++){const h=(105+13*l+16*sin(t*2.1+n*1.7))*u*(.5+.7*L)+24*u,z=g.createLinearGradient(0,-40*u,0,-h);z.addColorStop(0,rgba(c[0],.55));z.addColorStop(1,rgba(c[0],0));g.save();g.rotate((n-3)*.36+.05*sin(t*1.7+n*2));g.fillStyle=z;g.globalAlpha=a*L*.75;g.beginPath();g.moveTo(-9*u,0);g.lineTo(-19*u,-h);g.lineTo(19*u,-h);g.lineTo(9*u,0);g.fill();g.restore()}g.restore()});
+   g.save();g.translate(p.x,T.my+4*u);for(let n=0;n<21;n++){const v=hash(n*3.3+l);const h=(74+62*v+13*l+12*sin(t*2.1+n*1.7))*u*(.5+.7*L)+24*u,z=g.createLinearGradient(0,-40*u,0,-h);z.addColorStop(0,rgba(c[0],.55));z.addColorStop(1,rgba(c[0],0));g.save();g.rotate((n-10+v*.9)*.115+.03*sin(t*1.7+n*2));g.fillStyle=z;g.globalAlpha=a*L*.75;g.beginPath();const m=(.7+5*v*v)*u;g.moveTo(-m*.5,0);g.lineTo(-m,-h);g.lineTo(m,-h);g.lineTo(m*.5,0);g.fill();g.restore()}g.restore()});
   const g=gf,gap=max(1.2,54*sin(p.th*PI/180)),y=(parcel?88:86)-gap/2;g.save();g.translate(p.x,p.y);g.rotate(p.r*PI/180);g.scale(p.sx*u,p.sy*u);g.translate(-100,-160);
   mk((c,a)=>{const line=(x0,x1,h,o,q)=>{const z=g.createLinearGradient(x0,0,x1,0),hi=blend(c[0],'#ffffff',q);for(const[k,b]of[[0,0],[.08,.7],[.3,1],[.44,.62],[.56,.62],[.7,1],[.92,.7],[1,0]])z.addColorStop(k,rgba(hi,b));g.fillStyle=z;g.globalAlpha=o;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo(100,y-h*2,x1,y);g.quadraticCurveTo(100,y+h*2,x0,y);g.fill()};
    const ry=11+gap*1.5;g.globalAlpha=a*L*.8;g.drawImage(K.glow(c[0]),2,y-ry,196,ry*2);const th=min(gap,13);line(18,182,th*.8,a*min(1,L*.8),.1);line(21,179,th*.52,a*min(1,L*1.1),.5);line(25,175,th*.2,a*min(1,L*1.3),.92)});

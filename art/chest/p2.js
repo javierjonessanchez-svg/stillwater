@@ -42,7 +42,7 @@ const EASE=[[0,1],[.12,.72],[.26,.42],[.42,.2],[.6,.075],[.8,.018],[1,0]];
 const kitOf=()=>{const m={},get=(k,f)=>m[k]??=f();return{
  glow:c=>get('g'+c,()=>cv(96,96,g=>fill(g,g.createRadialGradient(48,48,0,48,48,48),EASE.map(([o,a])=>[o,rgba(c,a)]),96,96))),
  mote:c=>get('m'+c,()=>cv(32,32,g=>fill(g,g.createRadialGradient(16,16,0,16,16,16),[[0,1],[.3,1],[.42,.5],[.7,.14],[1,0]].map(([o,a])=>[o,rgba(a>.9?blend(c,'#ffffff',.55):c,a)]),32,32))),
- star:c=>get('s'+c,()=>cv(64,64,g=>{fill(g,g.createRadialGradient(32,32,0,32,32,30),[[0,rgba(c,.55)],[.4,rgba(c,.12)],[1,rgba(c,0)]],64,64);g.fillStyle='#fff';g.beginPath();g.moveTo(32,2);for(const[x,y]of[[54,32],[32,62],[10,32],[32,2]])g.quadraticCurveTo(32+(x-32||(y>32?-22:22))*.1,32+(y-32||(x>32?30:-30))*.1,x,y);g.fill()}))}};
+ star:c=>get('s'+c,()=>cv(64,64,g=>{fill(g,g.createRadialGradient(32,32,0,32,32,30),[[0,rgba(c,.55)],[.4,rgba(c,.12)],[1,rgba(c,0)]],64,64);g.fillStyle='#fff';g.beginPath();g.moveTo(32,2);for(const[x,y]of[[44,32],[32,62],[20,32],[32,2]])g.quadraticCurveTo(32+(x-32||(y>32?-12:12))*.12,32+(y-32||(x>32?30:-30))*.06,x,y);g.fill()}))}};
 // the column of light: narrow at the chest, wide and gone at the top, soft at both sides
 const column=cs=>cv(160,240,(g,w,h)=>{const n=60;for(let i=0;i<n;i++){const y=i/n,half=mix(.5,.36,y**.8)*w,q=g.createLinearGradient(w/2-half,0,w/2+half,0),a=(y**1.5)*.95,c=blend(cs[0],cs[1],y*.75);for(const[o,k]of[[0,0],[.14,.1],[.32,.45],[.5,1],[.68,.45],[.86,.1],[1,0]])q.addColorStop(o,rgba(c,k*a));g.fillStyle=q;g.fillRect(0,y*h,w,h/n)}});
 // one leaf of the royal chest's doors of light, hinged on its left
