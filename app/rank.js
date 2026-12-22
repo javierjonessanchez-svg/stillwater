@@ -3,7 +3,7 @@
 const PARTS=[[5,'Law'],[17,'History'],[22,'Poetry'],[39,'Prophets'],[43,'Gospels'],[44,'Acts'],[65,'Letters'],[66,'Revelation']],B='GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split(' ');
 export const partOf=b=>PARTS.find(p=>B.indexOf(b)<p[0])[1];
 /* the kinds of card and how often each may appear: at most `max` in the last `per` cards */
-export const KINDS={verse:null,quote:{max:2,per:12},word:{max:1,per:9},plain:{max:2,per:11},story:{max:1,per:9},quiz:{max:1,per:8},pray:{max:1,per:16},sermon:{max:1,per:24},again:{max:1,per:14}};
+export const KINDS={verse:null,quote:{max:2,per:12},word:{max:1,per:9},plain:{max:2,per:11},story:{max:1,per:9},quiz:{max:1,per:8},pray:{max:1,per:16},sermon:{max:1,per:24},again:{max:1,per:14},need:{max:1,per:13}};
 export function cards(pool,x={}){
   const T=pool.t,o=[],by=new Map(pool.v.map(x=>[x[0],x]));
   for(const[r,t,w,tp,a,q]of pool.v){const c={ref:r,key:r,kind:'verse',t,pop:w/99,topics:tp.map(i=>T[i]),a,q};o.push(c);if(q&&w>30)o.push({...c,key:'q:'+r,kind:'quote'})}
@@ -14,6 +14,8 @@ export function cards(pool,x={}){
   for(const r in x.meaning||{}){const v=by.get(r);if(v)at(r,v[1],v[3].map(i=>T[i]),{key:'m:'+r,kind:'plain',plain:x.meaning[r][0],pop:v[2]/99})}
   for(const s of x.sermons||[])s.parts.forEach((p,i)=>at(s.ref,s.t||s.line,[s.topic],{key:`p:${s.id}.${i}`,kind:'sermon',sermon:{id:s.id,i,title:s.title,h:p.h,s:p.s,min:p.min}}));
   for(const[tp,r,t,line]of x.pray||[])at(r,t,[tp],{key:'y:'+tp.replace(/\W/g,''),kind:'pray',pray:line});
+  // what someone said they're facing: its verses are marked, and missing ones are added
+  for(const n of x.needs||[]){at(n.v.at(-1)[0],n.v.at(-1)[1],n.topics,{key:'n:'+n.id,kind:'need',need:{id:n.id,name:n.name,word:n.word},nd:n.name});const have=new Map(o.filter(c=>c.kind!=='need').map(c=>[c.ref,1]));for(const[r,t]of n.v){if(!t)continue;if(!have.has(r))o.push({ref:r,key:r,kind:'verse',t,pop:.5,topics:n.topics});for(const c of o)if(c.ref===r)c.nd||=n.name}}
   for(const c of o)c.f=traits(c);return o}
 export function traits(c){const b=c.ref.slice(0,3),f=[['part:'+partOf(b),.7],['book:'+b,.5],['kind:'+c.kind,.8],['len:'+(c.t.length<80?'short':c.t.length<150?'medium':'long'),.35]];c.topics.forEach((t,i)=>f.push(['topic:'+t,i?.6:1]));if(c.kind==='quote')f.push(['author:'+c.a,.6]);return f}
 export const fresh=()=>({w:{},n:0,seen:{},at:0});
@@ -47,8 +49,9 @@ export function next(m,all,recent,day,rnd=Math.random,mood={}){
     let s=.9*c.pop+(explore?-.9*Math.abs(c.f.reduce((a,[k])=>a+Math.abs(m.w[k]||0),0)/c.f.length):2.6*score(m,c,mood));
     s-=(.8*n(x=>x.ref.slice(0,3)===b)+(recent.slice(-3).length>2&&recent.slice(-3).every(x=>x.ref.slice(0,3)===b)?9:0))+.5*n(x=>tp&&x.topics[0]===tp);
     if(want)s+=.42*lift[c.kind];
+    if(c.nd)s+=c.kind==='need'?2.6:2.3-1.5*n(x=>x.nd); // about one card in four or five speaks to what they said they're facing
     s+=.42*noise;if(s>top){top=s;best=c}}
   return{...best,explore}}
-export function why(m,c){if(c.kind==='again')return'You liked this one a while ago.';if(c.explore)return'Something a little different, so your feed doesn’t only repeat itself.';
+export function why(m,c){if(c.kind==='again')return'You liked this one a while ago.';if(c.nd)return`You said this matters to you right now: ${c.nd.charAt(0).toLowerCase()+c.nd.slice(1)}.`;if(c.explore)return'Something a little different, so your feed doesn’t only repeat itself.';
   const f=c.f.map(([k,x])=>[k,(m.w[k]||0)*x]).filter(a=>a[1]>.05).sort((a,b)=>b[1]-a[1])[0];if(!f)return'It’s one of the verses the rest of the Bible points to most often.';
-  const[k,v]=f[0].split(':');return{topic:`You often stay with verses about ${v==='Words of Jesus'?'what Jesus said':v.toLowerCase()}.`,part:`You often stay with ${v==='Law'?'the Law':v==='Poetry'?'the Psalms and other poetry':v==='Letters'?'the letters':v==='Gospels'?'the Gospels':v==='Prophets'?'the prophets':v}.`,book:'You often stay with this book.',kind:`You often stay with ${{verse:'verses on their own',quote:'comments from the old preachers',word:'Greek and Hebrew words',plain:'plain-English explanations',story:'stories',quiz:'quizzes',pray:'short prayers',sermon:'sermons'}[v]}.`,author:'You often stay with this author.',len:`You often stay with ${v} verses.`}[k]}
+  const[k,v]=f[0].split(':');return{topic:`You often stay with verses about ${v==='Words of Jesus'?'what Jesus said':v.toLowerCase()}.`,part:`You often stay with ${v==='Law'?'the Law':v==='Poetry'?'the Psalms and other poetry':v==='Letters'?'the letters':v==='Gospels'?'the Gospels':v==='Prophets'?'the prophets':v}.`,book:'You often stay with this book.',kind:`You often stay with ${{need:'what you’re going through',verse:'verses on their own',quote:'comments from the old preachers',word:'Greek and Hebrew words',plain:'plain-English explanations',story:'stories',quiz:'quizzes',pray:'short prayers',sermon:'sermons'}[v]}.`,author:'You often stay with this author.',len:`You often stay with ${v} verses.`}[k]}

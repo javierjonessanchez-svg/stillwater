@@ -7,6 +7,7 @@ import {sermons} from './sermons.js';
 import {MUSIC,NOISE,tune,setTune} from './music.js';
 import {moodOf,toneOf,paintScene,setSeason} from './scene.js';
 import * as deco from './season.js';
+import {NEEDS,AGES,SEXES,HELP,suggest,readFor,linksOf} from './needs.js';
 import {social,enabled} from './social.js';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const feed=$('#feed'),water=$('#water'),wave=$('#water svg'),sheet=$('#sheet'),body=$('#body'),root=document.documentElement;
@@ -16,14 +17,15 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const VERS=[['bsb','Berean Standard','Modern and clear, 2022'],['web','World English','Modern, close to the wording'],['kjv','King James','1611, the classic'],['asv','American Standard','1901, formal'],['ylt','Young’s Literal','1898, word for word']];
 /* ---------- saved state (this device only) ---------- */
 const KEY='stillwater';
-const DEFAULTS={name:'',goal:15,tr:'bsb',size:1,look:'colour',keys:true,voice:true,mode:'foryou',theme:'Peace',pos:'JHN.1.1',tpos:0,saved:{},gone:{},notes:{},noteAt:{},hl:{},likes:{},fy:null,v:2,at:0,plan:null,read:{},days:{},day:{},done:{},ser:{},sound:false,music:'hymns',noise:'stream',deco:true,rate:1,friends:{},week:5,pact:'',started:false};
+const DEFAULTS={name:'',goal:15,tr:'bsb',size:1,look:'colour',keys:true,voice:true,mode:'foryou',theme:'Peace',pos:'JHN.1.1',tpos:0,saved:{},gone:{},notes:{},noteAt:{},hl:{},likes:{},fy:null,v:2,at:0,plan:null,read:{},days:{},day:{},done:{},ser:{},sound:false,music:'hymns',noise:'stream',deco:true,about:{age:'',sex:'',needs:[],set:false},rate:1,friends:{},week:5,pact:'',started:false};
 const REF=/^[1-3A-Z]{3}\.\d{1,3}\.\d{1,3}$/,isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,hi,d=0)=>Number.isFinite(+v)?Math.max(0,Math.min(hi,+v)):d;
 /* anything read back from storage, a backup or the account is checked before it is used */
 export function clean(d){
   const o=structuredClone(DEFAULTS);if(!isObj(d))return o;
   for(const k in DEFAULTS)if(d[k]!==undefined&&d[k]!==null&&typeof d[k]===typeof DEFAULTS[k]&&!isObj(DEFAULTS[k]))o[k]=d[k];
   o.name=str(d.name,30);o.pact=str(d.pact,120);o.goal=num(d.goal,240,15)||15;o.week=Math.round(num(d.week,7,5))||5;o.size=Math.max(.8,num(d.size,1.5,1));o.tpos=Math.floor(num(d.tpos,1e5));o.at=num(d.at,Date.now()+864e5);
-  if(!VERS.some(v=>v[0]===o.tr))o.tr='bsb';o.rate=Math.floor(num(d.rate,3,1));if(!MUSIC.some(t=>t[0]===o.music))o.music='hymns';if(!NOISE.some(t=>t[0]===o.noise))o.noise='stream';if(!['foryou','order','theme','saved'].includes(o.mode)||d.v!==2)o.mode='foryou';o.v=2;if(!Object.hasOwn(THEMES,o.theme))o.theme='Peace';if(!REF.test(o.pos))o.pos='JHN.1.1';
+  if(!VERS.some(v=>v[0]===o.tr))o.tr='bsb';o.rate=Math.floor(num(d.rate,3,1));if(!MUSIC.some(t=>t[0]===o.music))o.music='hymns';if(!NOISE.some(t=>t[0]===o.noise))o.noise='stream';if(!['foryou','order','theme','saved'].includes(o.mode)||d.v!==2)o.mode='foryou';o.v=2;{const a=isObj(d.about)?d.about:{};o.about={age:AGES.some(x=>x[0]===a.age)?a.age:'',sex:SEXES.some(x=>x[0]===a.sex)?a.sex:'',needs:(Array.isArray(a.needs)?a.needs:[]).filter(k=>Object.hasOwn(NEEDS,k)).slice(0,24),set:!!a.set}}
+  if(!Object.hasOwn(THEMES,o.theme)&&!(/^need:/.test(o.theme)&&Object.hasOwn(NEEDS,o.theme.slice(5))))o.theme='Peace';if(!REF.test(o.pos))o.pos='JHN.1.1';
   const map=(src,key,val)=>{const m={};if(isObj(src))for(const k of Object.keys(src))if(key.test(k)){const v=val(src[k]);if(v!==undefined)m[k]=v}return m},time=v=>num(v,1e14)||undefined,DAY=/^\d{4}-\d\d-\d\d$/;
   for(const k of['saved','gone','noteAt'])o[k]=map(d[k],REF,time);
   o.notes=map(d.notes,REF,v=>str(v,20000)||undefined);o.hl=map(d.hl,REF,v=>Array.isArray(v)&&[0,1,2,3,4].includes(v[0])?[v[0],num(v[1],1e14)]:undefined);
@@ -76,7 +78,8 @@ const mix=(a,b,t)=>'rgb('+a.map((n,i)=>Math.round(n+(b[i]-n)*t)).join()+')';
 /* ---------- the feed: a small window of slides over an endless list ---------- */
 let list=null,win=[],H=1,cur=null,busy=false,token=0;
 function rng(seed){return()=>{seed=seed*16807%2147483647;return seed/2147483647}}
-function themeList(t){const a=[...(THEMES[t]||[])].filter(valid),r=rng([...dayKey()+t].reduce((n,c)=>(n*31+c.charCodeAt(0))%2147483646,7)+1);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const needOf=t=>t?.startsWith('need:')?NEEDS[t.slice(5)]:null;
+function themeList(t){const a=[...(needOf(t)?.refs||THEMES[t]||[])].filter(valid),r=rng([...dayKey()+t].reduce((n,c)=>(n*31+c.charCodeAt(0))%2147483646,7)+1);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* the verses each topic's short prayer sits on */
 const PRAYREF={Peace:'PHP.4.6',Hope:'ROM.15.13',Strength:'ISA.40.31',Love:'1JN.4.19',Forgiveness:'1JN.1.9',Wisdom:'JAS.1.5',Prayer:'PSA.145.18',Grief:'PSA.34.18',Gratitude:'1TH.5.18','Words of Jesus':'JHN.15.5'};
 /* something you liked more than a week ago comes back now and then: that's how it sticks */
@@ -92,7 +95,7 @@ function makeList(){
 async function item(i){
   if(list.cards){const card=list.at(i),o=parse(card.ref);let t=card.t,tr='BSB';if(S.tr!=='bsb')try{const y=(await text(o.b,S.tr))[o.c-1][o.v-1];if(y){t=y;tr=S.tr.toUpperCase()}}catch{}
     return{...o,n:i,id:card.ref,t,tr,card,mood:moodOf(card.key,card.topics)}}
-  const o=list.at(i),d=await text(o.b);if(S.mode!=='order')o.mood=moodOf(idOf(o),S.mode==='theme'?[S.theme]:[]);return{...o,n:i,id:idOf(o),t:d[o.c-1]?.[o.v-1]||'',head:['kjv','web'].includes(S.tr)&&o.b==='PSA'&&o.v===1?(await get('psalm_titles.json').catch(()=>({})))[o.c]:''}}
+  const o=list.at(i),d=await text(o.b);if(S.mode!=='order')o.mood=moodOf(idOf(o),S.mode==='theme'?[needOf(S.theme)?.topics[0]||S.theme]:[]);return{...o,n:i,id:idOf(o),t:d[o.c-1]?.[o.v-1]||'',head:['kjv','web'].includes(S.tr)&&o.b==='PSA'&&o.v===1?(await get('psalm_titles.json').catch(()=>({})))[o.c]:''}}
 const SIZES=[[45,2.65],[90,2.25],[140,1.95],[200,1.7],[280,1.5],[380,1.32],[1e9,1.16]];
 function slide(x){
   if(x.mood)return card(x);
@@ -117,6 +120,7 @@ function special(c){
   if(c.kind==='quiz')return`<p class="t" style="--fs:${fs1(c.quiz.q,.86)}rem">${esc(c.quiz.q)}</p><div class="qz">${shuffle(c.quiz.o,c.key).map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><p class="qn" role="status"></p>`;
   if(c.kind==='plain')return`<p class="lead">In plain words</p><p class="t pl" style="--fs:1.36rem">${esc(c.plain)}</p>`;
   if(c.kind==='pray')return`<p class="lead">A short prayer</p><p class="t pl" style="--fs:1.5rem">${esc(c.pray)}</p><button class="nx am">Amen</button>`;
+  if(c.kind==='need')return`<p class="lead">${esc(c.need.name)}</p><p class="t pl" style="--fs:1.3rem">${esc(c.need.word)}</p><button class="nx">Go deeper</button>`;
   if(c.kind==='sermon')return`<p class="lead">Charles Spurgeon preached on this</p><p class="t" style="--fs:1.9rem">${esc(c.sermon.h)}</p><p class="def1">${esc(c.sermon.s)}</p><button class="nx">Listen, about ${c.sermon.min} minutes</button>`;
   if(c.kind==='again')return`<p class="lead">You liked this ${c.ago<14?'last week':c.ago<60?`${Math.round(c.ago/7)} weeks ago`:`${Math.round(c.ago/30)} months ago`}</p><p class="t" style="--fs:${fs1(c.t,.96)}rem"><span>${esc(c.t)}</span></p>`;
   if(c.kind==='rest'){const n=streak();return`<p class="t" style="--fs:2.1rem">That’s today done.</p><p class="def1">${n>1?`${n} days in a row. `:''}This is a good place to stop and take something with you. There’s more below if you’d like it.</p><button class="nx">Finish for today</button>`}}
@@ -127,6 +131,7 @@ function wire(x,c){const on=(q,f)=>x.el.querySelectorAll(q).forEach(b=>b.onclick
     t.onclick=e=>{const r=t.getBoundingClientRect();if(t.scrollLeft>10){e.stopPropagation();t.scrollBy({left:(e.clientX<r.left+r.width*.3?-1:1)*t.clientWidth,behavior:calm.matches?'auto':'smooth'})}}}
   if(c.kind==='quiz')on('[data-o]',b=>{if(c.said)return;c.said=b.dataset.o;const ok=c.said===c.quiz.a;x.el.querySelectorAll('[data-o]').forEach(q=>{q.classList.toggle('yes',q.dataset.o===c.quiz.a);q.classList.toggle('no',q===b&&!ok);q.disabled=true});x.el.querySelector('.qn').textContent=(ok?'Yes. ':'Not quite. ')+c.quiz.n;x.el.classList.add('told');navigator.vibrate?.(ok?12:[8,60,8]);react(x,'answer')});
   if(c.kind==='pray')on('.nx',b=>{b.textContent='Amen ✓';b.disabled=true;navigator.vibrate?.(12);react(x,'finish');setTimeout(()=>cur===x&&step(1),700)});
+  if(c.kind==='need')on('.nx',()=>{react(x,'study');openNeed(c.need.id)});
   if(c.kind==='sermon')on('.nx',()=>{react(x,'finish');srm.play(c.sermon.id,c.sermon.i)});
   if(c.kind==='rest')on('.nx',()=>openTab('home'))}
 let painting=0;
@@ -199,7 +204,7 @@ let lastTop=0;feed.addEventListener('scroll',()=>{if(dressed){const d=feed.scrol
 let rested='';
 function focus(x){ // the verse on screen right now: buttons act on this one
   if(cur!==x){leave();seenAt=performance.now();away=0;if(left)left=seenAt}cur=x;if(S.mode==='foryou')fyAt=x.n;
-  $('#whereText').textContent=S.mode==='order'?human(x.id).split(':')[0]:S.mode==='foryou'?'For You':S.mode==='theme'?S.theme:'Saved verses';
+  $('#whereText').textContent=S.mode==='order'?human(x.id).split(':')[0]:S.mode==='foryou'?'For You':S.mode==='theme'?needOf(S.theme)?.name||S.theme:'Saved verses';
   {const l=!!S.likes[x.id]?.[0],b=$('[data-act=like]');b.setAttribute('aria-pressed',l);b.lastElementChild.textContent=l?'Liked':'Like'}
   const on=!!S.saved[x.id],b=$('[data-act=save]');b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'Saved':'Save'}
 function settle(first){
@@ -217,7 +222,7 @@ const step=d=>feed.scrollBy({top:d*H,behavior:calm.matches?'auto':'smooth'});
 async function openFeed(mode,at,theme=S.theme){ // only switch once the new verses have loaded
   const was=[S.mode,S.theme,list];leave();cur=null;
   if(mode==='foryou'&&!deck)try{const[p,feedX,meaning,sr]=await Promise.all([get('pool.json'),...['feed.json','meaning.json','sermons.json'].map(f=>get(f).catch(()=>null))]);await Promise.all((sr||[]).map(async q=>{q.t=await verse(q.ref,'bsb').catch(()=>'')}));
-    const by=new Map(p.v.map(x=>[x[0],x]));deck=rank.cards(p,{feed:feedX,meaning,sermons:sr?.filter(q=>q.t),pray:Object.keys(THEMES).filter(t=>PRAY[t]).map(t=>{const v=by.get(PRAYREF[t]);return v&&[t,v[0],v[1],PRAY[t].honest]}).filter(Boolean)});S.fy||=rank.fresh()}catch{toast('For You needs the internet once. Opening your Bible instead.',3600);mode='order'}
+    const by=new Map(p.v.map(x=>[x[0],x]));deck=rank.cards(p,{feed:feedX,meaning,sermons:sr?.filter(q=>q.t),needs:await Promise.all(S.about.needs.map(async id=>({id,...NEEDS[id],v:await Promise.all(NEEDS[id].refs.map(async q=>[q,await verse(q,'bsb').catch(()=>'')]))}))),pray:Object.keys(THEMES).filter(t=>PRAY[t]).map(t=>{const v=by.get(PRAYREF[t]);return v&&[t,v[0],v[1],PRAY[t].honest]}).filter(Boolean)});S.fy||=rank.fresh()}catch{toast('For You needs the internet once. Opening your Bible instead.',3600);mode='order'}
   S.mode=mode;S.theme=theme;list=makeList();stop();document.body.classList.toggle('fy',mode!=='order'&&S.mode!=='order');
   if(S.mode==='order'&&!valid(S.pos))S.pos='JHN.1.1';
   const ok=await build(S.mode==='order'?toGlobal(parse(typeof at==='string'?at:S.pos)):Math.min(+at||0,list.len-1));
@@ -273,7 +278,7 @@ const slideIn=d=>{if(!calm.matches)for(const e of[body,$('#sheetTitle')])e.anima
 /* the tab bar */
 function tabs(){const on=!sheet.hidden&&sheet.dataset.tab||(S.mode==='order'?'bible':'foryou');document.querySelectorAll('#tabbar button').forEach(b=>b.dataset.tab===on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const pg=!sheet.hidden&&sheet.classList.contains('page');document.body.classList.toggle('paged',pg);document.body.classList.toggle('sheeted',!sheet.hidden)}
 function openTab(t){const at=!sheet.hidden&&sheet.dataset.tab;if(at===t)return stack.length>1?(stack.length=1,show(),slideIn(-1)):body.scrollTo({top:0,behavior:'smooth'});
-  if(t==='foryou'||t==='bible'){const want=t==='bible'?'order':'foryou';if(at||!sheet.hidden){closeSheet();if(S.mode===want||(want==='foryou'&&S.mode!=='order'))return}
+  if(t==='foryou'||t==='bible'){const want=t==='bible'?'order':'foryou';if(at||!sheet.hidden){closeSheet();if(S.mode===want)return}
     if(S.mode===want)return t==='bible'?openWhere():step(1);return openFeed(want,want==='foryou'?fyAt:undefined)}
   if(!sheet.hidden)hideSheet();stop();page=t;({home:openHome,friends:()=>friends()})[t]();page=null}
 $('#tabbar').onclick=e=>{const b=e.target.closest('button');if(b)openTab(b.dataset.tab)};
@@ -376,8 +381,8 @@ function openHome(){open('',()=>{const h=new Date().getHours(),n=streak(),d=new 
   dress();put(`${dressed?deco.lights(Math.min(704,innerWidth)):''}<div class="hi"><h1 tabindex="-1">${h<5||h>=18?'Good evening':h<12?'Good morning':'Good afternoon'}${S.name?', '+esc(S.name.split(' ')[0]):''}</h1><button id="lamp" class="${met(dayKey())?'lit':''}" aria-label="${n} ${n===1?'day':'days'} in a row${met(dayKey())?', today is done':', today isn’t done yet'}"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="fl" d="M8.500 3.500c2.700 2.700 4 4.700 4 6.700a4 4 0 0 1-8 0c0-1.500.8-2.500 1.700-3.500.9-1 1.900-1.900 2.300-3.200Z"/><path class="lp" d="M4 16.500c2.200.8 4.400 1 6.500.4 1.300-1 3-1.500 5-1.500 3 0 5.300 1.100 6.700 2.800 1-1.500 2.400-2.200 3.900-2.100 2.300.1 3.900 1.900 3.900 4.100 0 2.700-2.400 4.700-6.200 4.800-1.700 1.900-4.300 3-7.500 3C10 28 5.500 23.500 4 16.500Zm19.900 5.700c2-.1 3.400-.9 3.400-2.200 0-.8-.6-1.400-1.400-1.400-1 0-1.700.8-1.900 2Z"/></svg><b>${n}</b></button><button id="me" aria-label="You, your saved verses and settings"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.500"/><circle id="goalArc" cx="18" cy="18" r="16.500" pathLength="100"/></svg><span>${S.name?esc([...S.name][0].toUpperCase()):'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8.500" r="3.700"/><path d="M5 19.500c.7-3.700 3.300-5.300 7-5.300s6.300 1.600 7 5.300"/></svg>'}</span></button></div>
   <button class="today" id="today"><canvas aria-hidden="true"></canvas><span class="lab">Today’s devotional</span><span class="tv"></span><span class="tb"><b id="tr"></b><span class="go">${done?'Done ✓':'Begin'}</span></span>${dressed?deco.holly:''}</button>
   <div class="two"><button id="gf"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.300 5.900 6.200.4-4.800 4 1.600 6.100L12 16.500l-5.300 3.400 1.600-6.100-4.800-4 6.200-.4Z"/></svg><b>For You</b>${dressed?deco.bauble('#c8343d'):''}<span>Scroll verses picked for you</span></button><button id="gb"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.500c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500Zm0 0V20"/></svg><b>Bible</b>${dressed?deco.bauble('#2c7a55'):''}<span>Continue at ${esc(human(S.pos))}</span></button><button id="gs" class="wide"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-1a8 8 0 0 1 16 0v1M4 14h2.500v5.500H5a1 1 0 0 1-1-1Zm16 0h-2.500v5.500H19a1 1 0 0 0 1-1Z"/></svg><span><b>Sermons</b>Listen, follow along and think it over</span></button></div>
-  <h3>What do you need today?</h3><div class="topics">${Object.keys(THEMES).map(t=>tile(t)).join('')}</div>`);
-  ring();const here=guard();bind('#me',()=>openMore());bind('#lamp',()=>openMore());bind('#gf',()=>openTab('foryou'));bind('#gb',()=>openTab('bible'));bind('#gs',()=>srm.list());bind('[data-th]',b=>theme(b.dataset.th));
+  ${S.about.set?'':'<button class="row ico" id="gab"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.500" r="3.700"/><path d="M5 19.500c.7-3.700 3.300-5.300 7-5.300s6.300 1.600 7 5.300"/></svg><span><b>Make it yours</b><span class="mute">Choose your age and what you’re facing</span></span></button>'}<h3>${S.about.needs.length?'For what you’re facing':'What do you need today?'}</h3><div class="topics">${S.about.needs.map(k=>tile('need:'+k,NEEDS[k].name)).join('')}${Object.keys(THEMES).map(t=>tile(t)).join('')}</div>`);
+  ring();const here=guard();bind('#me',()=>openMore());bind('#lamp',()=>openMore());bind('#gf',()=>openTab('foryou'));bind('#gb',()=>openTab('bible'));bind('#gs',()=>srm.list());bind('#gab',openAbout);bind('[data-th]',b=>needOf(b.dataset.th)?openNeed(b.dataset.th.slice(5)):theme(b.dataset.th));
   daily().then(v=>{if(!here())return;const b=$('#today'),t=v[3];$('.tv').textContent=v[1];$('.tv').style.fontSize=SIZES.find(s=>v[1].length<=s[0])[1]*.8+'rem';$('#tr').textContent=v[2];if(v[4])$('.today .lab').textContent=v[4];paintScene(b.firstChild,b.clientWidth,b.clientHeight,v[0],moodOf(v[0],[t]),T3());b.firstChild.classList.add('on');b.onclick=()=>openDay(v,b);paintTiles()}).catch(()=>{if(here()){$('#today').remove();paintTiles()}})},false,'home')}
 
 /* the daily devotional: one idea per screen, scrolled like the feed */
@@ -481,10 +486,30 @@ const liked=()=>Object.keys(S.likes).filter(k=>S.likes[k][0]&&valid(k)).sort((a,
 function openMore(){open('You',()=>{
   const d=new Date(),wk='SMTWTFS'.split('').map((l,i)=>{const k=dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()+i,12));return`<li class="${met(k)?'on':''}${i===d.getDay()?' now':''}" aria-label="${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][i]}${met(k)?', finished':''}">${l}</li>`}).join(''),n=streak(),m=Math.floor(secsToday()/60);
   put(`<div class="pool hero" style="--p:${Math.min(100,Math.round(m/S.goal*100))}%"><p class="big">${n}</p><p>${n===1?'day':'days'} in a row</p><ul class="week">${wk}</ul><p>${met(dayKey())?'Today’s reading is done':`${m} of ${S.goal} minutes today`}</p></div>`+
-  menu([['saved','Saved',`${new Set([...liked(),...Object.keys(S.saved),...Object.keys(S.hl).filter(k=>S.hl[k][0]),...Object.keys(S.notes)]).size} verses you liked, saved, highlighted or wrote on`],['plans','Reading plans',S.plan?esc(PLANS[S.plan.id][0]):''],['books','Books and devotionals','']])+'<h3></h3>'+
+  menu([['about','About you',S.about.needs.length?S.about.needs.map(k=>NEEDS[k].name).slice(0,2).join(', '):'Make it fit your age and what you’re facing'],['saved','Saved',`${new Set([...liked(),...Object.keys(S.saved),...Object.keys(S.hl).filter(k=>S.hl[k][0]),...Object.keys(S.notes)]).size} verses you liked, saved, highlighted or wrote on`],['plans','Reading plans',S.plan?esc(PLANS[S.plan.id][0]):''],['books','Books and devotionals','']])+'<h3></h3>'+
   menu([...(cloud?[['account','Account',cloud.signedIn()?'':'Back up and read with friends']]:[]),['widget','Home screen widgets',''],['settings','Settings','']]));
-  bind('[data-m]',b=>({account:()=>cloud.account(),books:openBooks,saved:openSaved,plans:()=>openPlans(true),widget:openWidget,settings:()=>openSettings(true)})[b.dataset.m]())},true)}
-const label=k=>{const[a,b]=k.split(':');return a==='book'?B[b]?.name:a==='author'?AUTHORS[b]?.[0]:a==='kind'?{verse:'Verses',quote:'Comments',word:'Greek and Hebrew words',plain:'Plain-English explanations',story:'Stories',quiz:'Quizzes',pray:'Short prayers',sermon:'Sermons'}[b]:a==='len'?({short:'Short',medium:'Medium-length',long:'Longer'}[b]+' verses'):b};
+  bind('[data-m]',b=>({about:openAbout,account:()=>cloud.account(),books:openBooks,saved:openSaved,plans:()=>openPlans(true),widget:openWidget,settings:()=>openSettings(true)})[b.dataset.m]())},true)}
+const label=k=>{const[a,b]=k.split(':');return a==='book'?B[b]?.name:a==='author'?AUTHORS[b]?.[0]:a==='kind'?{verse:'Verses',quote:'Comments',word:'Greek and Hebrew words',plain:'Plain-English explanations',story:'Stories',quiz:'Quizzes',pray:'Short prayers',sermon:'Sermons',need:'What you’re going through'}[b]:a==='len'?({short:'Short',medium:'Medium-length',long:'Longer'}[b]+' verses'):b};
+/* one season of life: a few words, a question, a prayer, verses, and where to go deeper */
+function openNeed(id){const n=NEEDS[id];open(n.name,async()=>{const here=guard(),L=await get('sermons.json').catch(()=>[]);if(!here())return;const sm=L.find(q=>q.id===n.sermon),h=HELP[n.help];
+  put(`<p class="lede">${esc(n.word)}</p><button class="btn main" id="nv">Read the verses</button>
+  <h3>Think about it</h3><p>${esc(n.ask)}</p><h3>Pray</h3><p class="serif">${esc(n.pray)}</p>
+  <h3>Go deeper</h3>${sm?`<button class="row ico" id="ns"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-1a8 8 0 0 1 16 0v1M4 14h2.500v5.500H5a1 1 0 0 1-1-1Zm16 0h-2.500v5.500H19a1 1 0 0 0 1-1Z"/></svg><span><b>${esc(sm.title)}</b><span class="mute">Charles Spurgeon, in the app. ${esc(sm.line)}</span></span></button>`:''}${linksOf(n,S.about).map(linkRow).join('')}
+  ${h?`<div class="help"><b>${esc(h[0])}</b><p>${esc(h[1])}</p></div>`:''}`);
+  bind('#nv',()=>theme('need:'+id));bind('#ns',()=>srm.play(n.sermon,0))},true)}
+const linkRow=([who,what,url])=>`<a class="row ico x" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/></svg><span><b>${esc(who)}</b><span class="mute">${esc(what)}</span></span></a>`;
+/* who you are and what you're facing. Used on this phone to choose what comes first, and nowhere else. */
+const aboutChips=(a,all)=>({age:AGES.map(([k,l])=>`<button type="button" data-age="${k}" aria-pressed="${a.age===k}">${l}</button>`).join(''),sex:SEXES.map(([k,l])=>`<button type="button" data-sex="${k}" aria-pressed="${a.sex===k&&(!!k||!!a.set)}">${l}</button>`).join(''),
+  needs:(()=>{const o=suggest(a),first=all?o:[...new Set([...a.needs.filter(k=>o.includes(k)),...o.slice(0,9)])];return first.map(k=>`<button type="button" data-need="${k}" aria-pressed="${a.needs.includes(k)}">${esc(NEEDS[k].name)}</button>`).join('')+(first.length<o.length?`<button type="button" class="moren">More</button>`:'')})()});
+function bindAbout(el,a,redraw,done){el.querySelectorAll('[data-age]').forEach(b=>b.onclick=()=>{a.age=a.age===b.dataset.age?'':b.dataset.age;if(a.age==='t')a.needs=a.needs.filter(k=>!NEEDS[k].adult);if(a.age==='e'&&S.size===1){S.size=1.14;root.style.setProperty('--size',S.size)}redraw(false);done?.()});
+  el.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{a.sex=b.dataset.sex;a.set=true;redraw(false);done?.()});
+  el.querySelectorAll('[data-need]').forEach(b=>b.onclick=()=>{const k=b.dataset.need,i=a.needs.indexOf(k);i<0?a.needs.push(k):a.needs.splice(i,1);b.setAttribute('aria-pressed',i<0);done?.()});const m=el.querySelector('.moren');if(m)m.onclick=()=>redraw(true)}
+function aboutChanged(){S.about.set=true;deck=null;fyList=null;save()}
+function openAbout(){let all=false;open('About you',()=>{const a=S.about,c=aboutChips(a,all),bk=readFor(a);
+  put(`<p>This decides what comes first in For You and on Home. It stays on this phone. It isn’t in your account, and friends never see it.</p><h3>Age</h3><div class="chips">${c.age}</div><h3>I’m a</h3><div class="chips">${c.sex}</div><h3>What are you facing?</h3><div class="chips">${c.needs}</div>
+  ${a.needs.length?`<h3>For you</h3>${a.needs.map(k=>`<button class="row" data-nd="${k}"><b>${esc(NEEDS[k].name)}</b></button>`).join('')}`:''}${bk.length?`<h3>A good book to start with</h3>${bk.map(linkRow).join('')}`:''}
+  ${a.age||a.sex||a.needs.length?'<button class="link" id="ab0">Clear all of this</button>':''}`);
+  bindAbout(body,a,x=>{all=x;show()},()=>{const t=body.scrollTop;aboutChanged();show();body.scrollTop=t});bind('[data-nd]',b=>openNeed(b.dataset.nd));bind('#ab0',()=>{S.about={age:'',sex:'',needs:[],set:true};aboutChanged();show()})},true)}
 function openTaste(){open('Your For You feed',()=>{S.fy||=rank.fresh();const w=Object.entries(S.fy.w).filter(([k])=>label(k)&&!/^(len|kind:verse)/.test(k)).sort((a,b)=>b[1]-a[1]),up=w.filter(x=>x[1]>.08).slice(0,8),dn=w.filter(x=>x[1]<-.08).slice(-6).reverse(),chip=l=>`<div class="chips">${l.map(([k])=>`<button data-k="${k}">${esc(label(k))}</button>`).join('')}</div>`;
   put(`<p>It learns from what you like, save, share, study, and how long you stay. One card in five is something different on purpose, because a good feed shouldn’t only show you what you already enjoy.</p>
   <h3>Showing more of</h3>${up.length?chip(up):'<p class="mute">Nothing yet. Keep scrolling.</p>'}<h3>Showing less of</h3>${dn.length?chip(dn):'<p class="mute">Nothing yet.</p>'}${w.length?'<p class="mute">Tap one to forget it.</p>':''}
@@ -507,9 +532,9 @@ function openSettings(push){open('Settings',()=>{
   const sel=(k,l,o)=>`<label class="set"><span>${l}</span><select data-k="${k}">${o.map(([v,t])=>`<option value="${v}" ${String(S[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
   put(`<label class="set"><span>Your name</span><input class="field" style="max-width:58%" id="nm" maxlength="30" value="${esc(S.name)}"></label>`+
   sel('goal','Daily goal',[5,10,15,20,30,45,60].map(n=>[n,n+' minutes']))+sel('tr','Bible version',VERS.map(v=>[v[0],v[1]]))+sel('size','Text size',[[.88,'Small'],[1,'Medium'],[1.14,'Large'],[1.3,'Extra large']])+(deco.seasonOf()?sel('deco','Christmas decorations',[[true,'On'],[false,'Off']]):'')+sel('look','Background',[['colour','Colour'],['night','Night']])+sel('keys','Comment under the verse',[[true,'Show'],[false,'Hide']])+sel('sound','Background sound',[[true,'On'],[false,'Off']])+sel('music','Sound in For You and devotionals',MUSIC)+sel('noise','Sound in the Bible',NOISE)+sel('voice','Listen button',[[true,'Reads aloud'],[false,'Scrolls silently']])+
-  '<h3>More</h3>'+menu([['taste','Your For You feed','See and change what it has learned'],['credits','Where the texts come from','']])+`<h3>Offline</h3><p class="mute">Pages you open are kept automatically. This saves the whole Bible and all commentary, about ${window.SIZE||'115 MB'}. Use wifi.</p><button class="btn main" id="dl">Save everything for offline</button><p id="dlp" role="status"></p>
+  '<h3>More</h3>'+menu([['about2','About you','Your age and what you’re facing'],['taste','Your For You feed','See and change what it has learned'],['credits','Where the texts come from','']])+`<h3>Offline</h3><p class="mute">Pages you open are kept automatically. This saves the whole Bible and all commentary, about ${window.SIZE||'115 MB'}. Use wifi.</p><button class="btn main" id="dl">Save everything for offline</button><p id="dlp" role="status"></p>
   <h3>Backup</h3><p class="mute">Your notes and progress live only on this phone. Save a copy now and then.</p><div class="chips"><button id="ex">Save a backup</button><button id="im">Restore a backup</button></div><input type="file" id="fi" accept=".json,application/json" hidden>`);
-  bind('[data-m]',b=>({taste:openTaste,credits:openCredits})[b.dataset.m]());$('#nm').onchange=e=>{S.name=e.target.value.trim();save()};
+  bind('[data-m]',b=>({about2:openAbout,taste:openTaste,credits:openCredits})[b.dataset.m]());$('#nm').onchange=e=>{S.name=e.target.value.trim();save()};
   body.querySelectorAll('select').forEach(s=>s.onchange=async()=>{const v=s.value;if(s.dataset.k==='tr')try{await text(cur.b,v)}catch{s.value=S.tr;return toast('That translation isn’t saved on this phone yet. Connect to the internet once.')}S[s.dataset.k]=v==='true'?true:v==='false'?false:isNaN(v)?v:+v;save();root.style.setProperty('--size',S.size);if(['sound','music','noise'].includes(s.dataset.k))return sound();if(s.dataset.k==='deco'){dress();if(S.mode!=='order'&&cur)build(cur.n);return}refresh()});
   bind('#dl',download);bind('#ex',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=`stillwater-${dayKey()}.json`;a.click()});bind('#im',()=>$('#fi').click());
   $('#fi').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(!isObj(d)||!isObj(d.saved)||!valid(d.pos))throw 0;const own=S.owner;Object.assign(S,clean(d));S.started=true;if(own)S.owner=own;else delete S.owner;save();location.reload()}catch{toast('That file isn’t a Stillwater backup.')}}},push)}
@@ -536,20 +561,21 @@ addEventListener('keydown',e=>{if(!sheet.hidden||!$('#welcome').hidden||e.metaKe
 
 /* ---------- start ---------- */
 function hash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}if(!h)return;history.replaceState(null,'',home());if(h.startsWith('hi=')){const n=readCheckin(h);return n?{friend:n}:null}if(/^join=[A-Za-z0-9]{6,20}$/.test(h))return{join:h.slice(5)};if(['today','search','friends'].includes(h))return{go:h};return valid(h)?{ref:h}:null}
-function welcome(then){const w=$('#welcome');w.hidden=false;const pick=new Set();w.innerHTML=`<canvas aria-hidden="true"></canvas><form><h1>Stillwater</h1><p>Scripture worth stopping for.</p>
-<fieldset><legend>What would help right now?</legend><div class="chips" id="wt">${['Peace','Hope','Strength','Love','Forgiveness','Wisdom','Prayer','Grief','Gratitude','Words of Jesus'].map(t=>`<button type="button" data-tp="${t}" aria-pressed="false">${t}</button>`).join('')}</div></fieldset>
-<fieldset><legend>Minutes a day</legend><div class="chips" id="wg">${[5,10,15,30].map(n=>`<button type="button" data-g="${n}" aria-pressed="${n===S.goal}">${n}</button>`).join('')}</div></fieldset>
-<fieldset><label for="wn">Your name (optional)</label><input class="field" id="wn" maxlength="30" autocomplete="given-name"></fieldset>
-<button class="btn main" data-p="home">Begin</button><button class="link" data-p="JHN.1.1">Read the Gospel of John instead</button></form>`;
-  paintScene(w.firstChild,innerWidth,innerHeight,'welcome','dawn');
-  w.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.g;w.querySelectorAll('[data-g]').forEach(q=>q.setAttribute('aria-pressed',q===b))});
-  w.querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{const t=b.dataset.tp,on=!pick.delete(t);if(on)pick.add(t);b.setAttribute('aria-pressed',on)});
-  w.querySelector('form').onsubmit=e=>e.preventDefault();
-  w.querySelectorAll('[data-p]').forEach(b=>{b.type='button';b.onclick=()=>{S.name=$('#wn').value.trim();S.started=true;S.fy||=rank.fresh();for(const t of pick)S.fy.w['topic:'+t]=.7;const p=b.dataset.p,fy=p==='home';if(!fy)S.pos=p;save();w.hidden=true;w.firstChild.width=0;navigator.storage?.persist?.();then(fy?'home':'order');if(!fy)toast('Swipe up for the next verse. Swipe left to study it.',3500)}})}
+/* three short screens: you, what you're facing, and how long. Every one of them can be skipped. */
+function welcome(then){const w=$('#welcome'),a=S.about;w.hidden=false;w.innerHTML='<canvas aria-hidden="true"></canvas><form></form>';paintScene(w.firstChild,innerWidth,innerHeight,'welcome','dawn');const f=w.lastChild;f.onsubmit=e=>e.preventDefault();let step=0,all=false;
+  const go=p=>{S.started=true;S.fy||=rank.fresh();if(a.age||a.sex||a.needs.length)a.set=true;for(const k of a.needs)for(const t of NEEDS[k].topics)S.fy.w['topic:'+t]=Math.max(.45,S.fy.w['topic:'+t]||0);deck=null;const fy=p==='home';if(!fy)S.pos=p;save();w.hidden=true;w.firstChild.width=0;navigator.storage?.persist?.();then(fy?'home':'order');if(!fy)toast('Swipe up for the next verse. Swipe left to study it.',3500)};
+  (function draw(turn=true){const c=aboutChips(a,all),y=w.scrollTop,dots=`<div class="steps" role="img" aria-label="Step ${step+1} of 3">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
+    f.innerHTML=[()=>`<h1 tabindex="-1">Stillwater</h1><p>Scripture worth stopping for. Tell it a little about you, and it’ll bring you what fits.</p><fieldset><label for="wn">Your first name (optional)</label><input class="field" id="wn" maxlength="30" autocomplete="given-name" value="${esc(S.name)}"></fieldset><fieldset><legend>Age</legend><div class="chips">${c.age}</div></fieldset><fieldset><legend>I’m a</legend><div class="chips">${c.sex}</div></fieldset>${dots}<button class="btn main" type="button" data-n>Next</button><button class="link" type="button" data-p="JHN.1.1">Skip, and read the Gospel of John</button>`,
+      ()=>`<h1 tabindex="-1">What are you facing?</h1><p>Choose as many as you like, or none. This stays on your phone.</p><fieldset><legend class="vh">What you’re facing</legend><div class="chips">${c.needs}</div></fieldset>${dots}<button class="btn main" type="button" data-n>Next</button><button class="link" type="button" data-b>Back</button>`,
+      ()=>`<h1 tabindex="-1">How long each day?</h1><p>Start small. You can change it whenever you like.</p><fieldset><legend class="vh">Minutes a day</legend><div class="chips big">${[5,10,15,30].map(n=>`<button type="button" data-g="${n}" aria-pressed="${n===S.goal}">${n} minutes</button>`).join('')}</div></fieldset>${dots}<button class="btn main" type="button" data-p="home">Begin</button><button class="link" type="button" data-b>Back</button>`][step]();
+    if(turn){w.scrollTop=0;f.classList.remove('in');void f.offsetWidth;f.classList.add('in');if(step)f.querySelector('h1').focus({preventScroll:true})}else w.scrollTop=y;
+    const nm=$('#wn');if(nm)nm.oninput=()=>S.name=nm.value.trim();
+    bindAbout(f,a,x=>{all=x;draw(false)});f.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.g;draw(false)});
+    f.querySelector('[data-n]')&&(f.querySelector('[data-n]').onclick=()=>{step++;all=false;draw()});f.querySelector('[data-b]')&&(f.querySelector('[data-b]').onclick=()=>{step--;draw()});f.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p))})()}
 function begin(h,mode){startCloud();list=null;const start=!h&&mode!=='order';if(mode==='home')mode='foryou';if(h?.ref)openFeed('order',h.ref);else openFeed(mode||S.mode,(mode||S.mode)==='foryou'?fyAt:(mode||S.mode)!=='order'?S.tpos:undefined);if(h?.friend){openFriends();toast(`${h.friend}’s check-in added`)}if(h?.go==='today')daily().then(d=>goTo(d[0]));if(h?.go==='search')openSearch();if(h?.go==='friends')openTab('friends');if(h?.join){if(cloud)cloud.join(h.join);else toast('Groups aren’t set up in this app yet.')};if(start)openTab('home')}
 function startCloud(){if(cloud||!enabled)return;let first=true;
   cloud=social({S,save,open,show,put,bind,toast,esc,human,valid,dayKey,secsToday,weekDays,days,goTo,shareText,home,$,checkins:openFriends,close:closeSheet,pop:()=>stack.pop(),guard,clean,current:()=>cur?.id||S.pos,
-    wipe(){fyList=null;fyAt=0;Object.assign(S,{likes:{},fy:rank.fresh(),name:'',saved:{},gone:{},notes:{},noteAt:{},hl:{},plan:null,read:{},days:{},day:{},done:{},friends:{},pact:'',at:0});delete S.owner;save(false);ring()},
+    wipe(){fyList=null;fyAt=0;deck=null;Object.assign(S,{about:{age:'',sex:'',needs:[]},likes:{},fy:rank.fresh(),name:'',saved:{},gone:{},notes:{},noteAt:{},hl:{},plan:null,read:{},days:{},day:{},done:{},friends:{},pact:'',at:0});delete S.owner;save(false);ring()},
     refresh(old){root.style.setProperty('--size',S.size);ring();const moved=first&&(old.pos!==S.pos||old.mode!==S.mode||old.theme!==S.theme);first=false;
       if(moved&&S.mode!=='foryou'&&sheet.hidden&&!playing)openFeed(S.mode,S.mode==='order'?undefined:S.tpos);else if(['tr','size','look','keys'].some(k=>old[k]!==S[k])&&cur)refresh()}})}
 root.style.setProperty('--size',S.size);H=feed.clientHeight||innerHeight;
