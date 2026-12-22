@@ -198,7 +198,7 @@ async function build(at,keep=false){
   finally{if(t===token)busy=false}}
 function paint(){
   if(!win.length)return;const p=Math.max(0,Math.min(win.length-1,feed.scrollTop/H)),i=Math.floor(p),f=p-i,a=win[i],b=win[Math.min(i+1,win.length-1)];
-  if(a.mood){if(calm.matches)return;for(const[x,d]of[[a,-f],[b,1-f]])if(x!==a||a!==b){x.inn.style.opacity=Math.max(0,1-Math.abs(d)*1.5);x.inn.style.transform=d?`translateY(${d*46}px)`:'';x.el.firstChild.style.transform=d?`translateY(${d*-22}%) scale(1.02)`:''}return}
+  if(a.mood){if(calm.matches)return;for(const[x,d]of[[a,-f],[b,1-f]])if(x!==a||a!==b){x.inn.style.opacity=Math.max(0,1-Math.abs(d)*1.5);x.inn.style.transform=d?`translateY(${d*46}px)`:'';for(const c of x.el.children)if(c.tagName==='CANVAS')c.style.transform=d?`translateY(${d*-22}%) scale(1.02)`:''}return}
   const [a1,a2]=tone(a.b),[b1,b2]=tone(b.b),bg=mix(a1,b1,f);
   root.style.setProperty('--bg',bg);root.style.setProperty('--deep',mix(a2,b2,f));
   const level=x=>S.mode==='order'?x.v/B[x.b].ch[x.c-1]:Math.min(1,secsToday()/goalSecs()),lv=level(a)+(level(b)-level(a))*f;
@@ -207,6 +207,7 @@ function paint(){
   wave.style.transform=`translateX(${-((a.n+f)*140%600)-300}px)`;
   for(const[x,d]of[[a,-f],[b,1-f]])if(x.inn&&(x!==a||a!==b)){x.inn.style.opacity=Math.max(0,1-Math.abs(d)*1.35);x.inn.style.transform=d?`translateY(${d*-70}px) scale(${1-Math.abs(d)*.04})`:''}
 }
+let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{once:true,capture:true});
 let raf=0,idle=0;setLive(S.motion);
 let lastTop=0;feed.addEventListener('scroll',()=>{pauseLive();if(dressed){const d=feed.scrollTop-lastTop;if(Math.abs(d)<H)deco.drift(d)}lastTop=feed.scrollTop;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(feed.clientHeight!==H)return;/* turning the phone */paint();const x=win[Math.max(0,Math.min(win.length-1,Math.round(feed.scrollTop/H)))];if(x&&x!==cur)focus(x)});scrolled=performance.now();clearTimeout(idle);idle=setTimeout(()=>settle(),110)},{passive:true});
 let rested='';
@@ -585,7 +586,7 @@ function welcome(then){const w=$('#welcome'),a=S.about;w.hidden=false;w.innerHTM
     bindAbout(f,a,x=>{all=x;draw(false)});f.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.g;draw(false)});
     f.querySelector('[data-n]')&&(f.querySelector('[data-n]').onclick=()=>{step++;all=false;draw()});f.querySelector('[data-b]')&&(f.querySelector('[data-b]').onclick=()=>{step--;draw()});f.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p))})()}
 function begin(h,mode){startCloud();list=null;const start=!h&&mode!=='order';if(mode==='home')mode='foryou';if(h?.ref)openFeed('order',h.ref);else openFeed(mode||S.mode,(mode||S.mode)==='foryou'?fyAt:(mode||S.mode)!=='order'?S.tpos:undefined);if(h?.friend){openFriends();toast(`${h.friend}’s check-in added`)}if(h?.go==='today')daily().then(d=>goTo(d[0]));if(h?.go==='search')openSearch();if(h?.go==='friends')openTab('friends');if(h?.join){if(cloud)cloud.join(h.join);else toast('Groups aren’t set up in this app yet.')};if(start)openTab('home')}
-const stu=studies({AUTHORS,S,save,open,show,put,bind,toast,esc,get,text,B,guard,dayKey,goTo,$,linkRow,pop:()=>stack.pop(),finishDay(){const k=dayKey();if(!S.done[k]){S.done[k]=1;ring()}}});
+const stu=studies({fail,AUTHORS,S,save,open,show,put,bind,toast,esc,get,text,B,guard,dayKey,goTo,$,linkRow,pop:()=>stack.pop(),finishDay(){const k=dayKey();if(!S.done[k]){S.done[k]=1;ring()}}});
 const shr=sharing({S,save,open,put,bind,esc,get,goTo:r=>goTo(r),guard,stu,linkRow,$,pop:()=>stack.pop()});
 function startCloud(){if(cloud||!enabled)return;let first=true;
   cloud=social({S,stu,save,open,show,put,bind,toast,esc,human,valid,dayKey,secsToday,weekDays,days,goTo,shareText,home,$,checkins:openFriends,close:closeSheet,pop:()=>stack.pop(),guard,clean,current:()=>cur?.id||S.pos,
@@ -595,4 +596,6 @@ function startCloud(){if(cloud||!enabled)return;let first=true;
 root.style.setProperty('--size',S.size);H=feed.clientHeight||innerHeight;
 const h0=hash();S.started?begin(h0):welcome(m=>begin(h0,m));
 addEventListener('hashchange',()=>{const h=hash();if(h&&S.started){closeSheet();begin(h)}});
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // a new version is ready: use it straight away if nobody has started reading yet, otherwise next time
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t0<12000&&!used&&$('#welcome').hidden)location.reload()},{once:true})}

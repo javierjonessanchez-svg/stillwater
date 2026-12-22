@@ -91,7 +91,7 @@ const run=()=>{cancelAnimationFrame(raf);raf=0;if(S&&on&&!document.hidden&&!calm
 export function live(canvas){if(!canvas?.scene||calm.matches||!on){if(src){src=S=null;cancelAnimationFrame(raf);raf=0;cv?.remove()}return}
   if(canvas===src&&S===canvas.scene&&cv.isConnected){if(!raf)run();return}
   if(!cv){cv=document.createElement('canvas');cv.className='live';cv.setAttribute('aria-hidden','true');g=cv.getContext('2d');document.addEventListener('visibilitychange',run);calm.addEventListener?.('change',()=>calm.matches&&live(null))}
-  src=canvas;S=canvas.scene;const{W,H}=S;K=min(2,devicePixelRatio||1);cv.width=W*K;cv.height=H*K;canvas.after(cv);t0=performance.now();
+  src=canvas;S=canvas.scene;const{W,H}=S;K=min(2,devicePixelRatio||1);cv.width=W*K;cv.height=H*K;cv.style.transform=canvas.style.transform;canvas.after(cv);t0=performance.now();
   S.glints??=Array.from({length:mood0(S)?34:14},()=>({x:rnd()-.5,u:rnd()**1.500,p:rnd(),s:.08+rnd()*.17,w:W*(.015+rnd()*.05),a:.2+rnd()*.45}));S.trails=[];S.sk=[];S.white=S.mood==='rose'||S.mood==='mist'&&S.pick%2;if(S.ice)makeIce();cv.style.animation='none';void cv.offsetWidth;cv.style.animation='';run()}
 const mood0=s=>s.mood!=='storm';
 export const pauseLive=()=>{cancelAnimationFrame(raf);raf=0};export const resumeLive=run;

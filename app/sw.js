@@ -1,4 +1,4 @@
-const SHELL='shell-14',DATA='data-3';
+const SHELL='shell-15',DATA='data-3';
 const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','needs.js','studies.js','share.js','day.js','sermons.js','music.js','scene.js','season.js','live.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/meaning.json','data/sermons.json','data/feed.json','data/studies.json','data/share.json','data/pool.json','data/psalm_titles.json',
  ...['latin-400-normal','latin-400-italic','latin-500-normal'].map(f=>`fonts/alegreya-${f}.woff2`),...['400','500','700'].map(w=>`fonts/alegreya-sans-latin-${w}-normal.woff2`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
@@ -13,11 +13,10 @@ self.addEventListener('fetch',e=>{
   const data=u.pathname.includes('/data/')||u.pathname.endsWith('.woff2');
   const fresh=async()=>{const r=await fetch(e.request);if(r.ok){const c=await caches.open(data?DATA:SHELL);c.put(e.request,r.clone()).catch(()=>{});}return r;};
   e.respondWith((async()=>{
-    const hit=await caches.match(e.request,{ignoreSearch:true});
-    if(data)return hit||fresh();
-    // app files: newest if it answers quickly, otherwise the saved copy
-    if(!hit)return fresh().catch(async()=>(e.request.mode==='navigate'&&await caches.match('index.html'))||Response.error());
-    return Promise.race([fresh().then(r=>r.ok?r:hit,()=>hit),new Promise(r=>setTimeout(()=>r(hit),2500))]);
+    // app files come from this version's own set, all together, so an update can never mix old files with new ones
+    const hit=await(await caches.open(SHELL)).match(e.request.mode==='navigate'?'./':e.request,{ignoreSearch:true})||await caches.match(e.request,{ignoreSearch:true});
+    if(hit)return hit;if(data)return fresh();
+    return fresh().catch(async()=>(e.request.mode==='navigate'&&await caches.match('index.html'))||Response.error());
   })());
 });
 

@@ -61,7 +61,7 @@ function cabin(g,x,y,h,R){ // logs, a snowy roof, a lit window each side of the 
   g.fillStyle='#2a1710';g.beginPath();g.moveTo(x-h*.09,y);g.lineTo(x-h*.09,y-h*.26);g.arc(x,y-h*.26,h*.09,Math.PI,0);g.lineTo(x+h*.09,y);g.fill();g.strokeStyle='#3f7d57';g.lineWidth=h*.03;g.beginPath();g.arc(x,y-h*.23,h*.04,0,7);g.stroke();
   for(const d of[-1,1]){const a=x+d*w*.27,b=y-wall*.52,z=h*.095;halo(g,a,b,h*.4,'#ffc76f',.6);g.fillStyle='#ffdf9b';soft(g,a-z,b-z,z*2,z*2,z*.5);g.fillStyle='#4b2f22';g.fillRect(a-h*.008,b-z,h*.016,z*2);g.fillRect(a-z,b-h*.008,z*2,h*.016);g.fillStyle='#eef5fb';soft(g,a-z*1.2,b+z,z*2.400,h*.032,h*.016);LV.lamps.push({x:a,y:b,r:h*.17})}
   LV.chimneys.push({x:cx,y:y-h*1.07,r:h*.13})}
-export function dressScene(g,W,H,L,mood,pick,sunX,near,ground,live){LV=live;
+export function dressScene(g,W,H,L,mood,pick,sunX,near,ground,live={bulbs:[],stars2:[],lamps:[],chimneys:[]}){LV=live;
   let s=pick;const R=()=>(s=s*16807%2147483647)/2147483647;R();R();const side=sunX>W/2?.3:.62,x=W*(side+(R()-.5)*.1);
   if(mood==='storm')return; // the grief scenes keep the snow and leave out the lights
   if(mood==='desert'||(mood==='night'||mood==='dawn')&&pick%3===0){const gy=H*(.105+R()*.02);live.guide={x,y:gy};guide(g,x,gy,H);town(g,x,Math.min(L,ground(x)+H*.012),H,R,near,L);return}
