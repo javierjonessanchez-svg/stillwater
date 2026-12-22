@@ -40,7 +40,7 @@ function impact(b,g,s,i,cs,T){
   if(i>1&&nth===0){ // the cut: near-black, one razor line, nothing else
    inkOn(b,INK,.96);b.fillRect(0,0,W,H);speedLines(b,{W,H,x,y,r:190*u,n:70,seed:3,color:cs[0],a:.35,heavy:0});slash(g,{x,y,len:L,ang:-.62,w:13*u,strands:7,p:.2+.8*out3(s/M[0])});return`brightness(.12) drop-shadow(-1px -1px 0 ${cs[0]})`}
   if(i>1&&nth===1){ // tones reversed: black ink on a mid tone
-   inkOn(b,blend(blend(cs[0],cs[2],.42),INK,i>3?.46:i>2?.2:0),1);b.fillRect(0,0,W,H);speedLines(b,{W,H,x,y,r:(104+12*i)*u,n:330+50*i,seed:still,color:INK,a:.95,w:1.5,heavy:.13});needles(b,{x,y,r:92*u*pop,n:150,seed:still,color:hi,w:1.3*u});shock(b,{x,y:y+44*u,r:132*u,seed:still,color:INK,a:1,w:1.8*u});
+   inkOn(b,i>3?'#17649c':blend(blend(cs[0],cs[2],.42),INK,i>2?.2:.12),1);b.fillRect(0,0,W,H);speedLines(b,{W,H,x,y,r:(104+12*i)*u,n:330+50*i,seed:still,color:INK,a:.95,w:1.5,heavy:.13});needles(b,{x,y,r:92*u*pop,n:150,seed:still,color:hi,w:1.3*u});shock(b,{x,y:y+44*u,r:132*u,seed:still,color:INK,a:1,w:1.8*u});
    for(let k=0;k<arcs;k++){const f=(k+hash(k*5))/arcs*TAU;bolt(b,{x:x+cos(f)*50*u,y:y+sin(f)*32*u,X:x+cos(f)*230*u,Y:y+sin(f)*230*u,w:5*u,seed:q+k*29,color:INK})}shards(g,{...stone,s:.03,dark:INK,line:INK});for(const[an,dy]of cuts)slash(g,{x,y:y+dy,len:L,ang:an,w:19*u,color:INK,strands:26,seed:still});return'brightness(0)'}
   inkOn(b,INK,[.35,.7,.95,.98,.98][i]);b.fillRect(0,0,W,H); // the burst: black field, fine light lines
   spr(b,K0(cs[2]),x,y,(150+34*i)*u,.6);speedLines(b,{W,H,x,y,r:(112+18*i)*u*pop,n:[70,150,280,380,340][i],seed:still,color:cs[0],a:[.4,.6,.8,.85,.62][i]});if(i>1)speedLines(b,{W,H,x,y,r:(150+20*i)*u*pop,n:i>3?90:150,seed:still+40,color:'#fff',a:i>3?.6:.8,w:.8,heavy:.03});
