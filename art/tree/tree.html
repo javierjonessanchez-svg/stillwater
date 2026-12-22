@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Growth tree, look test</title>
+<style>html,body{margin:0;height:100%;background:#060b18;color:#f4efe2;font-family:system-ui,-apple-system,"SF Pro Display",Inter,sans-serif}
+main{position:relative;width:393px;height:852px;margin:auto;overflow:hidden}svg{position:absolute;inset:0}
+header{position:absolute;top:56px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center}h1{font-size:28px;letter-spacing:-.02em;margin:0;font-weight:750}
+.pt{font-weight:700;font-size:16px;color:#ffd98a}.card{position:absolute;left:14px;right:14px;bottom:26px;padding:18px 20px 18px;border-radius:14px;background:#0d1730f2;border:1px solid #ffffff24}
+.card b{font-size:21px;letter-spacing:-.01em}.card p{margin:.4rem 0 .9rem;font-size:16px;line-height:1.42;color:#f4efe2dd}.card button{width:100%;height:50px;border:0;border-radius:12px;background:#ffcf6b;color:#1d1405;font:750 17px system-ui}
+text{font:650 14px system-ui,sans-serif;fill:#f4efe2}</style>
+<main><svg viewBox="0 0 393 852" id="s"></svg><header><h1>Growth</h1><span class="pt">2 points</span></header>
+<div class="card"><b>Wisdom: a light that follows</b><p>A small flame walks beside your character. Read James 1:2–8 to open it.</p><button>Read James 1</button></div></main>
+<script>
+let R=7;const r=()=>(R=R*16807%2147483647)/2147483647,rr=(a,b)=>a+(b-a)*r(),q=v=>v.toFixed(1);
+// branch: colour, ring of four points from trunk to tip, how many are open, name, glyph
+const G={lamp:'M-8 3C-8 8 7 8 9 1L13-2 8-1C2-4-6-3-8 3ZM11-5C14-8 12-11 11-13 9-10 8-8 11-5Z',scroll:'M-8-8H6V7M-8-8C-11-8-11-3-8-3H-5V7C-5 10 6 10 6 7H10C10 11-3 11-3 11M-2-3H3M-2 1H3',sword:'M0-13L3-9V4H-3V-9ZM-7 4H7M0 4V11',anchor:'M0-7V11M-5-3H5M-10 3C-9 9-4 11 0 11S9 9 10 3M0-7A2.500 2.500 0 1 1 .01-7',wall:'M-9 10V-6H-5V-3H-2V-6H2V-3H5V-6H9V10ZM-3 10V4C-3 1 3 1 3 4V10',jar:'M-4-11H4M-3-11C-3-6-9-4-8 3-7 9-4 11 0 11S7 9 8 3C9-4 3-6 3-11M-7-1C-3 1 3 1 7-1',sprout:'M0 11V-2M0 0C-9 0-10-7-10-9-3-9 0-6 0 0ZM0-3C0-10 6-12 10-12 10-5 6-3 0-3Z',heart:'M0 10C-12 2-10-9-4-9-1-9 0-6 0-5 0-6 1-9 4-9 10-9 12 2 0 10Z'};
+const B=[['Wisdom','#ffcf6b','lamp',[[160,446],[140,382],[96,338],[112,262]],1],['Knowledge','#6fc7ff','scroll',[[134,506],[78,486],[34,436],[46,364]],3],['Courage','#ff7a59','sword',[[234,414],[262,352],[246,284],[290,228]],2],
+['Perseverance','#8fe0b0','anchor',[[250,476],[306,446],[322,384],[338,322]],2],['Self-control','#c6a2ff','wall',[[122,562],[72,570],[40,548]],1],['Kindness','#ff9fc0','jar',[[262,534],[312,546],[348,506]],0]];
+const st=(o)=>o.map(([a,c,p=1])=>`<stop offset="${a}" stop-color="${c}" stop-opacity="${p}"/>`).join('');
+let d=`<defs><linearGradient id="sky" x2="0" y2="1">${st([[0,'#050817'],[.45,'#0d1a3c'],[.7,'#17415a'],[.72,'#0c2636'],[1,'#050c16']])}</linearGradient><radialGradient id="g">${st([[0,'#fff3cf',.9],[.25,'#ffd98a',.35],[1,'#ffd98a',0]])}</radialGradient><linearGradient id="bk" x2="1">${st([[0,'#17131c'],[.35,'#5b4a4a'],[.5,'#2a2029'],[1,'#0e0b12']])}</linearGradient></defs><rect width="393" height="852" fill="url(#sky)"/>`;
+for(let i=0;i<90;i++)d+=`<circle cx="${q(rr(0,393))}" cy="${q(rr(0,560)**1)}" r="${q(rr(.3,1.2))}" fill="#fff" opacity="${q(rr(.2,.8))}"/>`;
+d+=`<path d="M0 622C60 596 96 606 140 590S250 600 300 584 370 600 393 592V680H0Z" fill="#0a1c2b"/><ellipse cx="196" cy="636" rx="220" ry="26" fill="#1b4c60" opacity=".55"/><circle cx="196" cy="610" r="120" fill="url(#g)" opacity=".7"/>`;
+// tapered limb with bark lines
+const at=(P,t)=>{const n=P.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],e=P[Math.min(n,i+2)];return[0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*f+(2*a[k]-5*b[k]+4*c[k]-e[k])*f*f+(3*b[k]-a[k]-3*c[k]+e[k])*f**3))};
+const limb=(P,w0,w1,f,x='')=>{const L=[],M=[],N=26;for(let i=0;i<=N;i++){const t=i/N,[a,b]=at(P,t),[c,e]=at(P,Math.min(1,t+.02)),[g,h]=at(P,Math.max(0,t-.02)),m=Math.hypot(c-g,e-h)||1,w=(w0+(w1-w0)*t**.7)*(1+.1*Math.sin(i*1.9))/2;L.push([a-(e-h)/m*w,b+(c-g)/m*w]);M.unshift([a+(e-h)/m*w,b-(c-g)/m*w])}return`<path d="M${[...L,...M].map(p=>p.map(q).join(' ')).join('L')}Z" fill="${f}" ${x}/>`};
+const line=(P,c,w,o,x='')=>{let s='';for(let i=0;i<=40;i++)s+=(i?'L':'M')+at(P,i/40).map(q).join(' ');return`<path d="${s}" fill="none" stroke="${c}" stroke-width="${w}" opacity="${o}" stroke-linecap="round" ${x}/>`};
+const T=[[196,640],[188,600],[203,560],[194,515],[203,470]],root=[192,585];
+for(const k of[-1,1])d+=limb([[196+k*8,610],[196+k*34,632],[196+k*66,640]],20,1,'#120e16');
+for(const[,c,,P]of B){const F=[root,...P];d+=limb(F,17,2.5,'#0a0910','transform="translate(2 2)"')+limb(F,15,2,'#3a2e36')+line(F,'#7a6560',.9,.55,'transform="translate(-2.500 -1.500)"')}
+const crown=[[198,540],[206,430],[186,330],[202,250],[176,190]];d+=limb(crown,40,3,'#0a0910','transform="translate(2 1)"')+limb(crown,37,2.5,'#40333a')+line(crown,'#8a736a',1,.6,'transform="translate(-4 0)"');
+d+=limb(T,52,36,'#0a0910','transform="translate(3 0)"')+limb(T,48,33,'url(#bk)');for(const x of[-11,-5,2,9])d+=line(T.map(([a,b],i)=>[a+x*(1-i*.12)+Math.sin(i*2+x)*2,b]),x<-3?'#a98f80':'#0b090f',1,.5);
+// light climbs the branches as far as they've grown; leaves gather there
+const leaf=(x,y,a,s,c,o)=>`<path transform="translate(${q(x)} ${q(y)}) rotate(${q(a)}) scale(${q(s)})" d="M0 0C3-4 9-5 14 0 9 4 3 3 0 0Z" fill="${c}" opacity="${q(o)}"/>`;
+for(const[,c,,P,n]of B){const F=[root,...P];if(n){const S=F.slice(0,n+1);for(const[w,o]of[[9,.12],[4.500,.3],[1.600,.95]])d+=line(S,c,w,o)}
+ for(let i=0;i<P.length;i++){const on=i<n,k=on?13:5;for(let j=0;j<k;j++){const t=(i+1+rr(-.6,.35))/P.length*.97,[x,y]=at(F,Math.max(.12,Math.min(1,t)));d+=leaf(x+rr(-6,6),y+rr(-6,6),rr(0,360),rr(.7,1.25),on?c:'#4b5a72',on?rr(.45,.95):.4)}}}
+for(let j=0;j<16;j++){const[x,y]=at(crown,rr(.35,1));d+=leaf(x+rr(-7,7),y+rr(-5,5),rr(0,360),rr(.7,1.2),'#4b5a72',.45)}
+const node=(x,y,s,c,g,state)=>{const on=state==='on',nx=state==='next',D=`M0 ${-s}L${s} 0 0 ${s} ${-s} 0Z`;return`<g transform="translate(${x} ${y})">${on||nx?`<circle r="${s*2.1}" fill="${c}" opacity="${on?.16:.1}"/>`:''}<path d="${D}" fill="${on?c:'#0c1428'}" stroke="${on?'#fff':nx?c:'#61708c'}" stroke-width="${nx?2.4:1.5}" stroke-linejoin="round"/>${nx?`<path d="M0 ${-s-7}L${s+7} 0 0 ${s+7} ${-s-7} 0Z" fill="none" stroke="${c}" stroke-width="1.2" opacity=".7" stroke-dasharray="9 5"/>`:''}<path d="${G[g]}" transform="scale(${s/24})" fill="none" stroke="${on?'#10131f':nx?c:'#7886a0'}" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></g>`};
+for(const[n,c,g,P,k]of B){P.forEach(([x,y],i)=>d+=node(x,y,i===P.length-1?20:15,c,g,i<k?'on':i===k?(n==='Wisdom'?'next':'off'):'off'));const[x,y]=P[P.length-1],low=P.length===3;d+=`<text x="${low?Math.max(48,Math.min(345,x)):Math.max(46,Math.min(341,x))}" y="${y-31}" text-anchor="middle">${n}</text>`}
+d+=node(176,168,26,'#ffffff','heart','off')+`<text x="176" y="126" text-anchor="middle">Love</text>`+`<circle cx="193" cy="600" r="46" fill="url(#g)"/>`+node(193,600,21,'#fff1c4','sprout','on')+`<text x="193" y="648" text-anchor="middle">Faith</text>`;
+const cut=d.indexOf('<path d="M0 622');document.querySelector('#s').innerHTML=d.slice(0,cut)+'<g transform="translate(0 -26)">'+d.slice(cut)+'</g>'.replace(/(\d\.\d)00\b/g,'$1');
+</script></html>
