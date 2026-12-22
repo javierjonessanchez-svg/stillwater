@@ -18,3 +18,9 @@ The owner likes YouVersion's dark home screen, so pages follow it: neutral charc
 - The rest is in the section "the look" at the end of `app.css`. `.pane` (Home), `.srm` (Sermons) share one card: small label, bold title, picture at the side painted by `thumb()`.
 - The tabs float. `--gap` is the space under them and `--tb` the room to leave for them. Pages scroll underneath, so page content needs bottom space of `--tb`, and there is no blur over the moving feed on purpose (slow).
 - In dark mode the Bible pages are charcoal with a hint of the book's colour (`tone` in `app.js`). Light mode keeps the full colour.
+
+## Christmas decorations (22 December 2026)
+The owner wants them soft and polished, not photo-real, and mostly on the lights and buttons. The painted scenes were left alone.
+- `tools/xmas/render.py` makes the lights, star, bauble, bell, cane, hat, holly and snow in Blender (`pip install bpy`); `finish.py` packs them into `app/img/` (about 65 KB in all).
+- `app/season.js`: `lights()` and `hang()` run one small canvas and a swing for each bulb and ornament; `knock()` drops powder and presses the snow down, which then builds up again; `hop()` moves the hat to the current tab; `flurry()` is the burst when a verse is loved. All of it is still with reduced motion on.
+- The snow on cards is class `rime`. Don't call it `cap`: that is the caption in For You.
