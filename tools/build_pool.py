@@ -71,6 +71,9 @@ for n in dict.fromkeys(W):
     df=re.split(r'\s*KJV:|:-',e[3])[0].strip(' ;:-')
     if len(df)>190: df=re.split(r'(?<=[;,.])\s',df[:190]);df=' '.join(df[:-1]).rstrip(' ;,') if len(df)>1 else df[0]
     if best and len(df)>8: words.append([n,e[0],e[1],e[2],df,e[4],best])
+# definitions that lean on other Strong's numbers, reworded to stand alone
+PLAIN={"G5368": "To be a friend to, to be fond of; to have affection for, as a matter of feeling and personal attachment", "G5590": "Breath, and so spirit; the living self", "G2316": "A deity, especially the supreme Divinity; figuratively, a magistrate", "G721": "A little lamb, a lambkin", "G5046": "Complete, in work, growth, or mental and moral character; as a noun, completeness"}
+words=[[*w[:4],PLAIN.get(w[0],w[4]),*w[5:]] for w in words]
 json.dump({'t':T,'v':v,'w':words},open(R+'data/pool.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(v),'verses',len(words),'words',os.path.getsize(R+'data/pool.json')//1024,'KB; topics',C.Counter(T[i] for x in v for i in x[3]),'none',sum(not x[3] for x in v),'quotes',sum(len(x)>4 for x in v))
 import random;random.seed(4)

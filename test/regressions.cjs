@@ -3,7 +3,7 @@ const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),
 (async()=>{
  const srv=spawn('node',[path.join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:4196}});await new Promise(r=>srv.stdout.once('data',r));const U='http://localhost:4196/';
  const b=await chromium.launch();let n=0,bad=0;
- const base={started:true,saved:{},notes:{},friends:{},days:{},read:{},pos:'JHN.3.16'};
+ const base={v:2,mode:'order',started:true,saved:{},notes:{},friends:{},days:{},read:{},pos:'JHN.3.16'};
  const T=async(name,state,fn,hash='',route,streak=0)=>{for(let i=1;i<=streak;i++){const x=new Date(Date.now()-i*864e5).toISOString().slice(0,10);(state.done??={})[x]=1}const c=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined,serviceWorkers:'block'});const errs=[];try{
    if(route)await c.route(route[0],route[1]);await c.addInitScript(s=>{if(s!==null&&!sessionStorage.once){sessionStorage.once=1;localStorage.stillwater=s}},typeof state==='string'?state:JSON.stringify({...base,...state}));
    const p=await c.newPage();p.setDefaultTimeout(5000);p.on('pageerror',e=>errs.push(e.message));await p.goto(U+hash);await p.waitForTimeout(700);
@@ -22,12 +22,12 @@ const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),
  T('survives an emptied saved list',{mode:'saved',tpos:3},async p=>assert.equal(await p.id(),'JHN.3.16')),
  T('a missing book doesn’t block the one you have',{pos:'JHN.1.1'},async p=>{assert.equal(await p.id(),'JHN.1.1');for(let i=0;i<4;i++)await p.sw();assert.equal(await p.id(),'JHN.1.5')},'',['**/LUK.json',r=>r.abort()]),
  T('a failed jump keeps your place',{},async p=>{await p.evaluate(()=>location.hash='MIC.6.8');await p.waitForTimeout(700);assert.equal(await p.id(),'JHN.3.16');await p.sw();assert.equal((await p.st()).pos,'JHN.3.17')},'',['**/MIC.json',r=>r.abort()]),
- T('a hostile backup is made harmless',{friends:{Eve:{d:'2026-12-20',m:'<img src=x>',g:'<img src=x>',r:'XYZ.1.1',q:'<img src=x>'}},notes:null},async p=>{await p.click('[data-act=more]');await p.click('[data-m=friends]');await p.waitForTimeout(200);assert.equal(await p.locator('#body img').count(),0);assert((await p.textContent('#body')).includes('Eve'))}),
+ T('a hostile backup is made harmless',{friends:{Eve:{d:'2026-12-20',m:'<img src=x>',g:'<img src=x>',r:'XYZ.1.1',q:'<img src=x>'}},notes:null},async p=>{await p.click('[data-tab=friends]');await p.waitForTimeout(200);assert.equal(await p.locator('#body img').count(),0);assert((await p.textContent('#body')).includes('Eve'))}),
  T('slow comments don’t cover your note',{},async p=>{await p.click('[data-act=study]');await p.click('[data-t=note]');await p.fill('#nt','typing');await p.waitForTimeout(1500);assert.equal(await p.inputValue('#nt'),'typing')},'',['**/study/**',async r=>{await new Promise(z=>setTimeout(z,1600));r.continue()}]),
- T('raising the goal keeps past days',{goal:15,days:{'2026-12-01':900,'2026-12-02':950}},async p=>{await p.click('[data-act=more]');await p.click('[data-m=settings]');await p.selectOption('[data-k=goal]','30');assert.equal(Object.keys((await p.st()).done).length,2)}),
+ T('raising the goal keeps past days',{goal:15,days:{'2026-12-01':900,'2026-12-02':950}},async p=>{await p.click('[data-tab=me]');await p.click('[data-m=settings]');await p.selectOption('[data-k=goal]','30');assert.equal(Object.keys((await p.st()).done).length,2)}),
  T('straight apostrophes find verses',{},async p=>{await p.click('#btnSearch');await p.fill('#q',"God's will");await p.waitForSelector('#res mark')}),
  T('Escape closes after tapping text',{},async p=>{await p.click('[data-act=study]');await p.waitForSelector('.quote');await p.click('.quote');await p.keyboard.press('Escape');await p.waitForTimeout(200);assert(!(await p.isVisible('#sheet')))}),
  T('Listen moves on if the phone’s voice goes silent',{pos:'JHN.11.35',voice:false},async p=>{await p.click('[data-act=play]');await p.waitForTimeout(4600);assert.notEqual(await p.id(),'JHN.11.35')}),
  T('keeps its place through repeated rotation',{pos:'MAT.17.22'},async p=>{for(const[width,height]of[[740,360],[390,664],[740,360]]){await p.setViewportSize({width,height});await p.waitForTimeout(500);assert.equal(await p.id(),'MAT.17.22')}}),
- T('streak survives an unfinished today',{},async p=>{await p.click('#goal');assert((await p.textContent('#body')).includes('Streak: 2 days'),await p.textContent('#body'))},'',null,2),
+ T('streak survives an unfinished today',{},async p=>{await p.click('#goal');assert((await p.textContent('#body')).includes('2days in a row'),await p.textContent('#body'))},'',null,2),
  ];await Promise.all(all);console.log(n,'passed',bad,'failed');process.exitCode=bad?1:0;await b.close();srv.kill()})();

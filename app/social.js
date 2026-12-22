@@ -7,7 +7,7 @@ export function social(x){
   const q=encodeURIComponent,uid=()=>C.me()?.id;
   const err=e=>toast(e.message||'That didn’t work. Try again.',4200);
   const act=(sel,fn)=>bind(sel,async b=>{if(b.disabled)return;b.disabled=true;try{await fn(b)}catch(e){err(e)}finally{b.disabled=false}});
-  const view=(t,f,push=true)=>open(t,()=>{put('<p class="mute">Loading…</p>');const here=guard();f(here).catch(e=>{if(here()){put(`<p>${esc(e.message)}</p><button class="btn" id="again">Try again</button>`);bind('#again',show)}})},push);
+  const view=(t,f,push=true)=>open(t,()=>{put('<div class="sk"></div><div class="sk"></div><div class="sk"></div>');const here=guard();f(here).catch(e=>{if(here()){put(`<p>${esc(e.message)}</p><button class="btn" id="again">Try again</button>`);bind('#again',show)}})},push);
 
   /* ---------- sync ---------- */
   let busy=null,timer=0;
