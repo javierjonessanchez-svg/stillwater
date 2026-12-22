@@ -6,7 +6,7 @@ import {PRAY} from './pray.js';
 import {dayVerse} from './day.js';
 import {sermons} from './sermons.js';
 import {MUSIC,NOISE,tune,setTune} from './music.js';
-import {moodOf,toneOf,paintScene,setSeason} from './scene.js';
+import {moodOf,lookOf,toneOf,paintScene,setSeason} from './scene.js';
 import {live,pauseLive,resumeLive,setLive} from './live.js';
 import * as deco from './season.js';
 import {studies} from './studies.js';
@@ -79,7 +79,8 @@ function fromGlobal(n){let lo=0;while(lo<65&&B[BOOKS[lo+1][0]].start<=n)lo++;con
 /* ---------- ink colour for each part of the Bible: [background, water] ---------- */
 const INK=[[5,'#7A2E33','#571C24'],[17,'#6A481D','#4B3010'],[22,'#24407F','#152A5C'],[39,'#5A2C63','#3D1945'],[43,'#1F6650','#124536'],[44,'#1E6070','#11424F'],[65,'#2F5676','#1B3A56'],[66,'#7C2A4A','#581730']];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)), ink=b=>INK.find(x=>B[b].i<x[0]);
-const tone=b=>{const x=ink(b),k=S.look==='night'?.34:1;return[rgb(x[1]).map(n=>n*k),rgb(x[2]).map(n=>n*k)]};
+const dim=matchMedia('(prefers-color-scheme:dark)');dim.addEventListener?.('change',()=>win.length&&paint()); // gentler on the eyes when the phone is in dark mode
+const tone=b=>{const x=ink(b),k=S.look==='night'?.34:dim.matches?.6:1;return[rgb(x[1]).map(n=>n*k),rgb(x[2]).map(n=>n*k)]};
 const mix=(a,b,t)=>'rgb('+a.map((n,i)=>Math.round(n+(b[i]-n)*t)).join()+')';
 
 /* ---------- the feed: a small window of slides over an endless list ---------- */
@@ -99,10 +100,13 @@ function makeList(){
   if(S.mode==='theme'){const a=themeList(S.theme);return{len:a.length,at:i=>parse(a[i])}}
   if(S.mode==='saved'){const a=Object.keys(S.saved).filter(valid).sort((x,y)=>S.saved[y]-S.saved[x]);if(a.length)return{len:a.length,at:i=>parse(a[i])};S.mode='order'}
   return{len:total,at:fromGlobal}}
+/* which colours and place card i gets, remembered so it looks the same when you scroll back */
+function look(l,i){const m=l.looks||=[],need=S.mode==='theme'?[needOf(S.theme)?.topics[0]||S.theme]:[];
+  for(let j=0;j<=i;j++){const c=l.cards?.[j],key=c?c.key:idOf(l.at(j));if(m[j]?.key===key)continue;m.length=j;m.push({key,...lookOf(c?c.ref+c.kind:key+'',c?c.topics:need,m)})}return{mood:m[i].mood,place:m[i].place}}
 async function item(i){
   if(list.cards){const card=list.at(i),o=parse(card.ref);let t=card.t,tr='BSB';if(S.tr!=='bsb')try{const y=(await text(o.b,S.tr))[o.c-1][o.v-1];if(y){t=y;tr=S.tr.toUpperCase()}}catch{}
-    return{...o,n:i,id:card.ref,t,tr,card,mood:moodOf(card.key,card.topics)}}
-  const o=list.at(i),d=await text(o.b);if(S.mode!=='order')o.mood=moodOf(idOf(o),S.mode==='theme'?[needOf(S.theme)?.topics[0]||S.theme]:[]);return{...o,n:i,id:idOf(o),t:d[o.c-1]?.[o.v-1]||'',head:['kjv','web'].includes(S.tr)&&o.b==='PSA'&&o.v===1?(await get('psalm_titles.json').catch(()=>({})))[o.c]:''}}
+    return{...o,n:i,id:card.ref,t,tr,card,...look(list,i)}}
+  const o=list.at(i),d=await text(o.b);if(S.mode!=='order')Object.assign(o,look(list,i));return{...o,n:i,id:idOf(o),t:d[o.c-1]?.[o.v-1]||'',head:['kjv','web'].includes(S.tr)&&o.b==='PSA'&&o.v===1?(await get('psalm_titles.json').catch(()=>({})))[o.c]:''}}
 const SIZES=[[45,2.65],[90,2.25],[140,1.95],[200,1.7],[280,1.5],[380,1.32],[1e9,1.16]];
 function slide(x){
   if(x.mood)return card(x);
@@ -115,9 +119,9 @@ const T3=()=>S.look==='night';
 const facing=x=>!!x.card?.nd||S.mode==='theme'&&/^need:/.test(S.theme);
 function card(x){
   const c=x.card||{kind:'verse',topics:[]},el=document.createElement('article'),p=toneOf(x.mood),w=c.w,main=c.kind==='quote'?`“${c.q}”`:x.t;el.className='v s k-'+c.kind;el.dataset.id=x.id;
-  el.style.background=`linear-gradient(${p[0]},${p[1]} 38%,${p[2]} 66%,${p[5]} 66.5%)`;
+  el.style.setProperty('--near',p[5]);el.style.background=`linear-gradient(${p[0]},${p[1]} 38%,${p[2]} 66%,${p[5]} 66.5%)`;
   const size=SIZES.find(s=>main.length<=s[0])[1]*.96;
-  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="in">${special(c)??(w?`<p class="gk" lang="${w[0][0]==='H'?'he':'el'}">${esc(w[1])}</p><p class="say">${esc(w[2])}</p><p class="t" style="--fs:1.7rem">${esc(w[3])}</p><p class="def1">${esc(w[4].replace(/[;,:]\s*(abstractly|figuratively|literally|specially|by implication|concretely|generally|properly)\W*$/i,''))}.</p>`:`<p class="t" style="--fs:${size}rem"><span${S.hl[x.id]?.[0]&&c.kind==='verse'?` class="hl${S.hl[x.id][0]}"`:''}>${esc(main)}</span></p>${c.kind==='quote'?`<p class="say">${esc(AUTHORS[c.a]?.[0]||'')}</p>`:''}`)}</div>
+  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="in">${special(c)??(w?`<p class="gk" lang="${w[0][0]==='H'?'he':'el'}">${esc(w[1])}</p><p class="say">${esc(w[2])}</p><p class="t" style="--fs:1.7rem">${esc(w[3])}</p><p class="def1">${esc(w[4].replace(/[;,:]\s*(abstractly|figuratively|literally|specially|by implication|concretely|generally|properly)\W*$/i,'').replace(/[\s.;,:]+$/,''))}.</p>`:`<p class="t" style="--fs:${size}rem"><span${S.hl[x.id]?.[0]&&c.kind==='verse'?` class="hl${S.hl[x.id][0]}"`:''}>${esc(main)}</span></p>${c.kind==='quote'?`<p class="say">${esc(AUTHORS[c.a]?.[0]||'')}</p>`:''}`)}</div>
   <div class="cap"><button class="ref">${esc(human(x.id))}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>${['verse','story','again','rest'].includes(c.kind)?'':`<p class="under">${esc(x.t)}</p>`}</div>`;
   el.querySelector('.ref').onclick=e=>{e.stopPropagation();react(x,'context');goTo(x.id,facing(x))};
   x.el=el;x.inn=el.querySelector('.in');x.painted=false;wire(x,c);return el}
@@ -150,7 +154,7 @@ function paintNear(i){clearTimeout(painting);win.forEach((x,j)=>{if(x.painted&&M
   fitCard(win[i]);
   const q=[i,i+1,i-1,i+2].map(j=>win[j]).filter(x=>x?.mood&&!x.painted);
   (function go(){const x=q.shift();if(!x)return;if(touching||performance.now()-scrolled<90){q.unshift(x);painting=setTimeout(go,60);return}
-    if(x.el?.isConnected){fitCard(x);const c=x.el.firstChild;paintScene(c,feed.clientWidth,H,x.id+(x.card?.kind||''),x.mood,T3());x.painted=true;if(x===cur&&!touching)alive();requestAnimationFrame(()=>c.classList.add('on'))}painting=setTimeout(go,30)})()}
+    if(x.el?.isConnected){fitCard(x);const c=x.el.firstChild;paintScene(c,feed.clientWidth,H,x.id+(x.card?.kind||''),x.mood,T3(),undefined,x.place);x.painted=true;if(x===cur&&!touching)alive();requestAnimationFrame(()=>c.classList.add('on'))}painting=setTimeout(go,30)})()}
 
 /* ---------- learning what helps ---------- */
 let deck=null,fyList=null,fyAt=0,seenAt=0,away=0,left=0;
@@ -211,7 +215,7 @@ function paint(){
 }
 let used=false;for(const e of['pointerdown','keydown'])addEventListener(e,()=>{used=true},{once:true,capture:true});
 let raf=0,idle=0;setLive(S.motion);
-let lastTop=0;feed.addEventListener('scroll',()=>{pauseLive();if(dressed){const d=feed.scrollTop-lastTop;if(Math.abs(d)<H)deco.drift(d)}lastTop=feed.scrollTop;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(feed.clientHeight!==H)return;/* turning the phone */paint();const x=win[Math.max(0,Math.min(win.length-1,Math.round(feed.scrollTop/H)))];if(x&&x!==cur)focus(x)});scrolled=performance.now();clearTimeout(idle);idle=setTimeout(()=>settle(),110)},{passive:true});
+let lastTop=0;feed.addEventListener('scroll',()=>{pauseLive();if(hint&&touching){hint=false;$('#toast').classList.remove('on')}if(dressed){const d=feed.scrollTop-lastTop;if(Math.abs(d)<H)deco.drift(d)}lastTop=feed.scrollTop;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(feed.clientHeight!==H)return;/* turning the phone */paint();const x=win[Math.max(0,Math.min(win.length-1,Math.round(feed.scrollTop/H)))];if(x&&x!==cur)focus(x)});scrolled=performance.now();clearTimeout(idle);idle=setTimeout(()=>settle(),110)},{passive:true});
 let rested='';
 function focus(x){ // the verse on screen right now: buttons act on this one
   if(cur!==x){leave();seenAt=performance.now();away=0;if(left)left=seenAt}cur=x;if(S.mode==='foryou')fyAt=x.n;
@@ -270,7 +274,7 @@ let sw=null;feed.addEventListener('touchstart',e=>sw=e.touches.length===1?{x:e.t
 feed.addEventListener('touchend',e=>{if(!sw)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;if(dx<-70&&!e.target.closest('.tale')&&Math.abs(dy)<45&&!String(getSelection())){react(cur,'study');openStudy('notes')};sw=null},{passive:true});
 async function shareImage(){
   const x=cur,quote=x.card?.kind==='quote',words=quote?`“${x.card.q}”`:x.t,W=1080,Hh=1350,c=document.createElement('canvas');
-  await document.fonts.load('80px Alegreya');paintScene(c,432,540,x.id+(x.card?.kind||''),x.mood||moodOf(x.id),T3(),2.5);const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);
+  await document.fonts.load('80px Alegreya');paintScene(c,432,540,x.id+(x.card?.kind||''),x.mood||moodOf(x.id),T3(),2.5,x.place);const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);
   let fs=96,lines;do{fs-=3;g.font=`${fs}px Alegreya`;lines=[''];for(const w of words.split(' ')){const t=(lines.at(-1)+' '+w).trim();if(g.measureText(t).width>W-190)lines.push(w);else lines[lines.length-1]=t}}while(lines.length*fs*1.24>700&&fs>24);
   g.fillStyle='#fff';g.textAlign='center';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=22;const top=Math.max(90,(860-lines.length*fs*1.24)/2);lines.forEach((l,i)=>g.fillText(l,W/2,top+fs+i*fs*1.24));
   g.font='500 44px "Alegreya"';g.fillText(quote?`${AUTHORS[x.card.a][0]}, on ${human(x.id)}`:`${human(x.id)}  ${x.tr||S.tr.toUpperCase()}`,W/2,Hh-90);
@@ -281,7 +285,7 @@ async function shareText(t){if(navigator.share)return navigator.share({text:t}).
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch{toast('Couldn’t copy. Press and hold the verse to select it.')}}
 
 /* ---------- sheet ---------- */
-let tt;function toast(m,ms=2600){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
+let tt;let hint=false;function toast(m,ms=2600,h=false){hint=h;const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),ms)}
 let opener=null,stack=[],page=null;
 function open(title,render,push=false,kind=''){$('#toast').classList.remove('on');
   if(sheet.hidden){opener=document.activeElement;stack=[];pause();if(!history.state?.sheet)history.pushState({sheet:1},'');sheet.classList.toggle('page',!!page);sheet.dataset.tab=page||'';page=null}
@@ -360,8 +364,8 @@ const PART=[['Law',0,5],['History',5,17],['Poetry and wisdom',17,22],['Prophets'
 let testament=null;
 function openWhere(){const here=S.mode==='order'&&cur?cur.b:parse(S.pos).b;testament=B[here].i<39?0:1;open('Go to a passage',()=>{
   const cell=([k,name])=>{const n=Object.keys(S.read[k]||{}).length/B[k].ch.length;return`<button data-b="${k}" ${k===here?'aria-current="true"':''}>${esc(name)}${n?`<i style="width:${Math.max(6,Math.round(n*100))}%"></i>`:''}</button>`};
-  put(`<button class="field find" id="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>Search, or type John 3:16</button>
-  <div class="seg" role="group" aria-label="Testament"><button data-tm="0" aria-pressed="${!testament}">Old Testament</button><button data-tm="1" aria-pressed="${!!testament}">New Testament</button></div>
+  put(`<button class="field srch" id="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>Search, or type John 3:16</button>
+  <div class="duo" role="group" aria-label="Testament"><button data-tm="0" aria-pressed="${!testament}">Old Testament</button><button data-tm="1" aria-pressed="${!!testament}">New Testament</button></div>
   ${PART.slice(testament?4:0,testament?7:4).map(([n,a,b])=>`${n==='Revelation'?'':`<h3>${n}</h3>`}<div class="bk">${BOOKS.slice(a,b).map(cell).join('')}</div>`).join('')}`);$('.sheetHead').insertBefore(H_(`<button id="ver" aria-label="Bible version, ${VERS.find(v=>v[0]===S.tr)[1]}">${S.tr.toUpperCase()}</button>`),$('#close'));bind0('#ver',openVersions);
   bind('#find',()=>openSearch(true));bind('[data-tm]',b=>{testament=+b.dataset.tm;show()});bind('[data-b]',b=>openChapters(b.dataset.b))})}
 function openVersions(){open('Bible version',()=>{put(VERS.map(v=>`<button class="row" data-vr="${v[0]}" ${v[0]===S.tr?'aria-current="true"':''}><b>${v[1]}${v[0]===S.tr?' ✓':''}</b><span class="mute">${v[2]}</span></button>`).join('')+'<p class="mute">All of these are free of copyright. For the NIV, ESV or NLT, tap Study, then Compare.</p>');
@@ -493,7 +497,7 @@ function openFriends(push=false){open(cloud?'Check-ins':'Friends',()=>{
   $('#pc').oninput=e=>{if(!e.target.value.includes('hi='))return;const k=readCheckin(e.target.value);if(k){show();toast(`${k}’s check-in added`)}else toast('That check-in is incomplete. Copy the whole message and paste again.')}},push)}
 
 /* ---------- more, settings, credits ---------- */
-const ICON={account:'<path d="M12 3 5 6v5c0 4.500 2.800 8 7 10 4.200-2 7-5.500 7-10V6Z"/>',saved:'<path d="M6.500 4h11v16L12 15.800 6.500 20Z"/>',likes:'<path d="M12 20S3.500 15.200 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15.200 12 20 12 20Z"/>',plans:'<path d="M5 5h14v15H5ZM5 9.500h14M9 3v4M15 3v4"/>',taste:'<path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/>',widget:'<path d="M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h16v7H4Z"/>',books:'<path d="M5 4h4v16H5ZM9 4h4v16H9ZM14.500 5l3.800-1 3 15-3.800 1Z"/>',settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/>',credits:'<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>',context:'<path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.500c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500Zm0 0V20"/>',up:'<path d="M12 19V5m0 0-6 6m6-6 6 6"/>',less:'<circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/>',listen:'<path d="M8 5v14l11-7Z"/>',image:'<path d="M4 5h16v14H4ZM4 16l5-5 4 4 3-3 4 4M15.500 9h.01"/>',copy:'<path d="M8 8h11v12H8ZM5 16V4h11"/>'};
+const ME='<circle cx="12" cy="8.500" r="3.700"/><path d="M5 19.500c.7-3.700 3.300-5.300 7-5.300s6.300 1.600 7 5.300"/>',ICON={about:ME,about2:ME,account:'<path d="M12 3 5 6v5c0 4.500 2.800 8 7 10 4.200-2 7-5.500 7-10V6Z"/>',saved:'<path d="M6.500 4h11v16L12 15.800 6.500 20Z"/>',likes:'<path d="M12 20S3.500 15.200 3.500 9.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15.200 12 20 12 20Z"/>',plans:'<path d="M5 5h14v15H5ZM5 9.500h14M9 3v4M15 3v4"/>',taste:'<path d="M4 18V9M10 18V5M16 18v-6M22 18H2"/>',widget:'<path d="M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h16v7H4Z"/>',books:'<path d="M5 4h4v16H5ZM9 4h4v16H9ZM14.500 5l3.800-1 3 15-3.800 1Z"/>',settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/>',credits:'<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/>',context:'<path d="M12 6.500C10 5 7 4.500 3.500 4.800v13.500c3.500-.3 6.500.2 8.500 1.700 2-1.500 5-2 8.500-1.700V4.800C17 4.500 14 5 12 6.500Zm0 0V20"/>',up:'<path d="M12 19V5m0 0-6 6m6-6 6 6"/>',less:'<circle cx="12" cy="12" r="8.500"/><path d="m6 18 12-12"/>',listen:'<path d="M8 5v14l11-7Z"/>',image:'<path d="M4 5h16v14H4ZM4 16l5-5 4 4 3-3 4 4M15.500 9h.01"/>',copy:'<path d="M8 8h11v12H8ZM5 16V4h11"/>'};
 const menu=l=>l.map(([a,b,c])=>`<button class="row ico" data-m="${a}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[a]}</svg><span><b>${b}</b>${c?`<span class="mute">${c}</span>`:''}</span></button>`).join('');
 const liked=()=>Object.keys(S.likes).filter(k=>S.likes[k][0]&&valid(k)).sort((a,b)=>S.likes[b][1]-S.likes[a][1]);
 function openMore(){open('You',()=>{
@@ -578,7 +582,7 @@ addEventListener('keydown',e=>{if(!sheet.hidden||!$('#welcome').hidden||e.metaKe
 function hash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}if(!h)return;history.replaceState(null,'',home());if(h.startsWith('hi=')){const n=readCheckin(h);return n?{friend:n}:null}if(h==='character'){localStorage['stillwater-preview']='1';return null}if(/^join=[A-Za-z0-9]{6,20}$/.test(h))return{join:h.slice(5)};if(['today','search','friends'].includes(h))return{go:h};return valid(h)?{ref:h}:null}
 /* three short screens: you, what you're facing, and how long. Every one of them can be skipped. */
 function welcome(then){const w=$('#welcome'),a=S.about;w.hidden=false;w.innerHTML='<canvas aria-hidden="true"></canvas><form></form>';paintScene(w.firstChild,innerWidth,innerHeight,'welcome','dawn');const f=w.lastChild;f.onsubmit=e=>e.preventDefault();let step=0,all=false;
-  const go=p=>{S.started=true;S.fy||=rank.fresh();if(a.age||a.sex||a.needs.length)a.set=true;for(const k of a.needs)for(const t of NEEDS[k].topics)S.fy.w['topic:'+t]=Math.max(.45,S.fy.w['topic:'+t]||0);deck=null;const fy=p==='home';if(!fy)S.pos=p;save();w.hidden=true;w.firstChild.width=0;navigator.storage?.persist?.();then(fy?'home':'order');if(!fy)toast('Swipe up for the next verse. Swipe left to study it.',3500)};
+  const go=p=>{S.started=true;S.fy||=rank.fresh();if(a.age||a.sex||a.needs.length)a.set=true;for(const k of a.needs)for(const t of NEEDS[k].topics)S.fy.w['topic:'+t]=Math.max(.45,S.fy.w['topic:'+t]||0);deck=null;const fy=p==='home';if(!fy)S.pos=p;save();w.hidden=true;w.firstChild.width=0;navigator.storage?.persist?.();then(fy?'home':'order');if(!fy)toast('Swipe up for more, left to study',3500,true)};
   (function draw(turn=true){const c=aboutChips(a,all),y=w.scrollTop,dots=`<div class="steps" role="img" aria-label="Step ${step+1} of 3">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
     f.innerHTML=[()=>`<h1 tabindex="-1">Stillwater</h1><p>Scripture worth stopping for. Tell it a little about you, and it’ll bring you what fits.</p><fieldset><label for="wn">Your first name (optional)</label><input class="field" id="wn" maxlength="30" autocomplete="given-name" value="${esc(S.name)}"></fieldset><fieldset><legend>Age</legend><div class="chips">${c.age}</div></fieldset><fieldset><legend>I’m a</legend><div class="chips">${c.sex}</div></fieldset>${dots}<button class="btn main" type="button" data-n>Next</button><button class="link" type="button" data-p="JHN.1.1">Skip, and read the Gospel of John</button>`,
       ()=>`<h1 tabindex="-1">What are you facing?</h1><p>Choose as many as you like, or none. This stays on your phone.</p><fieldset><legend class="vh">What you’re facing</legend><div class="chips">${c.needs}</div></fieldset>${dots}<button class="btn main" type="button" data-n>Next</button><button class="link" type="button" data-b>Back</button>`,

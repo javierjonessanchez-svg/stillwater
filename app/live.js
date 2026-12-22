@@ -74,7 +74,11 @@ function flock(t,x0,n,h){const{L}=S,go=((t*1.600)%(S.W*1.700));for(let i=0;i<n;i
 function caravan(t,h){const{W,L}=S,sp=W*.02,x=(t*sp+W*.3+(S.pick%30)/100*W)%(W*1.700)-W*.1;for(let i=0;i<3;i++)twice(L,()=>camel(t,x-i*h*1.350,L-1,h,i,true),.13);twice(L,()=>person(t,x+h*1.050,L-1,h*.68,mix('#6b5a4a',S.light,.12),{walk:1,staff:1}),.13)}
 function camp(t,x,h){const{L}=S,y=L-2;twice(L,()=>{person(t,x-h*1.250,y,h*1.500,mix('#7b3f38',S.light,.1),{sit:1,p:1});person(t,x+h*1.350,y,h*1.500,mix('#3f5f73',S.light,.1),{sit:1,flip:-1,p:4});if(S.pick%2)person(t,x+h*2.500,y,h*1.750,mix('#6b5a3a',S.light,.1),{staff:1,flip:-1})},.12);fire(t,x,y,h);for(let i=0;i<8;i++){g.globalAlpha=.4*(1-i/8)*flick(t,i);g.fillStyle='#ffb45c';const w=h*(1.200-i*.08);oval(x+sin(t*2.300+i*1.900)*4,L+4.700+i*4.500,w/2,1)}g.globalAlpha=1}
 
-function draw(now){raf=requestAnimationFrame(draw);if(now-last<30)return;last=now;const t=max(0,now-t0)/1e3,{W,H,L,mood}=S,h=H*.024;g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);
+/* a phone that can't keep up gets a slightly softer picture instead of a slower one. Judged on the middle one of 40 gaps, so a single hiccup doesn't count */
+let best=2,gaps=[],prev=0;
+function pace(now){const d=now-prev;prev=now;if(d>250)return;gaps.push(d);if(gaps.length<40)return;const mid=gaps.sort((a,b)=>a-b)[20];gaps=[];const to=mid>40&&best<2?1.25:mid>28?min(best,1.5):best; // one step at a time. Battery saver holds a phone at 33, and 1.5 is still sharp there
+  if(to<best){best=to;if(K>best){K=best;cv.width=S.W*K;cv.height=S.H*K;if(S.ice)makeIce()}}}
+function draw(now){raf=requestAnimationFrame(draw);pace(now);if(now-last<30)return;last=now;const t=max(0,now-t0)/1e3,{W,H,L,mood}=S,h=H*.024;g.setTransform(K,0,0,K,0,0);g.clearRect(0,0,W,H);
   if(S.place){PLACES[S.place].move(g,W,H,t,S.data);return}
   water(t);if(S.stars.length)twinkle(t);if(S.guide)guideStar(t);
   if(mood==='storm'){if(!S.deck)rain(t);return}
@@ -89,12 +93,12 @@ function draw(now){raf=requestAnimationFrame(draw);if(now-last<30)return;last=no
   if(mood==='night')camp(t,W*(.32+(S.pick%30)/100),h*.95);
   if(mood==='mist')boat(t,W*.36,L+H*.024,H*.05,-1);
   if(mood==='desert'){palm(t,W*.1,L,H*.075,1);palm(t,W*.17,L,H*.055,3);dust(t);caravan(t,h*1.250)}}
-const run=()=>{cancelAnimationFrame(raf);raf=0;if(S&&on&&!document.hidden&&!calm.matches&&cv.isConnected){last=0;raf=requestAnimationFrame(draw)}};
+const run=()=>{cancelAnimationFrame(raf);raf=0;if(S&&on&&!document.hidden&&!calm.matches&&cv.isConnected){last=0;prev=0;raf=requestAnimationFrame(draw)}};
 /* give it a painted scene to bring to life, or nothing to stop */
 export function live(canvas){if(!canvas?.scene||calm.matches||!on){if(src){src=S=null;cancelAnimationFrame(raf);raf=0;cv?.remove()}return}
   if(canvas===src&&S===canvas.scene&&cv.isConnected){if(!raf)run();return}
   if(!cv){cv=document.createElement('canvas');cv.className='live';cv.setAttribute('aria-hidden','true');g=cv.getContext('2d');document.addEventListener('visibilitychange',run);calm.addEventListener?.('change',()=>calm.matches&&live(null))}
-  src=canvas;S=canvas.scene;const{W,H}=S;K=min(2,devicePixelRatio||1);cv.width=W*K;cv.height=H*K;cv.style.transform=canvas.style.transform;canvas.after(cv);t0=performance.now();
+  src=canvas;S=canvas.scene;const{W,H}=S;K=min(best,devicePixelRatio||1);cv.width=W*K;cv.height=H*K;cv.style.transform=canvas.style.transform;canvas.after(cv);t0=performance.now();
   if(!S.place)S.glints??=Array.from({length:mood0(S)?34:14},()=>({x:rnd()-.5,u:rnd()**1.500,p:rnd(),s:.08+rnd()*.17,w:W*(.015+rnd()*.05),a:.2+rnd()*.45}));S.trails=[];S.sk=[];S.white=S.mood==='rose'||S.mood==='mist'&&S.pick%2;if(S.ice)makeIce();cv.style.animation='none';void cv.offsetWidth;cv.style.animation='';run()}
 const mood0=s=>s.mood!=='storm';
 export const pauseLive=()=>{cancelAnimationFrame(raf);raf=0};export const resumeLive=run;

@@ -1,6 +1,6 @@
 // Paints a quiet landscape for each card: sky, hills and still water. Drawn on the phone, so there is nothing to download or license.
 import {snowRidge,dressScene} from './season.js';
-import {PLACES,pick,dice} from './places.js';
+import {PLACES,pick,dice,grain} from './places.js';
 const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');let moving=true;export const setMoving=v=>moving=v;
 let season='';export const setSeason=s=>season=s;
 const P={ // sky top, sky middle, horizon, light, far hill, near hill
@@ -18,10 +18,12 @@ const ALL=Object.keys(P),hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>{a=rgb(a);b=rgb(b);return'#'+a.map((n,i)=>Math.round(n+(b[i]-n)*t).toString(16).padStart(2,'0')).join('')},fade=(h,a)=>`rgba(${rgb(h).join()},${a})`;
 export function moodOf(id,topics=[]){const o=MOOD[topics[0]]||ALL;return o[hash(id)%o.length]}
 export const toneOf=m=>P[m];
-export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.devicePixelRatio||1)){
+/* the look of card n in a feed: colours unlike the last two cards, and a place the last nine haven't shown */
+export function lookOf(id,topics,before){const o=MOOD[topics[0]]||ALL,h=hash(id)%o.length,near=before.slice(-2).map(l=>l.mood),turn=o.map((_,i)=>o[(h+i)%o.length]),mood=turn.find(m=>!near.includes(m))||turn.find(m=>m!==near.at(-1))||turn[0];return{mood,place:pick(id,mood,season,before.slice(-9).map(l=>l.place))}}
+export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.devicePixelRatio||1),chosen){
   c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
-  // about two cards in three show a place instead: a street, a tent, the deep sea. Tiles and wide pictures keep the landscapes
-  const place=H>W*1.2&&!/^(welcome|you)/.test(id)&&pick(id,mood,season);
+  // about three cards in four show a place instead: a street, a tent, the deep sea. Tiles and wide pictures keep the landscapes
+  const place=H>W*1.2&&!/^(welcome|you)/.test(id)&&(chosen??pick(id,mood,season));
   if(place){const still=!moving||calm?.matches||k>2.2,data=PLACES[place].paint(g,W,H,dice(id),night,mood,still);c.scene=still?null:{W,H,k,mood,place,data,free:.5,chimneys:[],bulbs:[],stars2:[],lamps:[]};return}
   let s=hash(id+mood);for(let i=0;i<5;i++)s=s*16807%2147483647;const R=()=>(s=s*16807%2147483647)/2147483647,between=(a,b)=>a+(b-a)*R();
   const stars=[];const[top,mid,hor,light,far,near]=P[mood],dark=mood==='night'||mood==='storm',L=H*between(.63,.69),sunX=W*between(.18,.82),sunY=dark?H*between(.13,.2):L-H*between(.015,.1);
@@ -43,7 +45,8 @@ export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.deviceP
   if(deck)dressScene(g,W,H,L,mood,hash(id+'deck'),sunX,near,ground,live);c.scene=live;
   // the water holds everything above it, upside down and broken into bands
   const D=H-L;g.fillStyle=near;g.fillRect(0,L,W,D);
-  for(let y=0;y<D;y+=1.5){const u=y/D,src=L-y*1.28-1;if(src<0)break;g.drawImage(c,0,src*k,c.width,2*k,Math.sin(y*.16+Math.sin(y*.05)*2)*u*6-u*8,L+y,W+u*16,2)}
+  const sky=document.createElement('canvas');sky.width=c.width;sky.height=Math.ceil((L+2)*k);sky.getContext('2d').drawImage(c,0,0); // one copy: reading from the canvas being drawn on is slow on iPhones
+  for(let y=0;y<D;y+=1.5){const u=y/D,src=L-y*1.28-1;if(src<0)break;g.drawImage(sky,0,src*k,c.width,2*k,Math.sin(y*.16+Math.sin(y*.05)*2)*u*6-u*8,L+y,W+u*16,2)}
   q=g.createLinearGradient(0,L,0,H);q.addColorStop(0,fade(near,.12));q.addColorStop(.45,fade(near,.5));q.addColorStop(1,fade(near,.93));g.fillStyle=q;g.fillRect(0,L,W,D);
   if(mood!=='storm')for(let i=0;i<70;i++){const u=R()**1.4,w=W*between(.01,.05)*(1+u*2.4);g.fillStyle=fade(light,between(.08,.42)*(1-u));g.fillRect(sunX+(R()-.5)*W*(.05+u*.24)-w/2,L+u*D*.8+1,w,between(.7,1.7))}
   g.fillStyle=fade(light,.22);g.fillRect(0,L-.4,W,.9);
@@ -52,5 +55,5 @@ export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.deviceP
   for(let y=0;y<bh;y++){const l=[];for(let x=0;x<bw;x++){const o=(y*bw+x)*4;l.push(.2126*lin(px[o])+.7152*lin(px[o+1])+.0722*lin(px[o+2]))}l.sort((a,b)=>a-b);const u=(y+.5)/bh,goal=.155+.2*Math.max(0,1-Math.abs(u-.615)/.06);need.push(Math.max(.1+.24*Math.max(0,1-u/.2),1-Math.min(1,(goal/Math.max(goal,l[bw-2]))**.42)))}
   q=g.createLinearGradient(0,0,0,H);need.forEach((a,y)=>{const n=need.slice(Math.max(0,y-1),y+2);q.addColorStop((y+.5)/bh,`rgba(0,0,0,${Math.min(.8,Math.max(a,n.reduce((s,v)=>s+v,0)/n.length)).toFixed(3)})`)});g.fillStyle=q;g.fillRect(0,0,W,H);
   if(night){g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,0,W,H)}
-  for(let i=0;i<1500;i++){g.fillStyle=R()<.5?'rgba(255,255,255,.028)':'rgba(0,0,0,.05)';g.fillRect(W*R(),H*R(),1.4,1.4)}
+  grain(g,W,H);
 }

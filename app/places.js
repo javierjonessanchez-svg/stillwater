@@ -146,7 +146,9 @@ function finish(d,night){ // as in scene.js: darken only the bands behind words,
   for(let y=0;y<bh;y++){const l=[];for(let x=0;x<bw;x++){const o=(y*bw+x)*4;l.push(.2126*lin(px[o])+.7152*lin(px[o+1])+.0722*lin(px[o+2]))}l.sort((p,q)=>p-q);const v=(y+.5)/bh,goal=.143+.19*ease((v-.55)/.08)*ease((.862-v)/.06);a.push(max(.08+.22*max(0,1-v/.2),1-min(1,(goal/max(goal,l[bw-2]))**.42)))}
   const over=(v,k,f)=>v.map((_,y)=>f(v.slice(max(0,y-k),y+k+1))),avg=n=>n.reduce((s,q)=>s+q,0)/n.length;d.need=over(over(over(a,2,n=>max(...n)),2,avg),1,avg).map(v=>min(.82,v)).map(v=>night?1-(1-v)*.5:v);
   g.fillStyle=veilOf(d.need);g.fillRect(0,0,W,H);
-  for(let i=0;i<1300;i++){g.fillStyle=R()<.5?'rgba(255,255,255,.026)':'rgba(0,0,0,.045)';g.fillRect(W*R(),H*R(),1.3,1.3)}}
+  grain(g,W,H)}
+// a little paper texture, made once and laid over every picture
+let tile=null;export function grain(g,W,H){if(!tile){tile=document.createElement('canvas');tile.width=tile.height=256;const x=tile.getContext('2d');for(let i=0;i<270;i++){x.fillStyle=i%2?'rgba(255,255,255,.027)':'rgba(0,0,0,.047)';x.fillRect(Math.random()*255,Math.random()*255,1.35,1.35)}}for(let y=0;y<H;y+=256)for(let x=0;x<W;x+=256)g.drawImage(tile,x,y)}
 const place=(name,moods,season,paint,move)=>PLACES[name]={moods,season,
   paint(ctx,w,h,rand,night=false,mood='',still=false){R=rand;const d=begin(ctx,w,h,mood||moods[floor(rand()*moods.length)]);d.t0=rand()*40;g.save();paint(d);if(still){g.save();move(d,d.t0+4);g.restore()}finish(d,night);g.restore();return d},
   move(ctx,w,h,t,d){g=ctx;W=w;H=h;u=d.u;T=TONES[d.mood];LT=T[3];g.save();move(d,t+d.t0);g.restore();g.save();g.globalCompositeOperation='source-atop';g.fillStyle=veilOf(d.need);g.fillRect(0,0,W,H);g.restore()}};
@@ -700,4 +702,5 @@ place('hearth',['gold','night','rose','forest'],'christmas',d=>{
 const SUMMER=['wheat','vineyard','garden','kites'];
 const seed=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^h>>>16)>>>0};
 export const dice=s=>{let a=seed(s);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}; // an even, repeatable rand for paint(): dice(id)
-export function pick(id,mood,season=''){const q=dice('place'+id);if(q()<1/3)return'';const fits=s=>Object.keys(PLACES).filter(n=>PLACES[n].season===s&&PLACES[n].moods.includes(mood)&&!(season&&SUMMER.includes(n))),own=season?fits(season):[],all=own.length&&q()<.5?own:fits('');return all.length?all[floor(q()*all.length)]:''}
+// `recent` is what the last few cards showed: none of those come up again, and never two classic landscapes in a row.
+export function pick(id,mood,season='',recent=[]){const q=dice('place'+id);if(q()<1/3&&recent.at(-1)!=='')return'';const fits=s=>Object.keys(PLACES).filter(n=>PLACES[n].season===s&&PLACES[n].moods.includes(mood)&&!recent.includes(n)&&!(season&&SUMMER.includes(n))),own=season?fits(season):[],all=own.length&&q()<.5?own:fits('');return all.length?all[floor(q()*all.length)]:''}
