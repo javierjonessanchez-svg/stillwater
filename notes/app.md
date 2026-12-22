@@ -11,3 +11,10 @@ Live: For You, Bible, Home, sermons, music, studies, friends' groups and prayer,
 6. Ideas waiting: Android widgets, natural voices for sermons (Kokoro, Apache-2.0), whether under-13s should have accounts.
 7. After 6 January: logo back to normal (see README), and a new season look.
 8. Turn off sign-ups in Supabase once the friends have joined.
+
+## The look (December 2026)
+The owner likes YouVersion's dark home screen, so pages follow it: neutral charcoal, warm grey cards, one coral accent, white (or black) main buttons, round controls.
+- Colours are the variables at the top of `app/app.css`: `--paper --card --fill --text --mute --line`, `--accent` (coral, for progress and the play button only) and `--btn`/`--on` (main buttons). `--accent` no longer follows the book's colour.
+- The rest is in the section "the look" at the end of `app.css`. `.pane` (Home), `.srm` (Sermons) share one card: small label, bold title, picture at the side painted by `thumb()`.
+- The tabs float. `--gap` is the space under them and `--tb` the room to leave for them. Pages scroll underneath, so page content needs bottom space of `--tb`, and there is no blur over the moving feed on purpose (slow).
+- In dark mode the Bible pages are charcoal with a hint of the book's colour (`tone` in `app.js`). Light mode keeps the full colour.
