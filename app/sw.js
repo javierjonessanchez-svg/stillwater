@@ -1,11 +1,15 @@
-const SHELL='shell-8',DATA='data-2';
-const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','scene.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/meaning.json','data/pool.json','data/psalm_titles.json',
+const SHELL='shell-9',DATA='data-3';
+const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','day.js','sermons.js','music.js','scene.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/meaning.json','data/sermons.json','data/pool.json','data/psalm_titles.json',
  ...['latin-400-normal','latin-400-italic','latin-500-normal'].map(f=>`fonts/alegreya-${f}.woff2`),...['400','500','700'].map(w=>`fonts/alegreya-sans-latin-${w}-normal.woff2`)];
-self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==SHELL&&n!==DATA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  // iPhones ask for sound in pieces, so save the whole file and answer with the piece
+  if(u.pathname.includes('/audio/'))return e.respondWith((async()=>{const c=await caches.open(DATA),key=u.origin+u.pathname;let r=await c.match(key);if(!r){r=await fetch(key);if(!r.ok)return r;await c.put(key,r.clone())}
+    const b=await r.arrayBuffer(),m=/bytes=(\d*)-(\d*)/.exec(e.request.headers.get('range')||''),type={'Content-Type':'audio/mp4','Accept-Ranges':'bytes'};if(!m)return new Response(b,{headers:{...type,'Content-Length':b.byteLength}});
+    const from=m[1]?+m[1]:Math.max(0,b.byteLength-m[2]),to=m[1]&&m[2]?Math.min(+m[2],b.byteLength-1):b.byteLength-1;return new Response(b.slice(from,to+1),{status:206,headers:{...type,'Content-Range':`bytes ${from}-${to}/${b.byteLength}`,'Content-Length':to-from+1}})})().catch(()=>Response.error()));
   const data=u.pathname.includes('/data/')||u.pathname.endsWith('.woff2');
   const fresh=async()=>{const r=await fetch(e.request);if(r.ok){const c=await caches.open(data?DATA:SHELL);c.put(e.request,r.clone()).catch(()=>{});}return r;};
   e.respondWith((async()=>{

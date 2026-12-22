@@ -31,8 +31,12 @@ if(KIND==='group'){
         if(c===Math.floor(show.length/rows)&&order.length>room)put(v,`and ${order.length-show.length} more`,plain(12),.8);if(c<cols-1)box.addSpacer()}
       w.addSpacer();put(w,all?'Everyone has read today':g.streak?`${days(g.streak)} together`:'Not everyone has read yet',plain(12),.9).lineLimit=1}}
 }else{
-  const l=await load('stillwater-daily.json',new Request(HOME+'data/daily.json')),all=Array.isArray(l?.d)&&l.d.length?l.d:[['PSA.46.10','“Be still and know that I am God.”','Psalm 46:10']],s=await status();
-  const[id,text,ref]=all[Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5)%all.length],i=BOOKS.indexOf(id.split('.')[0]),n=s?.streak||0;w.url=HOME+'#'+id;
+  const l=await load('stillwater-daily.json',new Request(HOME+'data/daily.json')),s=await status();
+  function dayVerse(D,now){const y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),T=(a,b)=>Date.UTC(y,a-1,b)/864e5,t=T(m,d),
+  a=y%19,b=Math.floor(y/100),c=y%100,h=(19*a+b-Math.floor(b/4)-Math.floor((b-Math.floor((b+8)/25)+1)/3)+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,q=h+l-7*Math.floor((a+11*h+22*l)/451)+114,
+  nth=(mo,w,n)=>{const f=new Date(Date.UTC(y,mo-1,1)).getUTCDay();return T(mo,1+(w-f+7)%7+7*(n-1))},two=n=>String(n).padStart(2,'0'),S=D.special;
+  return S['E'+(t-T(Math.floor(q/31),q%31+1))]||(t===nth(5,0,2)&&S.MO)||(t===nth(6,0,3)&&S.FA)||(t===nth(11,4,4)&&S.TH)||S[two(m)+'-'+two(d)]||D.days[(t-T(1,1)+y*97)%D.days.length]}
+  const[id,text,ref]=l?.d?.days?dayVerse(l.d,now):['PSA.46.10','“Be still and know that I am God.”','Psalm 46:10'],i=BOOKS.indexOf(id.split('.')[0]),n=s?.streak||0;w.url=HOME+'#'+id;
   const line=!s?'':s.done?`${days(n)}, done today`:n?`${days(n)}, read to keep it`:'Read today to start a streak';
   if(size==='accessoryInline')put(w,s?`${days(n)} in a row`:ref,plain(12));
   else if(size==='accessoryCircular'){put(w,s?String(n):'✦',bold(22)).centerAlignText();put(w,s?(n===1?'day':'days'):'verse',plain(10)).centerAlignText()}
