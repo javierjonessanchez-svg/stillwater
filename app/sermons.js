@@ -33,7 +33,7 @@ export function sermons(x){const{S,save,open,put,bind,esc,human,goTo,get,guard,t
       body().querySelector('.stx').onclick=e=>{const q=e.target.closest('[data-k]');if(!q||String(getSelection()))return;at=+q.dataset.k;m.s=at;on?say():mark(false)};
       const hold=()=>{held=Date.now()};body().addEventListener('touchmove',hold,{passive:true});body().addEventListener('wheel',hold,{passive:true});
       $('#sa').oninput=e=>{e.target.value.trim()?m.a[i]=e.target.value.slice(0,5000):delete m.a[i];m.at=Date.now();save()};
-      $('#sn').onclick=()=>{m.d[i]=1;m.s=0;m.at=Date.now();save();quiet();x.pop();if(last){x.show();toast('Finished. Well done.')}else part(s,i+1)};
+      $('#sn').onclick=()=>{m.d[i]=1;x.earn(`m:${s.id}.${i}`);m.s=0;m.at=Date.now();save();quiet();x.pop();if(last){x.show();toast('Finished. Well done.')}else part(s,i+1)};
       quiet=()=>{quiet=()=>{};if(on){stop();save()}body().removeEventListener('touchmove',hold);body().removeEventListener('wheel',hold)};
       if(at)mark();else body().scrollTop=0}).catch(()=>here()&&x.fail())},true,'serm')}
   const rate=()=>S.rate??1,speed=()=>['Slow','Normal','Faster','Fast'][rate()];

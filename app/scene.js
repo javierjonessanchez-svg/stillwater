@@ -1,5 +1,7 @@
 // Paints a quiet landscape for each card: sky, hills and still water. Drawn on the phone, so there is nothing to download or license.
 import {snowRidge,dressScene} from './season.js';
+import {PLACES,pick,dice} from './places.js';
+const calm=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)');let moving=true;export const setMoving=v=>moving=v;
 let season='';export const setSeason=s=>season=s;
 const P={ // sky top, sky middle, horizon, light, far hill, near hill
  dawn:['#1d2350','#6b4470','#d98a6a','#ffd9a0','#7a5674','#1c1a33'],
@@ -18,6 +20,9 @@ export function moodOf(id,topics=[]){const o=MOOD[topics[0]]||ALL;return o[hash(
 export const toneOf=m=>P[m];
 export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.devicePixelRatio||1)){
   c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
+  // about two cards in three show a place instead: a street, a tent, the deep sea. Tiles and wide pictures keep the landscapes
+  const place=H>W*1.2&&!/^(welcome|you)/.test(id)&&pick(id,mood,season);
+  if(place){const still=!moving||calm?.matches||k>2.2,data=PLACES[place].paint(g,W,H,dice(id),night,mood,still);c.scene=still?null:{W,H,k,mood,place,data,free:.5,chimneys:[],bulbs:[],stars2:[],lamps:[]};return}
   let s=hash(id+mood);for(let i=0;i<5;i++)s=s*16807%2147483647;const R=()=>(s=s*16807%2147483647)/2147483647,between=(a,b)=>a+(b-a)*R();
   const stars=[];const[top,mid,hor,light,far,near]=P[mood],dark=mood==='night'||mood==='storm',L=H*between(.63,.69),sunX=W*between(.18,.82),sunY=dark?H*between(.13,.2):L-H*between(.015,.1);
   let q=g.createLinearGradient(0,0,0,L);q.addColorStop(0,top);q.addColorStop(.55,mid);q.addColorStop(1,hor);g.fillStyle=q;g.fillRect(0,0,W,L+1);

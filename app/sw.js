@@ -1,8 +1,10 @@
-const SHELL='shell-15',DATA='data-3';
-const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','needs.js','studies.js','share.js','day.js','sermons.js','music.js','scene.js','season.js','live.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/meaning.json','data/sermons.json','data/feed.json','data/studies.json','data/share.json','data/pool.json','data/psalm_titles.json',
+const SHELL='shell-18',DATA='data-3';
+// data corrected since people may have saved it: dropped on update, so the new text is fetched
+const STALE=['data/files.json','data/share.json','data/studies/ill.json','data/studies/x-answer.json'];
+const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','needs.js','studies.js','share.js','day.js','sermons.js','music.js','scene.js','season.js','live.js','places.js','links.js','config.js','cloud.js','sync.js','social.js','hero/game.js','hero/items.js','hero/hero.js','hero/avatar.js','hero/chest.js','hero/packs.js','hero/hero.css','manifest.webmanifest','fonts/fonts.css','icons/christmas.svg','icons/christmas-192.png','data/books.json','data/daily.json','data/meaning.json','data/sermons.json','data/feed.json','data/studies.json','data/share.json','data/pool.json','data/psalm_titles.json','data/files.json',
  ...['latin-400-normal','latin-400-italic','latin-500-normal'].map(f=>`fonts/alegreya-${f}.woff2`),...['400','500','700'].map(w=>`fonts/alegreya-sans-latin-${w}-normal.woff2`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==SHELL&&n!==DATA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==SHELL&&n!==DATA).map(n=>caches.delete(n)))).then(async()=>{const c=await caches.open(DATA);for(const f of STALE)await c.delete(new URL(f,self.registration.scope).href,{ignoreSearch:true})}).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
@@ -21,6 +23,6 @@ self.addEventListener('fetch',e=>{
 });
 
 self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch{}
-  e.waitUntil(self.registration.showNotification(d.title||'Stillwater',{body:d.body||'Today’s reading is waiting.',icon:'icons/icon-192.png',tag:'evening',data:d.go||''}))});
+  e.waitUntil(self.registration.showNotification(d.title||'Stillwater',{body:d.body||'Today’s reading is waiting.',icon:'icons/christmas-192.png',tag:'evening',data:d.go||''}))});
 self.addEventListener('notificationclick',e=>{e.notification.close();const go=e.notification.data,u=self.registration.scope+(go?'#'+go:'');
   e.waitUntil((async()=>{const w=(await self.clients.matchAll({type:'window',includeUncontrolled:true}))[0];if(!w)return self.clients.openWindow(u);await w.focus();if(go)await w.navigate(u).catch(()=>self.clients.openWindow(u))})())});

@@ -32,7 +32,7 @@ export function studies(x){const{AUTHORS,fail,linkRow,S,save,open,show,put,bind,
     $('#sa').oninput=e=>{rec().a[i]=e.target.value;save()};bind('#wh',()=>goTo(`${d[1]}.${d[2][0][0]}.${d[2][0][1]}`,!g&&!s.book&&!/^[xg]-/.test(s.id)));
     bind('#sh',async b=>{const v=$('#sa').value.trim();if(!v)return $('#sa').focus();if(!confirm('Post your answer in the group’s messages, with your name?'))return;b.disabled=true;try{await g.share(`${s.t}, day ${i+1}: ${v}`.slice(0,1000),`${d[1]}.${d[2][0][0]}.${d[2][0][1]}`);toast('Shared with the group')}catch(e){toast(e.message)}b.disabled=false});
     bind('#dn',async b=>{b.disabled=true;if(g&&!did)try{await g.finish(i+1)}catch(e){b.disabled=false;return toast(e.message)}
-      const last=i===s.d.length-1;if(!g)rec().d[i]=dayKey();else if(m)save();if(!did)finishDay(`study:${key}.${i}`);save();navigator.vibrate?.(12);x.pop();show();if(!did)toast(last?`You finished “${s.t}”.`:g?'Done. The group can see your check mark.':`Day ${i+1} is done. Day ${i+2} is here when you want it.`,4000)})},true)}
+      const last=i===s.d.length-1;if(!g)rec().d[i]=dayKey();else if(m)save();if(!did)finishDay(last,!!g);save();navigator.vibrate?.(12);x.pop();show();if(!did)toast(last?`You finished “${s.t}”.`:g?'Done. The group can see your check mark.':`Day ${i+1} is done. Day ${i+2} is here when you want it.`,4000)})},true)}
 
   /* the plan a group is on. Returns the card for the group's page and wires it */
   async function groupCard(g,C,uid){const s=g.study&&await find(g.study),st=s?await C.run('study_status',{g:g.id}):[];if(!s)return{html:'<h3>Read together</h3><button class="row" id="gp"><b>Start a plan together</b><span class="mute">Everyone gets the same part each day</span></button>',wire(){bind('#gp',()=>pick(g,C))}};

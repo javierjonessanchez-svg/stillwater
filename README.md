@@ -41,6 +41,8 @@ There is no build step. **Raise the number in `shell-` in `app/sw.js` every time
 
 Tests: `node --test test/sync.test.mjs`, and `node test/smoke.cjs` (needs Playwright). `test/features.cjs` and `test/regressions.cjs` need only Playwright. `test/groups.test.mjs`, `test/reminders.test.mjs` and `test/accounts.cjs` make throwaway accounts, so point them at a test Supabase project, never your real one. `tools/` holds the scripts that made `app/data` from the original sources; you don't need them to run the app.
 
+**Christmas logo:** after 6 January, change `christmas` back to `icon` in the icon names in `app/index.html`, `app/manifest.webmanifest` and `app/sw.js`.
+
 ## Accounts and groups (optional)
 
 Without this step the app works fully, and friends can still swap check-ins by message. To turn on accounts, sync, groups and messages with a free [Supabase](https://supabase.com) project:
