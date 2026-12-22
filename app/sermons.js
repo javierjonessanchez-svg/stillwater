@@ -18,7 +18,7 @@ export function sermons(x){const{S,save,open,put,bind,esc,human,goTo,get,guard,t
       const line=t=>sentences(t).map(q=>`<span data-k="${k++}">${esc(q)}</span>`).join('');
       put(`<p class="mute">Part ${i+1} of ${s.parts.length}</p><h2 class="sh">${esc(P.h)}</h2><div class="sum"><b>In short</b><p>${esc(P.s)}</p></div><div class="stx">${D[i].map(q=>Array.isArray(q)?`<p class="hy">${line(q[1])}</p>`:`<p>${line(q)}</p>`).join('')}</div>
       <div class="thk"><b>Think about it</b><p>${esc(P.q)}</p><textarea id="sa" class="field" aria-label="Your answer" placeholder="Write it down, just for you">${esc(m.a[i]||'')}</textarea><button class="btn main wide" id="sn">${last?'Finish':'Done, next part'}</button></div>
-      <div class="plr" role="group" aria-label="Read aloud"><button id="pm" aria-label="Background music" aria-pressed="${!!music.on()}">${NOTE}</button><button id="pb" aria-label="Back a few sentences">${BACK}</button><button id="pp" aria-label="Read aloud">${PLAY}</button><button id="pf" aria-label="Forward a few sentences">${FWD}</button><button id="pr" aria-label="Reading speed">${speed()}</button></div>`);
+      <div class="plr" role="group" aria-label="Read aloud"><button id="pm" data-snd aria-label="Background sound" aria-pressed="${music.on()}">${NOTE}</button><button id="pb" aria-label="Back a few sentences">${BACK}</button><button id="pp" aria-label="Read aloud">${PLAY}</button><button id="pf" aria-label="Forward a few sentences">${FWD}</button><button id="pr" aria-label="Reading speed">${speed()}</button></div>`);
       const E=[...body().querySelectorAll('[data-k]')];let at=Math.min(m.s,E.length-1),on=false,run=0,timer=0,mine=0,held=0;const synth=window.speechSynthesis;
       const mark=(go=true)=>{body().querySelector('.now')?.classList.remove('now');const e=E[at];e.classList.add('now');if(go&&Date.now()-held>5000){mine=Date.now();const r=e.getBoundingClientRect(),b=body().getBoundingClientRect();if(r.top<b.top+70||r.bottom>b.bottom-150)body().scrollBy({top:r.top-b.top-b.height*.28,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
       const stop=()=>{on=false;run++;clearTimeout(timer);synth?.cancel();const p=$('#pp');if(p){p.innerHTML=PLAY;p.setAttribute('aria-label','Read aloud')}x.lock(false)};
@@ -29,13 +29,13 @@ export function sermons(x){const{S,save,open,put,bind,esc,human,goTo,get,guard,t
       const jump=d=>{at=Math.max(0,Math.min(E.length-1,at+d));held=0;m.s=at;on?say():mark()};
       $('#pp').onclick=()=>{if(on)return stop(),save();on=true;held=0;$('#pp').innerHTML=PAUSE;$('#pp').setAttribute('aria-label','Pause');x.lock(true);say()};
       $('#pb').onclick=()=>jump(-3);$('#pf').onclick=()=>jump(3);$('#pr').onclick=()=>{S.rate=(rate()+1)%RATE.length;save();$('#pr').textContent=speed();if(on)say()};
-      $('#pm').onclick=()=>music.toggle($('#pm'));
+      $('#pm').onclick=()=>music.toggle();
       body().querySelector('.stx').onclick=e=>{const q=e.target.closest('[data-k]');if(!q||String(getSelection()))return;at=+q.dataset.k;m.s=at;on?say():mark(false)};
       const hold=()=>{held=Date.now()};body().addEventListener('touchmove',hold,{passive:true});body().addEventListener('wheel',hold,{passive:true});
       $('#sa').oninput=e=>{e.target.value.trim()?m.a[i]=e.target.value.slice(0,5000):delete m.a[i];m.at=Date.now();save()};
       $('#sn').onclick=()=>{m.d[i]=1;m.s=0;m.at=Date.now();save();quiet();x.pop();if(last){x.show();toast('Finished. Well done.')}else part(s,i+1)};
       quiet=()=>{quiet=()=>{};if(on){stop();save()}body().removeEventListener('touchmove',hold);body().removeEventListener('wheel',hold)};
-      if(at)mark();else body().scrollTop=0}).catch(()=>here()&&x.fail())},true)}
+      if(at)mark();else body().scrollTop=0}).catch(()=>here()&&x.fail())},true,'serm')}
   const rate=()=>S.rate??1,speed=()=>['Slow','Normal','Faster','Fast'][rate()];
   document.addEventListener('visibilitychange',()=>{if(document.hidden)quiet0()});const quiet0=()=>{const p=$('#pp');if(p?.getAttribute('aria-label')==='Pause')p.click()};
-  return{list,quiet:()=>quiet()}}
+  return{list,play:(id,i)=>all().then(L=>{part(L.find(s=>s.id===id),i)}).catch(()=>toast('Connect to the internet once to open this sermon.')),quiet:()=>quiet()}}

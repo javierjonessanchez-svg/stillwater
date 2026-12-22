@@ -1,5 +1,5 @@
-const SHELL='shell-9',DATA='data-3';
-const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','day.js','sermons.js','music.js','scene.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/meaning.json','data/sermons.json','data/pool.json','data/psalm_titles.json',
+const SHELL='shell-10',DATA='data-3';
+const FILES=['./','index.html','app.css','app.js','themes.js','rank.js','pray.js','day.js','sermons.js','music.js','scene.js','links.js','config.js','cloud.js','sync.js','social.js','manifest.webmanifest','fonts/fonts.css','icons/icon.svg','icons/icon-192.png','data/books.json','data/daily.json','data/meaning.json','data/sermons.json','data/feed.json','data/pool.json','data/psalm_titles.json',
  ...['latin-400-normal','latin-400-italic','latin-500-normal'].map(f=>`fonts/alegreya-${f}.woff2`),...['400','500','700'].map(w=>`fonts/alegreya-sans-latin-${w}-normal.woff2`)];
 self.addEventListener('install',e=>e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==SHELL&&n!==DATA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

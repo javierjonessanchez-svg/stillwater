@@ -3,7 +3,8 @@ In:  tools/meanings.txt + tools/ordinary.txt (any day), tools/special.txt (holid
 Out: app/data/daily.json {days:[[ref,text,label,topic]], special:{key:[ref,text,label,topic,occasion]}}, app/data/meaning.json
 Keys: MM-DD, E+n (days from Easter), MO/FA/TH (Mother's Day, Father's Day, Thanksgiving, US dates). See app/day.js."""
 import json,re,random
-R=__file__.rsplit('/',2)[0]+'/' if '/' in __file__ else '../'
+import os
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 rd=lambda f:json.load(open(R+'app/data/'+f));B={b[0]:b[1] for b in rd('books.json')}
 TOP=dict(P='Peace',H='Hope',S='Strength',L='Love',F='Forgiveness',W='Wisdom',R='Prayer',G='Grief',T='Gratitude',J='Words of Jesus',N='Hope',A='Advent',C='Christmas',X='Holy Week',E='Easter')
 th=open(R+'app/themes.js').read().split('THEMES=',1)[1];TH={m[0]:m[1].split() for m in re.findall(r"'([^']+)':s\('([^']+)'\)",th)}
@@ -33,6 +34,7 @@ def verse(r):
     t=re.sub(r'[,;:—]$','.',t);t=t[0].upper()+t[1:]
     assert t[-1] in '.!?”’' and t.count('“')==t.count('”') and 18<=len(t)<=225,(r,len(t),t)
     return [r,t,l]
+if __name__!='__main__':raise SystemExit
 old=[l.rstrip('\n').split('|') for l in open(R+'tools/meanings.txt')];new=[l.rstrip('\n').split('|') for l in open(R+'tools/ordinary.txt')];spec=[l.rstrip('\n').split('|') for l in open(R+'tools/special.txt')]
 days=[verse(r)+[next((t for t in TH if r in TH[t]),'Prayer')] for r,_ in old]+[verse(r)+[TOP[t]] for r,t,_ in new]
 random.Random(7).shuffle(days)
