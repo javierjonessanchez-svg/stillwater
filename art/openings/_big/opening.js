@@ -1,0 +1,3 @@
+import{load}from'../assets.js';import{alive}from'../alive.js';
+const N=['traveller','jar','silver','puzzle','volcanic','sea','crystal','winter'],all=await Promise.all(N.map(n=>load(n)));export const duration=16,beats={};
+export function draw(g,t,{W,H}){const q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,'#070d1a');q.addColorStop(1,'#101d33');g.fillStyle=q;g.fillRect(0,0,W,H);const i=Math.min(7,Math.floor(t/2));alive(g,t,all[i],{x:W/2,y:H*.52,w:i===1?190:300});g.fillStyle='#f5f2e6';g.font='600 22px system-ui,sans-serif';g.textAlign='center';g.fillText((i+1)+'  '+['Traveller','Clay jar','Silver','Puzzle box','Volcanic','Sea','Crystal','Winter gift'][i],W/2,H*.86)}
