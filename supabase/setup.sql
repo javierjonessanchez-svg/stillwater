@@ -145,9 +145,126 @@ declare u uuid:=auth.uid();r record;begin
   for r in select group_id from public.members where user_id=u loop perform app.depart(r.group_id,u);end loop;
   delete from auth.users where id=u;end$$;
 
+-- ---------- streaks, evening reminders, widgets ----------
+create table if not exists app.config(id boolean primary key default true check(id),secret text not null default replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),
+  url text,apikey text,home text,vapid_pub text,vapid_priv jsonb);   -- filled in by reminders.sql
+insert into app.config default values on conflict do nothing;
+create table if not exists app.devices(endpoint text primary key,user_id uuid not null references public.profiles on delete cascade,p256dh text not null,auth text not null,created_at timestamptz not null default now());
+create index if not exists devices_user on app.devices(user_id);
+create table if not exists app.reminders(user_id uuid primary key references public.profiles on delete cascade,at time not null default '20:30',tz text not null,friends boolean not null default true,sent date);
+create table if not exists app.outbox(id bigint generated always as identity primary key,user_id uuid not null references public.profiles on delete cascade,from_id uuid references public.profiles on delete cascade,title text not null,body text not null,created_at timestamptz not null default now(),taken boolean not null default false);
+create table if not exists app.widget_keys(hash bytea primary key,user_id uuid not null references public.profiles on delete cascade,created_at timestamptz not null default now());
+revoke all on all tables in schema app from public,anon,authenticated;
+
+-- may v see u's reading? (sharing on, neither has blocked the other)
+create or replace function app.visible(v uuid,u uuid) returns boolean language sql stable security definer set search_path='' as
+$$select v=u or (coalesce((select share from public.profiles where id=u),false) and not exists(select 1 from public.blocks where (user_id=v and blocked=u) or (user_id=u and blocked=v)))$$;
+create or replace function app.finished(u uuid,d date) returns boolean language sql stable security definer set search_path='' as
+$$select exists(select 1 from public.activity where user_id=u and day=d and minutes>=goal)$$;
+-- days in a row up to today; today only counts once it is finished, and an unfinished today does not break it
+create or replace function app.streak(u uuid,today date) returns int language sql stable security definer set search_path='' as $$
+  with f as(select day,day+(row_number() over(order by day desc))::int g from public.activity where user_id=u and minutes>=goal and day<=today+1),
+  t as(select max(day) m from f)
+  select case when m>=today-1 then (select count(*)::int from f where g=m+1) else 0 end from t$$;
+create or replace function app.group_status(v uuid,g uuid,today date) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare p jsonb;n int:=0;d date;need int;got int;begin
+  select jsonb_agg(jsonb_build_object('id',x.id,'name',x.name,'you',x.id=v,'hidden',not x.vis,'done',x.vis and x.day is not null and x.minutes>=x.goal,'minutes',case when x.vis then coalesce(x.minutes,0) end,'goal',case when x.vis then x.goal end,
+    'streak',case when x.vis then app.streak(x.id,today) else 0 end,'ref',x.ref,'week',x.week) order by x.joined_at,x.id) into p
+  from(select f.id,f.name,m.joined_at,app.visible(v,f.id) vis,a.day,a.minutes,a.goal,
+      case when app.visible(v,f.id) then (select l.ref from public.activity l where l.user_id=f.id order by l.day desc limit 1) end ref,
+      case when app.visible(v,f.id) then (select count(*)::int from public.activity w where w.user_id=f.id and w.minutes>=w.goal and w.day between today-extract(dow from today)::int and today+1) end week
+    from public.members m join public.profiles f on f.id=m.user_id
+    left join lateral(select * from public.activity a where a.user_id=f.id and a.day between today and today+1 order by a.day desc limit 1) a on true where m.group_id=g) x;
+  d:=today;
+  while n<1000 loop
+    select count(*),count(*) filter(where app.finished(m.user_id,d)) into need,got from public.members m where m.group_id=g and m.joined_at::date<=d and app.visible(v,m.user_id);
+    if need>=2 and got=need then n:=n+1; elsif d<today then exit; end if;
+    d:=d-1;
+  end loop;
+  return(select jsonb_build_object('id',k.id,'name',k.name,'week',k.week,'streak',n,'people',coalesce(p,'[]'::jsonb)) from public.groups k where k.id=g);end$$;
+create or replace function app.near(day date) returns date language sql stable set search_path='' as $$select least(greatest(coalesce(day,current_date),current_date-1),current_date+1)$$;
+create or replace function public.group_status(g uuid,day date) returns jsonb language plpgsql stable security definer set search_path='' as $$
+begin if not app.member(g) then raise exception 'You’re no longer in this group.';end if;return app.group_status(auth.uid(),g,app.near(day));end$$;
+
+-- widgets: a key that can only read this summary, kept as a hash
+create or replace function public.new_widget_key() returns text language plpgsql security definer set search_path='' as $$
+declare k text:=replace(gen_random_uuid()::text||gen_random_uuid()::text,'-','');u uuid:=auth.uid();begin
+  if u is null then raise exception 'Sign in first.';end if;
+  insert into app.widget_keys(hash,user_id) values(sha256(convert_to(k,'UTF8')),u);
+  delete from app.widget_keys where user_id=u and hash not in(select hash from app.widget_keys where user_id=u order by created_at desc limit 6);return k;end$$;
+create or replace function public.clear_widget_keys() returns void language sql security definer set search_path='' as $$delete from app.widget_keys where user_id=auth.uid()$$;
+create or replace function public.widget(key text,day date) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare u uuid;d date:=app.near(day);begin
+  select user_id into u from app.widget_keys where hash=sha256(convert_to(widget.key,'UTF8'));
+  if u is null then raise exception 'This widget has been turned off.';end if;
+  return jsonb_build_object('streak',app.streak(u,d),'done',app.finished(u,d),'groups',coalesce((select jsonb_agg(jsonb_build_object('name',s->'name','streak',s->'streak',
+    'people',(select jsonb_agg(jsonb_build_object('name',q->'name','you',q->'you','done',q->'done','streak',q->'streak')) from jsonb_array_elements(s->'people') q where not (q->>'hidden')::boolean)) order by j)
+    from(select app.group_status(u,m.group_id,d) s,m.joined_at j from public.members m where m.user_id=u) z),'[]'::jsonb));end$$;
+
+-- notifications
+create or replace function public.push_key() returns text language sql stable security definer set search_path='' as $$select vapid_pub from app.config where auth.uid() is not null$$;
+create or replace function public.my_reminder() returns jsonb language sql stable security definer set search_path='' as
+$$select jsonb_build_object('at',to_char(at,'HH24:MI'),'friends',friends) from app.reminders where user_id=auth.uid()$$;
+create or replace function public.set_reminder(endpoint text,p256dh text,auth text,at time,tz text,friends boolean) returns void language plpgsql security definer set search_path='' as $$
+declare u uuid:=auth.uid();l timestamp;begin
+  if u is null then raise exception 'Sign in first.';end if;
+  if not exists(select 1 from pg_catalog.pg_timezone_names n where n.name=set_reminder.tz) then raise exception 'Your phone’s time zone isn’t recognised.';end if;
+  if endpoint !~ '^https://([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)/' or length(endpoint)>1000 or p256dh !~ '^[A-Za-z0-9_-]{87}$' or set_reminder.auth !~ '^[A-Za-z0-9_-]{22}$' then raise exception 'This browser’s notifications aren’t supported.';end if;
+  insert into app.devices values(set_reminder.endpoint,u,set_reminder.p256dh,set_reminder.auth) on conflict on constraint devices_pkey do update set user_id=u,p256dh=excluded.p256dh,auth=excluded.auth,created_at=now();
+  delete from app.devices v where v.user_id=u and v.endpoint not in(select q.endpoint from app.devices q where q.user_id=u order by q.created_at desc limit 6);
+  l:=now() at time zone set_reminder.tz;   -- a time that has already passed starts tomorrow
+  insert into app.reminders values(u,set_reminder.at,set_reminder.tz,set_reminder.friends,case when l::time>=set_reminder.at then l::date end)
+    on conflict on constraint reminders_pkey do update set at=excluded.at,tz=excluded.tz,friends=excluded.friends,sent=case when app.reminders.at=excluded.at or app.reminders.sent=l::date then app.reminders.sent else excluded.sent end;end$$;
+create or replace function public.stop_reminder(endpoint text) returns void language plpgsql security definer set search_path='' as $$
+begin delete from app.devices d where d.user_id=auth.uid() and (d.endpoint=stop_reminder.endpoint or stop_reminder.endpoint is null);
+  if not exists(select 1 from app.devices d where d.user_id=auth.uid()) then delete from app.reminders where user_id=auth.uid();end if;end$$;
+create or replace function app.kick() returns void language plpgsql security definer set search_path='' as $$
+declare c app.config;begin select * into c from app.config;
+  if c.url is null or to_regnamespace('net') is null then return;end if;
+  execute 'select net.http_post(url:=$1,body:=$2,headers:=$3)' using c.url||'/functions/v1/remind',jsonb_build_object('secret',c.secret),jsonb_build_object('Content-Type','application/json','apikey',c.apikey);end$$;
+create or replace function public.nudge(g uuid,who uuid) returns boolean language plpgsql security definer set search_path='' as $$
+declare u uuid:=auth.uid();begin   -- true if it reached a phone that has notifications on; at most one a day from each friend
+  if not app.member(g) or u=who or not exists(select 1 from public.members where group_id=g and user_id=who) or not app.visible(who,u) then raise exception 'You can’t nudge this person.';end if;
+  perform pg_advisory_xact_lock(hashtextextended(who::text,3));
+  if not exists(select 1 from app.devices where user_id=who) or exists(select 1 from app.outbox where user_id=who and from_id=u and created_at>now()-interval '20 hours') then return false;end if;
+  insert into app.outbox(user_id,from_id,title,body) select who,u,p.name||' is thinking of you','Have you had a chance to read today?' from public.profiles p where p.id=u;
+  perform app.kick();return true;end$$;
+create or replace function app.evening(u uuid,today date,friends boolean) returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare me boolean:=app.finished(u,today);n int:=app.streak(u,today);r record;s jsonb;late text[]:='{}';lines text[]:='{}';full_ text;c int;begin
+  if not me then lines:=lines||case when n>1 then format('You haven’t finished today’s reading. Your streak is %s days.',n) else 'There’s still time for today’s reading.' end;end if;
+  if friends then for r in select group_id from public.members where user_id=u order by joined_at loop
+    s:=app.group_status(u,r.group_id,today);
+    late:=late||array(select q->>'name' from jsonb_array_elements(s->'people') q where not (q->>'you')::boolean and not (q->>'hidden')::boolean and not (q->>'done')::boolean and not q->>'name'=any(late));
+    if (select count(*) filter(where not (q->>'hidden')::boolean)>1 and bool_and((q->>'done')::boolean or (q->>'hidden')::boolean) from jsonb_array_elements(s->'people') q) then full_:=coalesce(full_,s->>'name');end if;
+  end loop;end if;
+  c:=cardinality(late);
+  if c>0 then lines:=lines||(case when c=1 then late[1]||' hasn’t' when c=2 then late[1]||' and '||late[2]||' haven’t' when c=3 then late[1]||', '||late[2]||' and '||late[3]||' haven’t' else late[1]||', '||late[2]||' and '||(c-2)||' others haven’t' end||' finished today.'||case when me then ' Send some encouragement?' else '' end);end if;
+  if c=0 and me and full_ is not null then lines:=lines||('Everyone in '||full_||' has read today.');end if;
+  if cardinality(lines)=0 then return null;end if;
+  return jsonb_build_object('title',case when not me then 'Your reading today' when c>0 then 'Your friends today' else 'All done' end,'body',array_to_string(lines,' '),'go',case when me then 'friends' else '' end);end$$;
+-- the sender calls these with the project's own random secret
+create or replace function public.push_jobs(secret text) returns jsonb language plpgsql security definer set search_path='' as $$
+declare c app.config;o jsonb:='[]';r record;m jsonb;begin
+  select * into c from app.config;if secret is null or c.secret<>push_jobs.secret then raise exception 'No.' using errcode='42501';end if;
+  for r in select e.*,(now() at time zone e.tz)::date d from app.reminders e where (now() at time zone e.tz)::time>=e.at and coalesce(e.sent,'-infinity')<(now() at time zone e.tz)::date for update skip locked loop
+    update app.reminders set sent=r.d where user_id=r.user_id;m:=app.evening(r.user_id,r.d,r.friends);
+    if m is not null then o:=o||coalesce((select jsonb_agg(jsonb_build_object('endpoint',v.endpoint,'p256dh',v.p256dh,'auth',v.auth,'message',m)) from app.devices v where v.user_id=r.user_id),'[]'::jsonb);end if;end loop;
+  for r in update app.outbox set taken=true where not taken and created_at>now()-interval '6 hours' returning * loop
+    o:=o||coalesce((select jsonb_agg(jsonb_build_object('endpoint',v.endpoint,'p256dh',v.p256dh,'auth',v.auth,'message',jsonb_build_object('title',r.title,'body',r.body,'go',''))) from app.devices v where v.user_id=r.user_id),'[]'::jsonb);end loop;
+  delete from app.outbox where created_at<now()-interval '2 days';
+  return jsonb_build_object('jobs',o,'pub',c.vapid_pub,'priv',c.vapid_priv,'home',c.home);end$$;
+create or replace function public.push_report(secret text,gone text[] default '{}',pub text default null,priv jsonb default null) returns void language plpgsql security definer set search_path='' as $$
+begin
+  if secret is null or not exists(select 1 from app.config c where c.secret=push_report.secret) then raise exception 'No.' using errcode='42501';end if;
+  delete from app.devices where endpoint=any(gone);
+  if pub is not null then update app.config set vapid_pub=pub,vapid_priv=priv where vapid_pub is null;end if;end$$;
+
 revoke all on all functions in schema app from public,anon,authenticated;
 grant execute on function app.member(uuid),app.together(uuid),app.blocked(uuid),app.shares(uuid),app.owns(uuid),app.sees_message(bigint) to authenticated;
 revoke all on function public.create_group(text,int,text),public.join_group(text),public.new_invite(uuid),public.leave_group(uuid),public.remove_member(uuid,uuid),public.delete_account() from public,anon;
 grant execute on function public.create_group(text,int,text),public.join_group(text),public.new_invite(uuid),public.leave_group(uuid),public.remove_member(uuid,uuid),public.delete_account() to authenticated;
+revoke all on function public.group_status(uuid,date),public.new_widget_key(),public.clear_widget_keys(),public.push_key(),public.my_reminder(),public.set_reminder(text,text,text,time,text,boolean),public.stop_reminder(text),public.nudge(uuid,uuid),public.widget(text,date),public.push_jobs(text),public.push_report(text,text[],text,jsonb) from public,anon,authenticated;
+grant execute on function public.group_status(uuid,date),public.new_widget_key(),public.clear_widget_keys(),public.push_key(),public.my_reminder(),public.set_reminder(text,text,text,time,text,boolean),public.stop_reminder(text),public.nudge(uuid,uuid) to authenticated;
+grant execute on function public.widget(text,date),public.push_jobs(text),public.push_report(text,text[],text,jsonb) to anon,authenticated;  -- each checks its own key first
 notify pgrst,'reload schema';
 commit;

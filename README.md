@@ -34,7 +34,7 @@ Keep the same address when you update. Notes and progress belong to the address,
 
 There is no build step. After changing anything in `app/data`, raise the number in `data-2` in both `app/sw.js` and `app/app.js`.
 
-Tests: `node --test test/sync.test.mjs`, and `node test/smoke.cjs` (needs Playwright). `test/groups.test.mjs` and `test/accounts.cjs` make throwaway accounts, so point them at a test Supabase project, never your real one. `tools/` holds the scripts that made `app/data` from the original sources; you don't need them to run the app.
+Tests: `node --test test/sync.test.mjs`, and `node test/smoke.cjs` (needs Playwright). `test/features.cjs` and `test/regressions.cjs` need only Playwright. `test/groups.test.mjs`, `test/reminders.test.mjs` and `test/accounts.cjs` make throwaway accounts, so point them at a test Supabase project, never your real one. `tools/` holds the scripts that made `app/data` from the original sources; you don't need them to run the app.
 
 ## Accounts and groups (optional)
 
@@ -51,6 +51,19 @@ Good to know:
 - Messages are not end-to-end encrypted. Whoever owns the Supabase project can read what's stored.
 - There is no automatic password reset. The project owner can reset one from the Supabase dashboard.
 - Free projects pause after a week without use. Resume them from the dashboard. Reading keeps working meanwhile.
+
+### Evening reminders and nudges (optional, after accounts work)
+
+1. In Supabase, open **Edge Functions**, make a new function named exactly `remind`, paste all of `supabase/functions/remind/index.ts`, and deploy it.
+2. In that function's settings, turn **Verify JWT** off. The function checks its own secret, which only the database knows.
+3. Fill in the three public values at the top of `supabase/reminders.sql`, paste it into the **SQL Editor** and run it.
+4. In the app, open Friends, then Evening reminder. On iPhone the app must be on the home screen first (iOS 16.4 or later).
+
+Each person gets at most one reminder a day at the time they chose, in their own time zone. It says if they haven't finished and names friends in their groups who haven't. Anyone who hides their reading is never named. A nudge reaches a phone once a day per friend; otherwise it goes in the group's messages.
+
+### Widgets
+
+More, then Home screen widgets, copies a script for the free iPhone app Scriptable. A copied widget holds a key that can only read that person's streak and the names and daily check marks in their groups. The same screen turns every copied widget off.
 
 ### Check-ins without accounts
 

@@ -1,7 +1,7 @@
 // Combine what this phone has with what the account has. Nothing is lost: newest change to each item wins.
 const top=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
 export const SHARED=['name','goal','tr','size','look','keys','voice','mode','theme','pos','tpos','week','pact'];
-export function pack(S){const o={at:S.at||0};for(const k of[...SHARED,'saved','gone','notes','noteAt','read','days'])o[k]=S[k];return o}
+export function pack(S){const o={at:S.at||0};for(const k of[...SHARED,'saved','gone','notes','noteAt','hl','plan','read','days','done'])o[k]=S[k];return o}
 export function merge(a,b){
   const o={},n=(b.at||0)>(a.at||0)?b:a,m=n===a?b:a;
   for(const k of SHARED)o[k]=n[k]??m[k];o.at=Math.max(a.at||0,b.at||0);
@@ -9,5 +9,7 @@ export function merge(a,b){
   o.notes={};o.noteAt=top(a.noteAt,b.noteAt);
   for(const k of new Set([...Object.keys(a.notes||{}),...Object.keys(b.notes||{}),...Object.keys(o.noteAt)])){
     const ta=a.noteAt?.[k]||0,tb=b.noteAt?.[k]||0,x=a.notes?.[k],y=b.notes?.[k],t=ta===tb?(x&&y&&x!==y?(x.length>=y.length?x:y):x||y):ta>tb?x:y;if(t)o.notes[k]=t}
+  o.hl={...a.hl};for(const k in b.hl||{})if(!o.hl[k]||b.hl[k][1]>o.hl[k][1])o.hl[k]=b.hl[k];
+  o.plan=a.plan&&b.plan&&a.plan.id===b.plan.id?{...n.plan,done:{...m.plan.done,...n.plan.done}}:n.plan===undefined?m.plan??null:n.plan;
   o.read={};for(const s of[a.read,b.read])for(const k in s||{})o.read[k]={...o.read[k],...s[k]};
-  o.days=top(a.days,b.days);return o}
+  o.days=top(a.days,b.days);o.done=top(a.done,b.done);return o}

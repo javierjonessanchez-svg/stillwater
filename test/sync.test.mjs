@@ -9,3 +9,6 @@ test('a deleted note stays deleted',()=>both({notes:{a:'old'},noteAt:{a:1}},{not
 test('notes from before accounts survive',()=>both({notes:{a:'x'}},{},o=>assert.equal(o.notes.a,'x')));
 test('minutes take the larger, chapters add up',()=>both({days:{d:100},read:{JHN:{1:1}}},{days:{d:300},read:{JHN:{2:1}}},o=>{assert.equal(o.days.d,300);assert.deepEqual(o.read,{JHN:{1:1,2:1}})}));
 test('newest place and settings win',()=>both({at:1,pos:'A'},{at:2,pos:'B'},o=>assert.equal(o.pos,'B')));
+test('newest highlight wins, including removal',()=>both({hl:{a:[1,5]}},{hl:{a:[0,9],b:[2,1]}},o=>assert.deepEqual(o.hl,{a:[0,9],b:[2,1]})));
+test('the same plan on two phones adds up',()=>both({at:1,plan:{id:'john',done:{JHN1:'d'}}},{at:2,plan:{id:'john',done:{JHN2:'d'}}},o=>assert.deepEqual(Object.keys(o.plan.done).sort(),['JHN1','JHN2'])));
+test('stopping a plan carries over',()=>both({at:1,plan:{id:'john',done:{}}},{at:2,plan:null},o=>assert.equal(o.plan,null)));
