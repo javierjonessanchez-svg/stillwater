@@ -1,4 +1,4 @@
--- Stillwater update 1: group plans, prayer requests, profile cards.
+-- Stillwater update 1: group plans, prayer requests, profile cards, daily check-ins, clearer invites.
 -- Paste all of this into Supabase > SQL Editor > Run. Safe to run again.
 begin;
 -- a plan the whole group follows, one part a day
@@ -76,5 +76,13 @@ declare q public.requests;own boolean;begin
   else raise exception 'Only the person who wrote it can do that.';end if;end$$;
 revoke all on function app.request_key(text),public.start_study(uuid,text,date),public.finish_part(uuid,int),public.study_status(uuid),public.ask_prayer(uuid,text,text),public.prayers(uuid,text[]),public.pray_for(uuid,boolean),public.close_request(uuid,boolean,text) from public,anon,authenticated;
 grant execute on function public.start_study(uuid,text,date),public.finish_part(uuid,int),public.study_status(uuid),public.ask_prayer(uuid,text,text),public.prayers(uuid,text[]),public.pray_for(uuid,boolean),public.close_request(uuid,boolean,text) to authenticated;
+-- a daily check-in: one line about what stood out, seen by the same people who see your reading
+alter table public.activity add column if not exists note text check(char_length(btrim(note)) between 1 and 280);
+-- what an invite is for, so a friend knows before making an account. The code itself is the key.
+create or replace function public.invite_preview(code text) returns jsonb language sql stable security definer set search_path='' as $$
+  select jsonb_build_object('group',g.name,'by',p.name,'week',g.week,'pact',g.pact,'people',(select count(*) from public.members m where m.group_id=g.id))
+  from public.invites i join public.groups g on g.id=i.group_id join public.profiles p on p.id=g.owner where i.code=upper(btrim(invite_preview.code)) and i.expires_at>now()$$;
+revoke all on function public.invite_preview(text) from public;
+grant execute on function public.invite_preview(text) to anon,authenticated;
 notify pgrst,'reload schema';
 commit;

@@ -43,3 +43,17 @@ test('groups keep outsiders out',async()=>{
  assert.ok((await c.run('leave_group',{g})).s<300);none(await c.get('groups'));
  none(await c.post('user_state?on_conflict=user_id',{user_id:c.id,data:{x:'y'.repeat(2100000)}},{prefer:'resolution=merge-duplicates'}));
 });
+test('check-in lines and invite previews tell only the right people',async()=>{
+ const [a,b,c]=await Promise.all(['Ana','Ben','Cruz'].map(mk));
+ const g=(await a.run('create_group',{name:'Dawn',week:4,pact:'Coffee'})).d,code=(await a.get('invites?select=code')).d[0].code;
+ const see=await req('/rest/v1/rpc/invite_preview',{m:'POST',b:{code}});assert.deepEqual(see.d,{group:'Dawn',by:'Ana',week:4,pact:'Coffee',people:1});
+ assert.equal((await req('/rest/v1/rpc/invite_preview',{m:'POST',b:{code:'AAAAAAAAAAAA'}})).d,null);
+ assert.equal((await b.run('join_group',{code})).s,200);
+ assert.equal((await a.post('activity',{user_id:a.id,day,minutes:15,goal:15,ref:'JHN.3.16'})).s,201);
+ assert.equal((await a.patch(`activity?user_id=eq.${a.id}&day=eq.${day}`,{note:'He knows me'})).s,200);
+ const q=`activity?select=note&user_id=eq.${a.id}`;assert.equal((await b.get(q)).d[0].note,'He knows me');none(await c.get(q));none(await b.patch(q,{note:'changed'}));
+ assert.ok((await a.patch(`activity?user_id=eq.${a.id}`,{note:'x'.repeat(281)})).s>=400);
+ // syncing the day again keeps the line; hiding my reading hides it too
+ assert.ok((await a.post('activity',{user_id:a.id,day,minutes:20,goal:15,ref:'JHN.3.17'},{prefer:'resolution=merge-duplicates'})).s<300);assert.equal((await b.get(q)).d[0].note,'He knows me');
+ await a.patch(`profiles?id=eq.${a.id}`,{share:false});none(await b.get(q));
+});

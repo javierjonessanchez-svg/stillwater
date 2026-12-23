@@ -41,3 +41,6 @@ export const change=(q,body)=>authed('/rest/v1/'+q,{method:'PATCH',body,prefer:'
 export const drop=q=>authed('/rest/v1/'+q,{method:'DELETE',prefer:'return=minimal'});
 export const run=(fn,args={})=>authed('/rest/v1/rpc/'+fn,{method:'POST',body:args});
 export async function deleteAccount(){await run('delete_account');keep(null)}
+
+// the one question a phone may ask before signing in: what is this invite for?
+export const preview=code=>call('/rest/v1/rpc/invite_preview',{method:'POST',body:{code}});
