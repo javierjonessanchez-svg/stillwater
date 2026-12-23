@@ -51,3 +51,12 @@ The last three are proposals: the owner has not chosen them.
 - the chest keeps its shape from first to last frame
 - it reads at phone size, and holds up frame by frame
 - none of the banned images (crosses, wings, halos, demons and the rest in the notes)
+
+## Before the first drawing: our style guide (owner asked for this)
+Learn how it is done from real sources, write it as rules, then draw our own.
+1. **Sources:** Ozawa, *Animation no Effect Sakuga Technique* (e-book, paid: owner decides); Gilland, *Elemental Magic* 1 and 2 (paid or library); the authors' and studios' own articles and interviews; public domain Hokusai prints; clips the owner sends. No pirated scans.
+2. **Study:** step through clips frame by frame. Measure: how long each drawing is held, number of tones, line colour and thickness, share of white, how the shape grows and breaks, camera moves, length of each impact.
+3. **Write:** one page of rules per element (water, fire, crystal, lightning, sand), each with a number to check against.
+4. **Test:** draw one still per element by the rules. Owner compares it with the reference side by side.
+
+Line we keep: rules and measurements, yes. Tracing frames, or training a model on another studio's frames, no. Only our own approved drawings train the style add-on.
