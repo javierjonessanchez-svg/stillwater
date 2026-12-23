@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Great Tree draft</title>
+<meta name="claude:search" content="A first draft of a colossal anime-style tree for a Bible app, with a living picture you can wake limb by limb by tapping, and drag to look around in depth. Below it: ideas for the best version imaginable, a timeline of the coin moment, the references behind it, and what is draft and what comes next. Dark charcoal and gold, like a fantasy skill tree or world tree concept page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121110;--up:#1c1a18;--ink:#f1ebe2;--mute:#b5aa9b;--gold:#e9b04c;--line:#37322c}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.4vw,56px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px;line-height:1.2}
+p{margin:.6em 0 0;max-width:62ch}a{color:var(--gold)}small,.m{color:var(--mute);font-size:14.5px}
+section,.hero{padding:clamp(36px,6vw,84px) max(5vw,16px);max-width:1320px;margin:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,5vw,72px);align-items:center;padding-top:clamp(20px,3vw,44px)}
+.stage{position:relative;justify-self:center;width:min(100%,calc(94vh*.4613),470px);aspect-ratio:393/852;border-radius:14px;overflow:hidden;background:#0c0c0d;touch-action:pan-y;cursor:pointer}
+.stage img,.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.limbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+button{font:600 15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--up);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);opacity:.3;margin-right:8px}button[aria-pressed=true]{border-color:var(--c)}button[aria-pressed=true] i{opacity:1}
+button.go{background:var(--gold);color:#17120a;border:0}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.alt{background:var(--up)}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(24px,5vw,72px);margin-top:34px}
+.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,72px);align-items:center}.big h3{font-size:clamp(26px,3.2vw,36px)}
+.crop{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:url(awake.webp) no-repeat}
+.beat{display:flex;gap:3px;margin-top:30px}.beat div{flex:var(--w) 1 0;border-top:6px solid var(--k);padding:10px 8px 0 0}.beat b{display:block;font-family:Spectral,Georgia,serif;font-weight:600;font-size:18px;line-height:1.2}
+.rows{margin-top:26px}.rows>div{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,1fr) minmax(0,1fr);gap:6px 32px;padding:16px 0;border-top:1px solid var(--line)}.rows b{font-family:Spectral,Georgia,serif;font-size:19px;font-weight:600;line-height:1.25}
+ol{padding-left:1.2em;margin:18px 0 0;max-width:64ch}li{margin:.7em 0}li::marker{color:var(--gold)}
+@media(max-width:760px){.hero,.big,.ideas{grid-template-columns:minmax(0,1fr)}.hero .stage{order:-1;width:min(100%,calc(80vh*.4613))}.rows>div{grid-template-columns:minmax(0,1fr)}.beat{flex-direction:column;gap:12px}.beat div{border-top:0;border-left:6px solid var(--k);padding:2px 0 6px 14px}}
+</style></head><body>
+<div class="hero">
+ <div><h1>The Great Tree</h1>
+  <p>Saga’s growth tree, first draft. You are the figure with the lantern on the roots.</p>
+  <p class="m" id="tip">Tap the tree, or a name below, to wake a limb. Drag sideways to look around it.</p>
+  <div class="limbs" id="limbs"></div>
+  <div class="limbs"><button class="go" id="all">Wake it all</button><button id="none">Let it sleep</button></div>
+ </div>
+ <div class="stage" id="stage"><img src="awake.webp" alt="A colossal tree of twisted trunks rising from black water, its six limbs in different colours, gold light breaking through the cloud above, and one tiny traveller with a lantern on its roots"><canvas id="cv" aria-hidden="true"></canvas></div>
+</div>
+<div class="alt"><section>
+ <h2>The best version imaginable</h2>
+ <p>No limits on power, time or tools. These are ideas, not promises, and none are approved yet.</p>
+ <div class="ideas">
+  <div class="big"><div><h3>Every leaf is a verse you have read</h3><p>The tree isn’t decorated for you. It is made of what you’ve read. Pinch in on a branch and each leaf is one passage, with the day you read it. After a year you stand under thousands of them, and no two trees in the world are the same.</p><p class="m">It shows what you’ve taken in, never how good a person you are.</p></div><div class="crop" style="background-size:215%;background-position:42% 7%"></div></div>
+  <div><h3>One unbroken dive</h3><p>From the whole tree, down a limb, into a knot, through the grain of the bark, until the light inside turns out to be the passage itself. No menus and no loading. You travel to the verse.</p></div>
+  <div><h3>Six limbs, six places</h3><p>Lamps burn in Wisdom’s forks. Scrolls and stars sit in Knowledge. A worn shield has grown into Courage. Perseverance stands in rain that stops. Self-control has a small stone gate. Birds nest in Kindness.</p></div>
+  <div class="big"><div class="crop" style="background-size:230%;background-position:18% 94%"></div><div><h3>Your friends are lights on the same lake</h3><p>Look past the roots and there are other great trees far off in the mist, one for each friend. When one of them opens a step, a warm glow crosses the water to you. There are no names in order and no scores. You just know you aren’t the only one out here.</p></div></div>
+  <div><h3>It lives in your real day</h3><p>Dawn on the tree when it’s dawn where you are. Real rain, real moon. Snow on the limbs at Christmas, and blossom on every branch on Easter morning only.</p></div>
+  <div><h3>It learns to sing</h3><p>Asleep, you hear water and one low note. Each limb you wake adds a part: strings, bells, voices. Only a finished tree plays the whole piece.</p></div>
+  <div><h3>It never punishes you</h3><p>Away for a month? Nothing wilts. The mist is thicker, and the lantern is still burning where you left it. The first light you see is Faith, which was never switched off.</p></div>
+  <div><h3>The end is a seed</h3><p>When the last step opens, the crown parts and one seed falls into your hand. You plant it for somebody else, and their tree starts with your light in its roots.</p></div>
+ </div>
+</section></div>
+<section>
+ <h2>Using a coin: 2.4 seconds</h2>
+ <p>The silence before the hit is what makes the hit feel heavy. It holds still a moment longer than a normal game hit, because this happens only 23 times.</p>
+ <div class="beat" id="beat"></div>
+</section>
+<div class="alt"><section>
+ <h2>What it’s built on</h2>
+ <div class="rows" id="refs"></div>
+ <p class="m">I read these through search summaries, because the pages themselves were blocked from here. Check a page before quoting it.</p>
+ <p class="m">Taken from the myth of Yggdrasil: only its size and awe. No runes, serpents, gods or other worlds in the branches. The tree in Revelation is where the light comes from, and we never claim ours is that one.</p>
+</section></div>
+<section>
+ <h2>Where this draft stands</h2>
+ <div class="rows" id="now"></div>
+</section>
+<div class="alt"><section>
+ <h2>Three things to tell me</h2>
+ <ol><li><b>The mood.</b> Is this charcoal and gold right, or should it be darker, brighter or stranger?</li><li><b>The colours.</b> Six coloured limbs like here, or nearly all gold with only a hint of each?</li><li><b>The one idea you can’t live without.</b> I’d build around the leaves made of verses.</li></ol>
+</section></div>
+<script>{
+const $=i=>document.getElementById(i),L=[['Wisdom','#ffcf6b',[[160,446],[140,382],[106,334],[116,262]]],['Knowledge','#6fc7ff',[[134,506],[78,486],[34,436],[46,364]]],['Courage','#ff7a59',[[234,414],[262,352],[246,284],[290,228]]],['Perseverance','#8fe0b0',[[250,476],[306,446],[322,384],[338,322]]],['Self-control','#c6a2ff',[[126,566],[80,580],[32,552]]],['Kindness','#ff9fc0',[[262,536],[312,552],[352,510]]],['Love','#ffe2a0',[[176,172]]]];
+$('limbs').innerHTML=L.map(([n,c],i)=>`<button id="limb${i}" style="--c:${c}" aria-pressed="false"><i></i>${n}</button>`).join('');
+$('beat').innerHTML=[[5,'#6d645a','The coin rises','Everything else dims.'],[3,'#f1ebe2','Nothing','One held breath.'],[2,'#e9b04c','The knot cracks','One bright frame, a short buzz.'],[6,'#c9812f','Light runs','Down the limb, the trunk, into the water.'],[6,'#8fa36a','The limb wakes','Leaves, lamps, birds.'],[4,'#b5aa9b','The passage','The last thing you see is the verse.']].map(([w,k,a,b])=>`<div style="--w:${w};--k:${k}"><b>${a}</b><small>${b}</small></div>`).join('');
+const row=a=>a.map(([x,y,z])=>`<div><b>${x}</b><span>${y}</span><span class="m">${z}</span></div>`).join('');
+$('refs').innerHTML=row([
+['Elden Ring’s Erdtree','Its director said the tree’s main job is visual: one glance tells you which world you’re in, and it’s a landmark you see from almost anywhere.','So the Great Tree should be on the horizon of other Saga scenes too. <a href="https://www.frontlinejp.net/2022/03/05/elden-ring-release-interview-with-director-miyazaki-part-1/">Interview</a>'],
+['The Tule tree, Mexico','A real cypress with the stoutest trunk on earth, about 42 m around, made of folds and buttresses.','Our trunk is seven bundles of wood twisted into one, not a smooth pillar. <a href="https://en.wikipedia.org/wiki/%C3%81rbol_del_Tule">Source</a>'],
+['Kazuo Oga, Ghibli backgrounds','Big soft areas first, details last.','The rule for the final repaint: light and mist first, bark last. <a href="https://animationobsessive.substack.com/p/what-kazuo-oga-thinks-about-when">Article</a>, <a href="http://gurneyjourney.blogspot.com/2017/03/demo-by-kazuo-oga.html">demo</a>'],
+['ufotable, Demon Slayer','One account has waves built in 3D, then drawn over in 2D. A producer says almost all the water is done by hand.','So 3D can guide the shape, but the hand-drawn look has to win. Ours isn’t there yet. <a href="https://www.thepopverse.com/movies-demon-slayer-kimetsu-no-yaiba-infinity-castle-ufotable-dynamic-anime-honors-koyoharu-gotouge">Article</a>, <a href="https://www.animenewsnetwork.com/feature/2019-08-28/interview-demon-slayer-producer-yuma-takahashi/.149177">producer interview</a>'],
+['Matte painting for film','Figures and haze give a giant scene its size. Without them it can look like a miniature.','Hence the traveller, the birds, the far mountains and the fading crown. <a href="https://www.creativebloq.com/art/digital-art/how-to-structure-a-matte-painting-to-create-a-cinematic-environment-game-concept-or-personal-illustration">Guide</a>'],
+['Scripture','Leaves for healing (Revelation 22:2), leaves that don’t wither (Ezekiel 47:12), roots by the stream (Psalm 1:3), birds in the branches (Matthew 13:32).','Everything on the tree should trace back to a line like these.']]);
+$('now').innerHTML=row([
+['Works in this draft','All 23 steps sit where your app already has them, though leaves cover a few. The asleep and awake pictures match exactly, because both come from one 3D tree.','That match was the biggest risk in the plan.'],
+['Still weak','Leaves are soft dabs, the step lights are too simple, and the six limbs don’t have their own things yet.','A person drew none of this: it is code and a painted filter.'],
+['Next, on your PC','Use this as the guide, and have the drawing model repaint it with real anime brushwork, at about four times the detail.','You approve one still before anything moves.'],
+['The dream','Everything above: the dive, the leaves, the lake, the song.','The full dive and live weather may need more than a phone browser can do. We’d test each one.']]);
+/* the living picture */
+const cv=$('cv'),st=$('stage'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,a=L.map(()=>0),want=L.map(()=>0),o=L.map(l=>l[2][0]),gl=cv.getContext('webgl',{alpha:false,antialias:false});let U=null,tx=0,to=0,g=0;
+const press=()=>L.forEach((_,i)=>$('limb'+i).setAttribute('aria-pressed',!!want[i])),wake=(i,on,p)=>{want[i]=on?1:0;if(on)o[i]=p||L[i][2][0];if(calm||!U)a[i]=want[i];press();if(!U)cv.style.opacity=0};
+const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS=`precision highp float;varying vec2 v;uniform sampler2D A,B,M1,M2,M3;uniform float t,x,g,a[7];uniform vec2 o[7];
+void main(){vec2 u=v;u=(u-.5)*vec2(.955,.985)+.5;float d=texture2D(M3,u).g;for(int i=0;i<3;i++){vec2 s=u-vec2(x*(d-.42)*.075,0.);d=mix(d,texture2D(M3,s).g,.6);}u.x-=x*(d-.42)*.075;
+float wa=smoothstep(.845,.90,v.y);u.x+=wa*sin(v.y*420.-t*1.7+sin(v.x*9.+t*.6)*2.)*.0022;
+vec3 m1=texture2D(M1,u).rgb,m2=texture2D(M2,u).rgb;float m3=texture2D(M3,u).r;float s=0.,k=0.,e=0.;vec2 q=u*vec2(393.,852.);
+for(int i=0;i<7;i++){float m=i==0?m1.r:i==1?m1.g:i==2?m1.b:i==3?m2.r:i==4?m2.g:i==5?m2.b:m3;float r=a[i]*760.-40.;float D=distance(q,o[i])+sin(q.x*.11)*7.+sin(q.y*.09)*7.;float f=smoothstep(r+18.,r-46.,D);s+=m;k+=m*f;e+=m*exp(-pow((D-r+10.)/20.,2.))*step(.001,a[i])*step(a[i],.999);}
+s=min(s,1.);k+=(1.-s)*g;vec3 c0=texture2D(A,u).rgb,c1=texture2D(B,u).rgb;float br=max(c1.r,max(c1.g,c1.b));c1*=1.+.07*sin(t*1.1+q.y*.012)*smoothstep(.6,1.,br);
+vec3 c=mix(c0,c1,clamp(k,0.,1.));c+=vec3(1.,.55,.18)*e*.42*(.35+br);gl_FragColor=vec4(c,1.);}`;
+const tex=async(n,f)=>{const b=await createImageBitmap(await(await fetch(f)).blob()),T=gl.createTexture();gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,T);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,b);for(const[k,v]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
+const start=async()=>{const P=gl.createProgram();for(const[k,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(P,h)}gl.linkProgram(P);gl.useProgram(P);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const p=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
+ await Promise.all(['asleep','awake','m1','m2','m3'].map((f,i)=>tex(i,f+'.webp')));const u=n=>gl.getUniformLocation(P,n);['A','B','M1','M2','M3'].forEach((n,i)=>gl.uniform1i(u(n),i));U={t:u('t'),x:u('x'),g:u('g'),a:u('a[0]'),o:u('o[0]')};
+ const fit=()=>{const r=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(st.clientWidth*r);cv.height=Math.round(st.clientHeight*r);gl.viewport(0,0,cv.width,cv.height)};new ResizeObserver(fit).observe(st);fit();
+ let on=true,last=0;new IntersectionObserver(e=>{on=e[0].isIntersecting}).observe(st);
+ const draw=n=>{requestAnimationFrame(draw);if(!on)return;const dt=Math.min(.05,(n-last)/1000);last=n;let s=0;a.forEach((v,i)=>{a[i]=want[i]?Math.min(1,v+dt/1.9):Math.max(0,v-dt/1.1);s+=a[i]});g+=(s/7-g)*Math.min(1,dt*2.5);if(calm){L.forEach((_,i)=>a[i]=want[i]);g=want.reduce((x,y)=>x+y)/7}tx+=((calm?to:to+Math.sin(n/4200)*.22)-tx)*Math.min(1,dt*4);
+  gl.uniform1f(U.t,calm?0:n/1000);gl.uniform1f(U.x,tx);gl.uniform1f(U.g,g*g*(3-2*g));gl.uniform1fv(U.a,a);gl.uniform2fv(U.o,o.flat());gl.drawArrays(gl.TRIANGLES,0,3)};requestAnimationFrame(draw)};
+let play=[];const stop=()=>{play.forEach(clearTimeout);play=[]},all=()=>{stop();[4,1,3,5,0,2,6].forEach((i,k)=>play.push(setTimeout(()=>wake(i,true),calm?0:k*650)))};
+$('all').onclick=()=>{if(want.every(x=>x)){L.forEach((_,i)=>{want[i]=0;a[i]=0});g=0}all()};$('none').onclick=()=>{stop();L.forEach((_,i)=>wake(i,false))};L.forEach((_,i)=>$('limb'+i).onclick=()=>{stop();wake(i,!want[i])});
+let dn=null;st.onpointerdown=e=>{dn=[e.clientX,e.clientY,to]};addEventListener('pointermove',e=>{if(dn)to=Math.max(-1.2,Math.min(1.2,dn[2]+(e.clientX-dn[0])/st.clientWidth*2.4))});addEventListener('pointercancel',()=>dn=null);
+addEventListener('pointerup',e=>{if(!dn)return;const[x,y]=dn;dn=null;if(!st.contains(e.target)||Math.hypot(e.clientX-x,e.clientY-y)>8)return;const r=st.getBoundingClientRect(),q=[(e.clientX-r.left)/r.width*393,(e.clientY-r.top)/r.height*852];let b=[1e9];L.forEach((l,i)=>l[2].forEach(p=>{const d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<b[0])b=[d,i,p]}));stop();wake(b[1],!want[b[1]],b[2])});
+if(gl)start().then(()=>calm?L.forEach((_,i)=>wake(i,true)):play.push(setTimeout(all,1300))).catch(e=>{console.error(e);cv.style.display='none';U=null;$('tip').textContent='This browser can’t run the living version, so here is the finished picture.'});else{cv.style.display='none';$('tip').textContent='This browser can’t run the living version, so here is the finished picture.'}
+}</script></body></html>
