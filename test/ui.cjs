@@ -1,8 +1,8 @@
 // Opens the main screens on a small and a normal phone and checks they hold together, then the touches that are easy to break:
 // today's card, the panel, saving, and messages on a bad connection (with a pretend server). Rules: notes/interface.md.
 const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),assert=require('assert');
-(async()=>{const srv=spawn('node',[path.join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:4197}});process.on('exit',()=>srv.kill());await new Promise((r,no)=>{srv.stdout.once('data',r);srv.once('exit',()=>no(Error('port 4197 is busy: stop the old test server first')))});
- const H='http://localhost:4197/',b=await chromium.launch(),errs=[];let n=0;const ok=(c,m)=>{assert(c,m);n++;console.log('ok',m)};
+(async()=>{const srv=spawn('node',[path.join(__dirname,'../serve.mjs')],{env:{...process.env,PORT:4195}});process.on('exit',()=>srv.kill());await new Promise((r,no)=>{srv.stdout.once('data',r);srv.once('exit',()=>no(Error('port 4195 is busy: stop the old test server first')))});
+ const H='http://localhost:4195/',b=await chromium.launch(),errs=[];let n=0;const ok=(c,m)=>{assert(c,m);n++;console.log('ok',m)};
  const phone=async(o={},init)=>{const c=await b.newContext({...devices['iPhone 13'],defaultBrowserType:undefined,deviceScaleFactor:1,serviceWorkers:'block',...o});await c.addInitScript(()=>{globalThis.STILLWATER_TEST??={url:''}});if(init)await init(c);const p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));await p.goto(H);await p.waitForSelector('.v,[data-p="JHN.1.1"]');const w=p.locator('[data-p="JHN.1.1"]');if(await w.count())await w.click();await p.waitForTimeout(500);return p};
  const look=p=>p.evaluate(()=>{const out=[],B=document.querySelector('#body'),open=!document.querySelector('#sheet').hidden,W=innerWidth;
    if(document.documentElement.scrollWidth>W+1)out.push('page is wider than the phone');if(open&&B.scrollWidth>B.clientWidth+1)out.push('content is wider than the page');

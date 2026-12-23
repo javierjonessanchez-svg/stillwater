@@ -12,7 +12,7 @@ def spans(p):  # MAT.5.1-16  ISA.40.9-11,28-31  GEN.1.31-2.3
         assert 1<=v<=len(B[int(c)-1]) and w<=len(B[c2-1]) and (c2,w)>(int(c),v),p;o.append([int(c),v,c2,w])
     return b,o
 # our own words in quotation marks, not Scripture
-OWN=['how long lord','i was thinking of you','if only you had been here','whats it been like for you lately','im a child of god','what really hurt was','i let go of what they owe me','is there anything im not seeing']
+OWN=['how long lord','i was thinking of you','if only you had been here','whats it been like for you lately','im a child of god','what really hurt was','i let go of what they owe me','is there anything im not seeing','lord this is for you','nothing you do can stop me loving you','father i am your child','father ive sinned and im home','lord you forgave me i let go of what they owe me','jesus who are you','ive sinned i believe you died and rose for me be my lord','lord carry me today','lord i trust you','what do you think god wants to change in me']
 out=[];bad=[]
 for l in open(R+'/tools/studies.txt',encoding='utf-8'):
     l=l.rstrip('\n')

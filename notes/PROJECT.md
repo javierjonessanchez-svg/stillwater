@@ -10,6 +10,7 @@ A free Bible app for its owner and friends (iPhone and Android), installed from 
 ## What the owner asks for
 - Smooth, polished, attractive, grown-up. Not blocky, slow, "webpagey" or cartoony. Few buttons, simple screens, dark mode, big Christmas feel until 6 January.
 - Raise quality as you go. The verse scroll is the heart of the app: rewards must never crowd out the reading.
+- **Name God.** In our own questions, prayers and explanations say God, the Lord, Jesus or the Holy Spirit, not “him” or “someone”, and say plainly what the passage says He did, promises or commands. Capital He and Him for God, as in the BSB. Strong and clear, never harsh to people who are grieving, ill, abused or childless, and no promises the Bible doesn’t make. “Ten hard questions” stays plainer, because it’s for talking with people who don’t believe. `test/words.test.mjs` checks it. Never change a quotation.
 - Studies and plans are never made up: only the Bible, published books, sermons and named teachers.
 - Subagents are welcome: separate plan, build and review roles with different points of view.
 - Answers start with the answer, short, no filler. Point out risks. Ask before large changes of direction. Written for someone on a phone, not a programmer.

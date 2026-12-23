@@ -1,7 +1,7 @@
 // Day-by-day studies: on your own for what you're facing, or with a group where everyone gets the same part each day.
 import {NEEDS,HELP} from './needs.js';
 const BOOKS=[['JAS','James'],['PHP','Philippians'],['RUT','Ruth'],['MRK','Mark'],['JHN','John'],['ACT','Acts'],['PRO','Proverbs']];
-const OPEN=['What stood out to you, or puzzled you?','What does this chapter show you about God?','Is there something here to do, to stop, or to thank God for?','Which verse would you want to remember, and why?'];
+const OPEN=['What is God showing you here, and what puzzles you?','What does this chapter show you about God?','What is God telling you to do, to stop, or to thank Him for?','Which verse will you pray back to God, and why?'];
 export const dayNo=(start,today)=>Math.round((Date.parse(today)-Date.parse(start))/864e5)+1; // 1 on the first day
 // Teaching is quoted, never written for the app: scholars' notes and older commentaries, chosen by tools/build_studies.py.
 export function studies(x){const{AUTHORS,fail,linkRow,S,save,open,show,put,bind,toast,esc,get,text,B,guard,dayKey,finishDay,goTo,$}=x;let L=null;
