@@ -22,3 +22,7 @@ The owner: "Don't make them still images. Make animated flows and auras and moti
 ## Check
 `NODE_PATH=$(npm root -g) node film.cjs <name> strip` for a quick look, `node film.cjs <name>` for strip, clip and flash count. Look at your strip with the Read tool, criticise it hard as an animation director, and improve it at least three times. Work only in your own folder. Don't commit. One film run at a time (four people share this machine). No paid tools.
 Report in under 120 words: what happens, what still falls short, the numbers printed.
+
+## Newest owner note (wins over anything above)
+"This looks too AI, make it better. If trying to make it realistic makes it worse, then shift to a more animated anime-esque feel like those avatars you showed me."
+So: clean flat planes in 2 to 4 tones, thin sure ink lines, limited palette, dark plates edged in bronze, thin glowing cracks. No photo grain, mottling, random texture or detail without a purpose. The mark to match is `art/style/gen/pair.jpg`; the first chest made this way is `art/chest3d/out/volcanic-v1.png` (built in Blender by `art/chest3d/model.py`, inked by `ink.py`), and it will replace the cut-out chests.
