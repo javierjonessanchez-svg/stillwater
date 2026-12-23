@@ -6,6 +6,7 @@ The whole app comes in **Cozy** (simple, bubbly, for kids and whoever wants it) 
 No backgrounds or new animations until the tools run on the owner's PC.
 **Saga's colours: charcoal and black with bronze and ember gold.** The owner turned down navy for the app's look. The crystal and lake films have navy skies: ask before keeping that in new art.
 On `main` there is now a Journey tab (`app/hero/hub.js`, `road.js`) that holds character, items, chests, story and growth tree. Read "The Journey tab" in `notes/interface.md`, and pull before touching `app/hero/`. `READY` is still false, but "Try it" there shows the early character and a plain placeholder chest (`app/hero/chest.js`) to anyone who taps it.
+Also new there: 22 badges, banners and frames and a profile card (`app/hero/badges.js`). Start from that list for any anime banners or badges. Buttons share one press effect through the CSS `scale` property: no `:active` transforms.
 To settle with the owner, where that plan and this one differ:
 - **First still:** that plan says the Red Sea verse scene, this one says the lake chest. Both test water.
 - **Sliding layers:** scenes made of 3 sliding layers can bring back "image cutouts put together". Test one early.
