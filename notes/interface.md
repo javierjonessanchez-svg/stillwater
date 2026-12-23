@@ -44,6 +44,7 @@ All styles load on every page, so names collide across files.
 | Something opening into its page | `grow.expand()` and `grow.hold()` |
 | "That worked" on an icon | `pulse(button)` |
 | Taking something off a list | `fold(element)` from `motion.js`, then change the data; offer Undo with `toast()` if it's theirs |
+| Something was wrong | `shake(element)` from `motion.js`, with the reason in words next to it |
 | A number that grew | `roll(element, from, to)`, once per real gain |
 | Two icons that swap | `<i class="swap">` with both icons inside; the second shows while pressed |
 | A short notice | `toast()`; not over something the person is using |
@@ -57,5 +58,5 @@ All styles load on every page, so names collide across files.
 
 ## Ideas from the owner's three videos
 - **In the app:** a pulse on save and like, today's card growing into its page, icons that swap softly, a stretch on panels, messages that show at once, a check that draws itself after Amen, a dimmed page behind panels, a streak that rolls up, deleted messages and saved verses folding away.
-- **Suggested, waiting for a yes:** today's card turning around if you tap or go back while it opens; a gentle finish after Amen; a small shake on a wrong password.
+- **Also in:** today's card turns around if you go back or tap while it opens; a soft glow after the last Amen; a small shake on a wrong password.
 - **Left out, with reasons:** a splashy dark mode wipe (the app follows the phone, there's no switch), scrambled text (hard to read, wrong for Scripture), picture reveals (in the way of the scroll), stacked notices (there's only ever one), dragging to reorder (nothing to reorder), tilted carousel (the feed is the heart), swipe to delete (hidden, and clashes with going back), faces that fan out and covers that tilt (made for a mouse), squashy tabs and lists that arrive one by one (used too often, they'd slow you down).

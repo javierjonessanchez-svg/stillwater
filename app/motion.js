@@ -19,3 +19,6 @@ export function roll(el,from,to,delay=0){if(!el||calm()||from===to)return;const 
 /* The streak rolls once each time it grows, on whichever screen shows it first. Remembered on this phone only. */
 const K='stillwater-rolled';
 export function grew(n){let was=null;try{const v=localStorage.getItem(K);was=v===null?null:+v;if(was!==n)localStorage.setItem(K,n)}catch{}return was!==null&&n>was?was:null}
+
+/* A small shake of the head, for a wrong password. */
+export function shake(el){if(!el||calm())return;el.animate([0,-7,6,-4,2,0].map(x=>({transform:`translateX(${x}px)`})),{duration:340,easing:'ease-in-out'})}

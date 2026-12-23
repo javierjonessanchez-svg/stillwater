@@ -21,7 +21,7 @@ Then open the address on each phone:
 
 In the app, More > Settings > "Save everything for offline" stores all of it on the phone.
 
-Keep the same address when you update. Notes and progress belong to the address, so a new one starts empty (use Backup in Settings to move them).
+Keep the same address when you update. Notes and progress belong to the address, so a new one starts empty (use Backup in Settings to move them, then “Restore a backup” on the first screen).
 
 ## Change things
 

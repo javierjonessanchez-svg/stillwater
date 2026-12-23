@@ -1,5 +1,5 @@
 // Account, sync and groups. Only loaded with a Supabase project set in config.js.
-import {fold} from './motion.js';
+import {fold,shake} from './motion.js';
 import * as C from './cloud.js';
 import {merge,pack} from './sync.js';
 export {enabled,me} from './cloud.js';
@@ -52,7 +52,7 @@ export function social(x){
           const fresh=!S.owner;S.owner=uid();
           const[p]=await C.rows(`profiles?select=name,share&id=eq.${uid()}`);if(p){S.name=p.name;if(fresh)S.at=0/* a new phone takes the account's place, plan and settings */}else{S.name||=em.split('@')[0].slice(0,30);await C.add('profiles',{id:uid(),name:S.name})}
           save(false);await sync();toast(make?`Welcome, ${S.name}`:`Signed in as ${S.name}`);x.pop();then()}
-        catch(z){if($('#fe'))say(z.message||'That didn’t work. Try again.');else err(z);b.disabled=false;b.textContent=was}}};
+        catch(z){if($('#fe')){say(z.message||'That didn’t work. Try again.');if(z.code==='invalid_credentials')shake($('.pw'))}else err(z);b.disabled=false;b.textContent=was}}};
     draw()},true)}
   function account(){if(!uid())return signIn(account);view('Account',async here=>{
     const[p]=await C.rows(`profiles?select=name,share&id=eq.${uid()}`);if(!here())return;

@@ -363,3 +363,5 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:
 #body .kept{display:flex;align-items:flex-start;position:relative;z-index:1;margin:.5rem 0;border-radius:22px;background:var(--card)}#body .kept .row{flex:1;min-width:0;border:0;margin:0;background:none;padding-right:0}.rmv{flex:none;width:44px;height:44px;margin:.35rem .35rem 0 0;display:grid;place-items:center;border-radius:50%;color:var(--mute)}.rmv .i{width:1.1rem;height:1.1rem}
 #toast.undo{pointer-events:auto;display:flex;align-items:center;gap:.4rem;padding-block:.15rem;padding-right:.4rem}#toast button{min-height:44px;padding:0 .8rem;font-weight:700;color:#ff8a8f}
 @media (prefers-reduced-motion:reduce){.swap svg{transition:none}.bub.fresh,#dx,#dm,.prog{animation:none}}
+.fin .halo{position:absolute;z-index:-1;left:50%;top:50%;width:22rem;height:22rem;margin:-14.5rem 0 0 -11rem;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,140,.5),rgba(255,196,110,.18) 55%,transparent)}.fin{isolation:isolate}
+#gmv{margin-bottom:.9rem}a.btn.main{text-decoration:none;display:inline-flex;align-items:center}

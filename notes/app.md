@@ -26,4 +26,4 @@ The owner wants them soft and polished, not photo-real, and mostly on the lights
 - The painted scene pauses while Home scrolls. All of it is still with reduced motion on.
 - The settled snow is class `rime`. Don't call it `cap`: that is the caption in For You.
 
-The app's address is https://besidestillwaters.pages.dev (Cloudflare Pages, publishes on every push to `main`). The GitHub Pages address still works until everyone has moved.
+The app's address is https://besidestillwaters.pages.dev (Cloudflare Pages, publishes on every push to `main`). The GitHub Pages address still works until everyone has moved. There, `app/moved.js` shows how to carry things over, shared links point to the new address, and anyone new is sent straight on. Keep the old one publishing until friends have moved: turning it off loses the notes of anyone without a backup or an account.
