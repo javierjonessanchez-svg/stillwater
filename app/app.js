@@ -5,7 +5,7 @@ import * as rank from './rank.js';
 import {PRAY} from './pray.js';
 import {dayVerse} from './day.js';
 import {sermons} from './sermons.js';
-import {MUSIC,NOISE,tune,setTune} from './music.js';
+import {MUSIC,NOISE,tune,setTune,onControl} from './music.js';
 import {moodOf,lookOf,toneOf,paintScene,setSeason} from './scene.js';
 import {live,pauseLive,resumeLive,setLive} from './live.js';
 import * as deco from './season.js';
@@ -383,7 +383,7 @@ function dress(){const s=festive(),k=stack.at(-1)?.[2];if(s!==dressed){dressed=s
 const nameOf=k=>[...MUSIC,...NOISE].find(t=>t[0]===k)[1];
 function sound(){dress();const k=stack.at(-1)?.[2]||'',inBible=S.mode==='order'&&(sheet.hidden||!['day','serm'].includes(k));document.querySelectorAll('[data-snd]').forEach(b=>b.setAttribute('aria-pressed',S.sound));return setTune(S.sound?(inBible?S.noise:S.music):'')}
 const music={on:()=>S.sound,toggle(){S.sound=!S.sound;save();sound().then(ok=>{if(!ok)toast('The sound needs internet the first time.');else if(S.sound)toast(`${nameOf(tune())}. You can change it in Settings.`)})}};
-$('#snd').onclick=()=>music.toggle();
+$('#snd').onclick=()=>music.toggle();onControl(v=>{S.sound=v;save();sound()});
 let wl=null;const lockOn=async on=>{if(!on){wl?.release?.().catch(()=>{});wl=null;return}try{wl=await navigator.wakeLock?.request('screen')}catch{}};
 srm=sermons({earn:k=>her.earn(k),S,save,open,show,put,bind,esc,human,goTo:r=>goTo(r),get,guard,toast,fail,music,$,pop:()=>stack.pop(),lock:lockOn,touch:()=>{touched=Date.now()},paint:(c,id,t)=>thumb(c,id,moodOf(id,[t]))});
 
