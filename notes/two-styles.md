@@ -33,7 +33,7 @@ It also settles an old problem. The toy character and about 200 toy items were t
 | In three words | warm, bubbly, calm | bold, vast, alive |
 | Like | a picture book by the fire | the opening of a great anime film |
 | Shapes | round, soft, no sharp corners | tapered and crisp, thin lines that swell and fade |
-| Colours | clear and friendly: lake green, coral, cream | ink navy, bronze, ember gold, one strong light |
+| Colours | clear and friendly: lake green, coral, cream | charcoal and black, bronze, ember gold, one strong light (the owner turned down navy) |
 | Light | even and soft | one source, deep shadow, glow at the edges |
 | People | small, big heads, simple faces | about 7.5 heads tall, defined faces, real hands |
 | Movement | bobs, drifts, blinks | wind, weight, cloth, held poses, then speed |

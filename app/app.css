@@ -394,10 +394,9 @@ html:has(#arrive:not(.ar-go)){--edge:#134C3B;--foot:#093128}
 .vibe{text-align:left;background:var(--card);border-radius:22px;padding:.6rem .6rem .9rem;box-shadow:inset 0 0 0 1px var(--line)}.vibe[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--text)}
 .vibe b,.vibe span{display:block;padding-inline:.4rem}.vibe b{font-size:1.0625rem;margin-top:.6rem}.vibe span{font-size:.875rem;line-height:1.3;color:var(--mute)}
 .vb-pic{display:grid;align-content:end;gap:6px;height:96px;padding:12px;border-radius:15px;background:linear-gradient(#17614F,#C9D9A4)}.vb-pic u{display:block;height:12px;border-radius:6px;background:#fff;opacity:.92}.vb-pic u:nth-child(2){width:72%}.vb-pic u:last-child{width:44%;height:18px;border-radius:9px;background:#ff6168;opacity:1}
-.vb-pic.saga{border-radius:8px;background:linear-gradient(#0d1424,#33415f)}.vb-pic.saga u{border-radius:2px;background:#dfe3ec}.vb-pic.saga u:last-child{border-radius:3px;background:#e2a743}
-html[data-style=saga]{--paper:#e8eaef;--card:#f8f9fb;--text:#141b2b;--mute:#525c70;--line:#cfd4de;--fill:#dbdfe8;--accent:#8a5208;--btn:#141b2b;--on:#fff}
-@media (prefers-color-scheme:dark){html[data-style=saga]{--paper:#0d1320;--card:#182134;--text:#f1f3f8;--mute:#a3adc2;--line:#2b3650;--fill:#27324a;--accent:#e9b04c;--btn:#f1f3f8;--on:#0d1320}
- html[data-style=saga] #sheet:not(.page){--paper:#111828;--card:#1c263b;--fill:#2a3650}html[data-style=saga] body.paged #tabbar{background:rgba(19,27,43,.9)}html[data-style=saga] body.paged #tabbar button[aria-current]{background:#27324a}}
+.vb-pic.saga{border-radius:8px;background:linear-gradient(#0c0c0c,#3a3634)}.vb-pic.saga u{border-radius:2px;background:#dfe3ec}.vb-pic.saga u:last-child{border-radius:3px;background:#e2a743}
+@media (prefers-color-scheme:light){html[data-style=saga]{--paper:#ececec;--card:#fafafa;--text:#161616;--mute:#565656;--line:#d5d5d5;--fill:#dedede;--accent:#8a5208;--btn:#161616;--on:#fff}}
+@media (prefers-color-scheme:dark){html[data-style=saga]{--accent:#e9b04c;--on:#121212}} /* dark: the same charcoal and black as Cozy, with gold */
 html[data-style=saga] :is(.pane,.srm,.plan,.vibe,.today,.kept){border-radius:8px}html[data-style=saga] :is(.today>canvas,.pane canvas,.srm canvas){border-radius:6px}
 html[data-style=saga] :is(.btn,.chips button,.field,.today .go,#body .set select){border-radius:6px}html[data-style=saga] #tabbar{border-radius:12px}html[data-style=saga] #tabbar button{border-radius:8px}html[data-style=saga] #sheet:not(.page){border-radius:10px 10px 0 0}
 html[data-style=saga] :is(.hi h1,#sheet.page #sheetTitle){font:500 1.95rem/1.15 var(--serif);letter-spacing:0}html[data-style=saga] .pane{box-shadow:inset 0 0 0 1px var(--line)}
