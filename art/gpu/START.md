@@ -8,7 +8,7 @@ No backgrounds or new animations until the tools run on the owner's PC.
 On `main` there is now a Journey tab (`app/hero/hub.js`, `road.js`) that holds character, items, chests, story and growth tree. Read "The Journey tab" in `notes/interface.md`, and pull before touching `app/hero/`. `READY` is still false, but "Try it" there shows the early character and a plain placeholder chest (`app/hero/chest.js`) to anyone who taps it.
 Also new there: 22 badges, banners and frames and a profile card (`app/hero/badges.js`). Start from that list for any anime banners or badges. Buttons share one press effect through the CSS `scale` property: no `:active` transforms.
 To settle with the owner, where that plan and this one differ:
-- **First still:** that plan says the Red Sea verse scene, this one says the lake chest. Both test water.
+- **First still:** the Great Tree (`notes/saga-journey.md` on `main`: the owner wants a gigantic, realistic-feeling tree like Yggdrasil, without the myth), the Red Sea scene, or the lake chest. Ask which; suggestion: the tree. It replaces step 4 below if chosen.
 - **Sliding layers:** scenes made of 3 sliding layers can bring back "image cutouts put together". Test one early.
 - **Chests:** the app has four (Traveller, Silver, Royal, Christmas). Lake, volcanic, crystal and the rest have no place in it yet.
 - **Film size:** that plan allows 1.5 MB. See the test in `PLAN.md`.
