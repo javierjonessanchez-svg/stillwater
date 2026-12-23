@@ -33,8 +33,8 @@ export const bauble=k=>`<i class="bauble" aria-hidden="true"><i class="orn" styl
 export const holly=`<i class="holly orn" style="--n:${KIND.holly}" aria-hidden="true"></i>`;
 export const cap=(n,flip)=>`<i class="rime${flip?' flip':''}" style="--cap:url(img/cap${n}.webp)" aria-hidden="true"></i>`;
 const GLOW=['255,190,90','255,84,72','96,226,140','110,160,255'];
-let lc=null,lg=null,LW=0,LK=1,bulbs=[],spans=[],orns=[],lraf=0,llast=0,stir=0,halos=null,small=null,page=null,top0=0,tuck=false;const LH=88;
-function cord(){LW=Math.min(704,innerWidth);LK=Math.min(2,devicePixelRatio||1);small=null;lc.width=LW*LK;lc.height=LH*LK;lc.style.width=LW+'px';lg=lc.getContext('2d');const n=Math.max(3,Math.round(LW/132)),s=LW/n;let k=0;
+let lc=null,lg=null,LW=0,LK=1,bulbs=[],spans=[],orns=[],lraf=0,llast=0,stir=0,halos=null,small=null,page=null,top0=0,tuck=false,clear=0;const LH=88;
+function cord(){LW=Math.min(704,innerWidth);LK=Math.min(2,devicePixelRatio||1);small=null;clear=lc.offsetTop;lc.width=LW*LK;lc.height=LH*LK;lc.style.width=LW+'px';lg=lc.getContext('2d');const n=Math.max(3,Math.round(LW/132)),s=LW/n;let k=0;
   spans=Array.from({length:n},(_,i)=>({x:i*s,w:s,sag:[15,20,13,18][i%4],b:0,v:0}));bulbs=[];spans.forEach((q,i)=>{for(const u of[.14,.38,.62,.86])bulbs.push({q,u,c:k++%4,a:rnd(.1,-.1),v:0,p:rnd(60),s:rnd(.9,.45),hot:0})})}
 function hum(){cancelAnimationFrame(lraf);lraf=0;if(!lc?.isConnected||document.hidden)return;llast=performance.now();if(calm.matches){lit(0);return}lraf=requestAnimationFrame(sway)}
 function sway(t){if(!lc.isConnected){lraf=0;orns=[];return}lraf=requestAnimationFrame(sway);if(t-llast<(tuck?90:stir<.08?46:15))return;const dt=Math.min(.05,(t-llast)/1e3);llast=t;stir*=Math.pow(.25,dt);const T=t/1e3;
@@ -51,7 +51,7 @@ const kick=(o,v)=>{o.v+=v;stir=1};
 const shake=(c,k=.5)=>c?.animate([{transform:`scale(var(--f),1)`},{transform:`scale(var(--f),${k})`,offset:.04},{transform:`scale(var(--f),${k})`,offset:.3},{transform:`scale(var(--f),1)`}],{duration:7000,easing:'ease-in-out'});
 export function hang(root){ // once a page with lights on it is up
   lc=root.querySelector('canvas.lights');if(!lc)return;orns=[...root.querySelectorAll('.bauble')].map((el,i)=>({el,a:rnd(.16,-.16),v:0,p:i*1.7,d:i%2?1:-1}));cord();top0=root.scrollTop;tuck=false;stir=1;hum();if(page===root)return;page=root;
-  root.addEventListener('scroll',()=>{if(!lc.isConnected)return;const y=root.scrollTop,d=Math.max(-60,Math.min(60,y-top0));top0=y;tuck=y>140;lc.style.transform=`translateY(${-Math.min(40,Math.max(0,y)*.45).toFixed(1)}px)`;if(calm.matches)return;stir=1;for(const q of spans)q.v-=d*1.5;bulbs.forEach((b,i)=>b.v+=d*.02*(i%2?1:-1)*(.6+b.s*.6));for(const o of orns)o.v+=d*.011*o.d;
+  root.addEventListener('scroll',()=>{if(!lc.isConnected)return;const y=root.scrollTop,d=Math.max(-60,Math.min(60,y-top0));top0=y;tuck=y>140;lc.style.transform=`translateY(${-Math.min(40+clear,Math.max(0,y)*(clear?.8:.45)).toFixed(1)}px)`;if(calm.matches)return;stir=1;for(const q of spans)q.v-=d*1.5;bulbs.forEach((b,i)=>b.v+=d*.02*(i%2?1:-1)*(.6+b.s*.6));for(const o of orns)o.v+=d*.011*o.d;
     if(Math.abs(d)>22&&Math.random()<.3){const c=[...root.querySelectorAll('.rime')],e=c[Math.floor(rnd(c.length))];if(e)powder(e.getBoundingClientRect(),4)}},{passive:true});
   addEventListener('resize',()=>{if(lc.isConnected){cord();hum()}});document.addEventListener('visibilitychange',hum);
   const touch=(e,k)=>{if(!lc.isConnected||calm.matches)return;const r=lc.getBoundingClientRect();if(e.clientY-r.top>LH+10)return;for(const b of bulbs){const x=b.x+r.left-e.clientX,y=b.y+r.top-e.clientY,d=Math.hypot(x,y);if(d<(k?30:20)){const f=1-d/40;kick(b,k?(x<0?6:-6)*f:Math.max(-5,Math.min(5,-(e.movementX||0)*.5))*f);if(k)b.hot=1;b.q.v+=k?60*f:0}}};
