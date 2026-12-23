@@ -25,3 +25,5 @@ The owner wants them soft and polished, not photo-real, and mostly on the lights
 - The first version was too big and ran at 20 to 30 frames a second. Now `app/season.js` has no drawing loops: lights are drawn once and fade with CSS, and swings, falling snow, the hat and loose flakes are browser animations of transform and opacity only. Keep it that way, and keep pieces small (ornaments 26px, hat 18px). Settled snow is on today's card only.
 - The painted scene pauses while Home scrolls. All of it is still with reduced motion on.
 - The settled snow is class `rime`. Don't call it `cap`: that is the caption in For You.
+
+The app's address is https://besidestillwaters.pages.dev (Cloudflare Pages, publishes on every push to `main`). The GitHub Pages address still works until everyone has moved.

@@ -63,7 +63,7 @@ Good to know:
 
 1. In Supabase, open **Edge Functions**, make a new function named exactly `remind`, paste all of `supabase/functions/remind/index.ts`, and deploy it.
 2. In that function's settings, turn **Verify JWT** off. The function checks its own secret, which only the database knows.
-3. Fill in the three public values at the top of `supabase/reminders.sql`, paste it into the **SQL Editor** and run it.
+3. Check the three public values at the top of `supabase/reminders.sql` (change them for your own project), paste it into the **SQL Editor** and run it.
 4. In the app, open Friends, then Evening reminder. On iPhone the app must be on the home screen first (iOS 16.4 or later).
 
 Each person gets at most one reminder a day at the time they chose, in their own time zone. It says if they haven't finished and names friends in their groups who haven't. Anyone who hides their reading is never named. A nudge reaches a phone once a day per friend; otherwise it goes in the group's messages.

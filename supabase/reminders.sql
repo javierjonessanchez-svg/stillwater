@@ -1,10 +1,10 @@
 -- Evening reminders and nudges. Run after setup.sql, and after adding the "remind" Edge Function.
--- Fill in the three values. All three are public. Safe to run again.
+-- The three values below are filled in for this app. All three are public. Safe to run again.
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 update app.config set
-  url='https://YOUR-PROJECT.supabase.co',
-  apikey='YOUR-PUBLISHABLE-KEY',
-  home='https://YOUR-NAME.github.io/stillwater/';
+  url='https://cunupibfuanmjbiwrcao.supabase.co',
+  apikey='sb_publishable_v069IjWxsJXRwUr88eS1uA_oUylkUX_',
+  home='https://besidestillwaters.pages.dev/';
 select cron.schedule('stillwater-reminders','*/15 * * * *','select app.kick()');
 select app.kick();   -- first call makes the notification keys
