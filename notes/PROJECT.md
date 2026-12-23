@@ -15,6 +15,9 @@ A free Bible app for its owner and friends (iPhone and Android), installed from 
 - Subagents are welcome: separate plan, build and review roles with different points of view.
 - Answers start with the answer, short, no filler. Point out risks. Ask before large changes of direction. Written for someone on a phone, not a programmer.
 
+## Two styles
+Cozy (as it is) and Saga (grown-up anime), one switch in Settings. Read `notes/two-styles.md` before drawing anything or changing colours: it has the rules, scene list, order of work and open decisions. The toy items belong to Cozy.
+
 ## Changing how anything looks or moves
 Read `notes/interface.md` first, on either track. It has the rules, the ready-made pieces and the checks.
 
