@@ -242,16 +242,18 @@ body.inday #tabbar{display:none}#sheet[data-kind=day]{padding:0;background:#1212
 @media (max-height:700px){.k-quiz{padding-bottom:calc(var(--tb) + 3.6rem)}.k-quiz .in{padding-right:3.4rem;box-sizing:border-box}.k-quiz .under{display:none}.k-quiz .t{--fs:1.45rem!important}.qz{gap:.45rem;margin-top:.9rem}.qz button{min-height:44px}.qn{margin-top:.7rem;font-size:.9375rem}}
 
 /* Christmas: on from 1 December to Epiphany, and off in Settings */
-#snow{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}.today #snow{position:absolute;z-index:1;opacity:1;transition:none}
-.lights{display:block;position:absolute;z-index:3;top:var(--st);left:50%;margin-left:calc(min(704px,100vw)/-2);pointer-events:none;will-change:transform}.xmas #sheet[data-kind=home] #body{padding-top:4.5rem}
-.orn{display:block;width:40px;height:40px;background:url(img/xmas.webp) calc(var(--n)*-40px) 0/400px 40px no-repeat}
-.bauble{position:absolute;z-index:2;top:2px;right:2.5rem;width:40px;padding-top:15px;transform-origin:50% 0;will-change:transform;pointer-events:none}.bauble:before{content:'';position:absolute;left:19.500px;top:0;width:1px;height:18px;background:linear-gradient(#caa15a,#8a6a34)}.bauble .orn{filter:drop-shadow(0 4px 5px rgba(0,0,0,.35))}
-.rime{--f:1;--h:34px;position:absolute;z-index:1;left:13px;right:13px;top:calc(var(--h)*-.63);height:var(--h);background:var(--cap) 0 0/100% 100% no-repeat;transform-origin:50% 63%;transform:scale(var(--f),1);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(20,40,70,.22))}.rime.flip{--f:-1}
-@media (prefers-color-scheme:dark){.rime{filter:brightness(.9) drop-shadow(0 2px 2px rgba(0,0,0,.4))}}
-.xmas .today{overflow:visible;margin-top:1.4rem;margin-bottom:1.5rem}.xmas .today>canvas:not(#snow),.today #snow{border-radius:28px}.xmas .today .rime{--h:42px}.xmas .pane{margin:1.35rem 0}
-.holly{position:absolute;right:-15px;top:-17px;transform:rotate(16deg);transition:transform .35s cubic-bezier(.3,1.9,.5,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.today:active .holly{transform:rotate(-8deg) scale(1.12)}
-#tabbar .rime{--h:21px;left:27px;right:27px}#gb .rime{right:36%}#gs .rime{left:34%}#gx .rime{--h:30px}.hat{position:absolute;z-index:2;left:0;top:-3px;width:0;height:24px;pointer-events:none;transform-origin:0 100%}.hat .orn{width:24px;height:24px;margin-left:1px;background-size:240px 24px;background-position:calc(var(--n)*-24px) 0;transform:rotate(17deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
-#fleck{position:fixed;inset:0;width:100%;height:100%;z-index:11;pointer-events:none}
+#snow{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;contain:strict}.today #snow{position:absolute;z-index:0;border-radius:28px}#snow i,.bits i{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(closest-side,#fff 30%,rgba(255,255,255,.55) 60%,transparent);will-change:transform,opacity}
+.bits{position:fixed;inset:0;z-index:11;pointer-events:none}.bits i{will-change:transform,opacity}
+.xmas #sheet[data-kind=home] #body{position:relative;padding-top:3.1rem}.lights{position:absolute;top:0;left:50%;height:58px;transform-origin:50% 0;translate:-50% 0;pointer-events:none;will-change:transform}.lights canvas{position:absolute;inset:0;width:100%;height:100%}
+.lights canvas+canvas{animation:glow 4.8s ease-in-out infinite alternate;will-change:opacity}.lights canvas:nth-child(3){animation-duration:6.1s;animation-delay:-2.3s}.lights canvas:nth-child(4){animation-duration:5.3s;animation-delay:-4s}@keyframes glow{0%{opacity:.35}45%,to{opacity:1}}
+.orn{display:block;width:26px;height:26px;background:url(img/xmas.webp) calc(var(--n)*-26px) 0/260px 26px no-repeat}
+.bauble{position:absolute;z-index:1;top:1rem;right:1.5rem;width:26px;pointer-events:none}.bauble i{display:block;transform-origin:50% 0}.bauble>i{will-change:transform}.bauble>i>i{margin-top:6px;transform-origin:50% -6px;animation:sway 5.5s ease-in-out infinite alternate}.pane+.pane .bauble>i>i{animation-duration:6.4s;animation-delay:-3s}.bauble>i:before{content:'';position:absolute;left:12.500px;top:0;width:1px;height:8px;background:#b08a4a}@keyframes sway{from{transform:rotate(-3.500deg)}to{transform:rotate(3.500deg)}}
+.rime{position:absolute;z-index:1;left:22px;right:22px;top:-13px;height:21px;background:url(img/cap0.webp) 0 0/100% 100% no-repeat;pointer-events:none;opacity:.94}.xmas .today{overflow:visible}.xmas .today>canvas{border-radius:28px}
+.holly.orn{position:absolute;right:-8px;top:-11px;transform:rotate(16deg);transition:transform .35s cubic-bezier(.3,1.7,.5,1)}.today:active .holly{transform:rotate(-4deg) scale(1.08)}
+.hat{position:absolute;z-index:2;left:0;top:1px;width:0;height:18px;pointer-events:none;will-change:transform}.hat .orn{width:18px;height:18px;margin-left:3px;background-size:180px 18px;background-position:calc(var(--n)*-18px) 0;transform:rotate(17deg)}
+@media (prefers-reduced-motion:reduce){.lights canvas,.bauble i{animation:none!important}}
+/* pages slide out of sight softly at the top, instead of being cut */
+#sheet.page[data-kind=home]:before{content:'';position:absolute;z-index:3;left:0;right:0;top:calc(var(--st) + .4rem);height:1.1rem;background:linear-gradient(var(--paper),transparent);pointer-events:none;opacity:0;transition:opacity .2s}#sheet.page[data-kind=home].low:before{opacity:1}
 .today .go{position:relative}
 
 /* setup and seasons of life */

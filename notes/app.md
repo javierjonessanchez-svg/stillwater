@@ -22,5 +22,6 @@ The owner likes YouVersion's dark home screen, so pages follow it: neutral charc
 ## Christmas decorations (22 December 2026)
 The owner wants them soft and polished, not photo-real, and mostly on the lights and buttons. The painted scenes were left alone.
 - `tools/xmas/render.py` makes the lights, star, bauble, bell, cane, hat, holly and snow in Blender (`pip install bpy`); `finish.py` packs them into `app/img/` (about 65 KB in all).
-- `app/season.js`: `lights()` and `hang()` run one small canvas and a swing for each bulb and ornament; `knock()` drops powder and presses the snow down, which then builds up again; `hop()` moves the hat to the current tab; `flurry()` is the burst when a verse is loved. All of it is still with reduced motion on.
-- The snow on cards is class `rime`. Don't call it `cap`: that is the caption in For You.
+- The first version was too big and ran at 20 to 30 frames a second. Now `app/season.js` has no drawing loops: lights are drawn once and fade with CSS, and swings, falling snow, the hat and loose flakes are browser animations of transform and opacity only. Keep it that way, and keep pieces small (ornaments 26px, hat 18px). Settled snow is on today's card only.
+- The painted scene pauses while Home scrolls. All of it is still with reduced motion on.
+- The settled snow is class `rime`. Don't call it `cap`: that is the caption in For You.

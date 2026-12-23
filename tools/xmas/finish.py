@@ -8,4 +8,4 @@ for k in('bulb','glow'):
 for n in('star','bauble','bell','cane','hat','holly'):
     i=im(n);h=C*i.height//i.width;s.paste(i.resize((C,h),Image.LANCZOS),(x,(C-h)//2));x+=C
 s.save(app+'/img/xmas.webp',quality=88,method=6)
-for n in('cap0','cap1'):im(n).resize((1200,146),Image.LANCZOS).save(f'{app}/img/{n}.webp',quality=82,method=6)
+for n in('cap0',):im(n).resize((1200,146),Image.LANCZOS).save(f'{app}/img/{n}.webp',quality=82,method=6)
