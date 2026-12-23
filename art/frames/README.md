@@ -9,7 +9,7 @@ A guide clip gives poses and timing. Every frame is then drawn new at 1080 x 190
 5. `ink.py` makes extra impact drawings from our own drawings: `shape`, `thin`, `heavy`, `rush`
 6. `play.py clip out sound film.mp4 [slow from to]` plays them by the clip's `sheet.json` and counts flashes (limit 3 a second)
 
-`volcanic/`: stone and fire chest. Ours: the water drop in the lock, ripple rings on landing, painted sky and ground, five impact drawings.
+`volcanic/`: stone and fire chest. Ours: the water drop in the lock, ripple rings on landing, painted sky and ground, four impact drawings.
 `geode/`: crystal chest with a breastplate. Ours: the drop on the breastplate and lock, the starting picture, the flat blue and burst drawings.
 Numbers from 200 up are `ink.py` drawings.
 
