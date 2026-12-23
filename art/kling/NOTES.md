@@ -63,3 +63,15 @@ Technique only; its characters are not used.
 | One drop falls, rings spread over black water (frames 955 to 982) | Our opening beat: quiet first, then power |
 | Impact group, frames 740 to 746: white with a small figure, dark red, white with torn bands, yellow and black | Each picture in the group is a different idea and lasts 1 to 2 frames |
 | Vertical light cut that splits the ice in two | A clean straight cut of light opens a chest |
+
+## Free anime generators, checked 23 Dec 2026 (search summaries, not the companies' own terms pages)
+| Tool | Free plan | Free output in the app? |
+|---|---|---|
+| OiiOii | small check-in credits; sources disagree on whether free users get video at all | rights tied to paid plans |
+| PixVerse, Vidu, Hailuo, Kling | small credits, watermark | no, non-commercial |
+| Pika | no free credits | no |
+| Wan 2.2 (open model, Apache 2.0) | free, needs a strong graphics card | yes |
+| Canva, engine H3 Max, style "anime" | uses the monthly AI allowance; 5-15 s, 9:16, 768p, sound | summaries say you own the output; keep the AI marking; sources conflict on free plans, read the terms before shipping |
+
+Free non-commercial clips are for looking at and learning from. Tracing one is still a copy of it.
+Water research: woodblock (Hokusai) water, 3D waves first and then hand-drawn key frames, line thickness tuned by trial; big moves are creatures and giant waves.
