@@ -1,6 +1,15 @@
 # Start here: Stillwater RPG art, now on the owner's own PC
 You are carrying on from a cloud chat. The owner has a private package beside the repository folder: open `1-start/READ-ME-FIRST.md` in it first (their clips, all they have said, the films so far). Never commit anything from it. Then read this, then `PLAN.md` and `WATER.md` beside it.
 
+## Two styles (owner's decision, 23 Dec)
+The whole app comes in **Cozy** (simple, bubbly, for kids and whoever wants it) and **Saga** (detailed, grown-up, story, gear, anime), verse backgrounds included. Everything in this folder is **Saga**. The toy items belong to Cozy. Read `notes/two-styles.md` on `main`: its drawing style, Trials and the road map are proposals, not approved.
+No backgrounds or new animations until the tools run on the owner's PC.
+To settle with the owner, where that plan and this one differ:
+- **First still:** that plan says the Red Sea verse scene, this one says the lake chest. Both test water.
+- **Sliding layers:** scenes made of 3 sliding layers can bring back "image cutouts put together". Test one early.
+- **Chests:** the app has four (Traveller, Silver, Royal, Christmas). Lake, volcanic, crystal and the rest have no place in it yet.
+- **Film size:** that plan allows 1.5 MB. See the test in `PLAN.md`.
+
 ## First, in this order
 1. Look only: run `check.ps1` (graphics card, its memory, PC memory, free disk, what is installed). Tell the owner in plain words what the PC can do.
 2. Propose the installs in ONE list: what each is for, size, licence read on its own page, free or not. Wait for a yes. Likely: Blender, ComfyUI, one anime image model, Wan 2.2. Official downloads only. Pick sizes by the real card memory.

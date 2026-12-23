@@ -60,3 +60,6 @@ Learn how it is done from real sources, write it as rules, then draw our own.
 4. **Test:** draw one still per element by the rules. Owner compares it with the reference side by side.
 
 Line we keep: rules and measurements, yes. Tracing frames, or training a model on another studio's frames, no. Only our own approved drawings train the style add-on.
+
+## Film size on phones (measured 23 Dec on the crystal film, about 5 s, with sound)
+1080 wide, h264 crf 28: 2.8 MB. 720 wide, crf 24: 2.5 MB. The ink frame looked clean in both. The limit of 1.5 MB in `notes/two-styles.md` looks too tight for this style; 3 MB is realistic. Not tried: newer formats (HEVC, AV1), which may be smaller but need checking on iPhone.
