@@ -2,6 +2,8 @@
 import * as G from './game.js';
 import {ITEMS} from './items.js';
 import {PACKS} from './packs.js';
+import {canGrow} from './road.js';
+import {hub} from './hub.js';
 let A=null,X=null,all=null,loading=null;
 /* the pictures are only fetched when somebody uses them */
 export const art=()=>loading??=(async()=>{const[a,x,...p]=await Promise.all([import('./avatar.js'),import('./chest.js'),...PACKS.map(n=>import(`./packs/${n}.js`))]);
@@ -25,33 +27,37 @@ export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,c
   function earn(k,where){if(!G.KEY.test(k)||S.got[k])return 0;S.got[k]=now();save();const n=G.XP[k.split(':')[0]]||0;if(on()&&n)where?pearl(where,n):pending+=n;return n}
   function pearl(at,n){const r=at.getBoundingClientRect?.()||at,p=document.createElement('div');p.className='pearl';p.setAttribute('aria-hidden','true');p.textContent='+'+n;p.style.left=r.left+r.width/2+'px';p.style.top=Math.max(60,r.top)+'px';document.body.append(p);setTimeout(()=>p.remove(),1300)}
 
-  /* ---------- Home ---------- */
-  function home(){if(S.rpg==='off'||!ready())return;const b=$('#me'),here=guard();
-    if(!on()){const e=$('#hro');if(!e)return;e.innerHTML='<div class="hrow"><i class="hpic" aria-hidden="true"></i><div><b>Make a character</b><span>Pick up clothes, tools and the odd donkey as you read. It’s just for fun.</span><div class="chips"><button id="hy">Make one</button><button id="hn">No thanks</button></div></div></div>';
-      $('#hy').onclick=()=>maker(true);$('#hn').onclick=()=>{S.rpg='off';save();e.replaceChildren();toast('You can turn it on in Settings.')};
-      art().then(()=>{if(here())$('.hpic').innerHTML=face({head:'headscarf',skin:'honey',hair:'curly',companion:''},76)}).catch(()=>{});return}
-    art().then(()=>{if(!here()||!b)return;const s=b.querySelector('span');s.className='mug';s.innerHTML=face({...S.av.look,...W()},38);const n=due().length;if(n||G.level(S)>S.lvl){b.classList.add('news');b.setAttribute('aria-label',`You, your character and settings. ${n?`${n} ${n===1?'chest':'chests'} to open`:'New level'}`)}
-      if(pending){pearl(b,pending);pending=0}}).catch(()=>{})}
+  /* ---------- Home and the tab ---------- */
+  function home(){nudge();const b=$('#me'),here=guard();if(!on()||!b)return;
+    art().then(()=>{if(!here())return;const s=b.querySelector('span')||b;if(s!==b){s.className='mug';s.innerHTML=face({...S.av.look,...W()},38)}nudge();if(pending){pearl($('[data-tab=journey]'),pending);pending=0}}).catch(()=>{})}
+  /* a dot on the Journey tab when something is waiting there */
+  const waiting=()=>on()&&all?due().length:0;
+  function nudge(){const t=$('[data-tab=journey]');if(!t)return;t.hidden=S.rpg==='off';const w=waiting()>0||S.lvl>0&&G.level(S)>S.lvl||S.lvl>0&&canGrow(S);t.classList.toggle('news',w);w?t.setAttribute('aria-label','Journey, something new'):t.removeAttribute('aria-label')}
 
   /* ---------- your page ---------- */
   const scene=(id,h='')=>`<div class="stage" id="${id}"><canvas aria-hidden="true"></canvas>${h}</div>`;
   /* the character by the water, with a reflection */
   const stand=(svg,extra='')=>`<div class="stand">${svg}</div><div class="stand glass" aria-hidden="true">${svg.replace(/id="(v[^_"]*_)/g,'id="r$1').replace(/#(v[^_)"]*_)/g,'#r$1').replace(/class="a-\w"/g,'').replace('role="img" aria-label="Your character"','')}</div>${extra}`;
   const paintStage=(id,b)=>{const c=$(`#${id} canvas`);if(c)paint(c,'you'+b,b||'mist')};
-  const bar=()=>{const p=G.progress(S);return`<div class="lvl"><b>Level ${p.level}</b><span class="xb" role="img" aria-label="${p.left} points to level ${p.level+1}"><i style="transform:scaleX(${p.part.toFixed(3)})"></i></span><span>${p.left} to go</span></div>`};
+  const bar=()=>{const p=G.progress(S);return`<button class="lvl" data-j="levels"><b>Level ${p.level}</b><span class="xb" role="img" aria-label="${p.left} points to level ${p.level+1}"><i style="transform:scaleX(${p.part.toFixed(3)})"></i></span><span>${p.left} to go</span></button>`};
   const titleOf=()=>(G.titles(S).find(t=>t[0]===S.av.title)||G.TITLES[0])[1]+(G.tags(S).find(t=>t[0]===S.av.tag)?', '+G.tags(S).find(t=>t[0]===S.av.tag)[1]:'');
-  function page(host){if(!on())return false;host.innerHTML='<div class="stage"></div>';const here=guard();
+  const got=()=>fresh?`<div class="hrow got"><i class="hpic">${A.icon(fresh.id)}</i><div><b>${esc(fresh.name)}</b><span class="t-${fresh.tier}">${word(fresh)}</span></div>${W()[fresh.slot]===fresh.id?'<span class="mute">On</span>':'<button class="btn" id="pt">Put it on</button>'}</div>`:'';
+  const wear=()=>bind('#pt',()=>{S.av.wear[fresh.slot]=fresh.id;touch();show()});
+  const H=hub(x,{on,now,nudge,due:waiting,bag:()=>bag(),chests:()=>chestPage()});
+  /* The Journey tab. The levels, the growth and the story work for everyone; the character, items and chests wait until somebody has made one. */
+  function page(host){const here=guard();if(!S.lvl&&!S.got.hello){const had={...S.got};G.backfill(S);Object.assign(S.got,had)}
+    if(!on()){host.innerHTML=`<div class="hrow jnew"><div><b>Your character</b><span>New artwork is being made. You can try the early version now, and keep everything you find.</span><div class="chips"><button id="hy">Try it</button></div></div></div>${bar()}${H.rest()}`;S.lvl=G.level(S);save(false);H.wire();bind('#hy',()=>{localStorage['stillwater-preview']='1';if(S.got.hello){S.rpg='on';save();show()}else maker(true)});nudge();return}
+    host.innerHTML='<div id="jtop"><div class="stage"></div></div>'+H.rest();H.wire();
     art().then(()=>{if(!here())return;const q=due(),L=G.level(S),up=L>S.lvl&&S.lvl>0,kind=q[0]&&G.kindOf(q[0]);
       const news=up?G.TITLES.concat(G.BANNERS).filter(t=>t[2]>S.lvl&&t[2]<=L).map(t=>t[1]):[];const tool=up?all.filter(i=>{const[a,b]=i.src.split(':');return a==='level'&&b>S.lvl&&b<=L}):[];
       host.innerHTML=scene('stg',stand(dress({},{w:190}))+(q.length?`<button class="cst" id="oc" aria-label="Open a ${G.CHESTS[kind].name}. ${q.length} waiting">${X.chest(kind,{w:104})}${q.length>1?`<b>${q.length}</b>`:''}</button>`:''))+
         `<div class="who1"><b>${esc(S.name||'You')}</b><span>${esc(titleOf())}</span></div>${bar()}`+
-        (up?`<div class="sum up"><b>Level ${L}</b><p>${[...news.map(esc),...tool.map(t=>esc(t.name))].join(', ')||'Another chest is waiting for you.'}</p></div>`:'')+
-        (fresh?`<div class="hrow got"><i class="hpic">${A.icon(fresh.id)}</i><div><b>${esc(fresh.name)}</b><span class="t-${fresh.tier}">${word(fresh)}</span></div>${W()[fresh.slot]===fresh.id?'<span class="mute">On</span>':'<button class="btn" id="pt">Put it on</button>'}</div>`:'')+
-        `<button class="btn main wide" id="hb">Open your bag</button><h3>This week’s missions</h3><div class="mis">${G.missions(S,now()).map(m=>`<div class="${m.done?'on':''}"><b>${m.text}</b><span class="xb"><i style="transform:scaleX(${m.have/m.of})"></i></span><span>${m.done?'Done':`${m.have} of ${m.of}`}</span></div>`).join('')}</div><p class="mute small">All three earn a silver chest. New ones every Monday.</p>
-        <h3>What you’ve built</h3><div class="stats">${G.stats(S).map((s,i)=>`<button data-s="${i}" class="s-${s.id}"><b>${s.n}</b><span>${s.name}</span></button>`).join('')}</div><p class="mute small" id="why" aria-live="polite">Tap one to see where it comes from.</p><p class="mute small">This counts what you’ve done in the app. It doesn’t measure your faith, and God doesn’t love you more at level 20.</p>`;
-      S.lvl=L;save(false);paintStage('stg',S.av.banner);const st=host.querySelector('.stand');let taps=0;st.onclick=()=>{if(!calm.matches)st.animate([{transform:'none'},{transform:'scale(1.06,.93)',offset:.2},{transform:'translateY(-16px) scale(.97,1.04)',offset:.5},{transform:'scale(1.05,.95)',offset:.8},{transform:'none'}],{duration:480,easing:'ease-out'});
+        (up?`<div class="sum up"><b>Level ${L}</b><p>${[...news.map(esc),...tool.map(t=>esc(t.name))].join(', ')||'Another chest is waiting for you.'}</p></div>`:'')+got()+H.rest();
+      S.lvl=L;save(false);nudge();H.wire();paintStage('stg',S.av.banner);const st=host.querySelector('.stand');let taps=0;st.onclick=()=>{if(!calm.matches)st.animate([{transform:'none'},{transform:'scale(1.06,.93)',offset:.2},{transform:'translateY(-16px) scale(.97,1.04)',offset:.5},{transform:'scale(1.05,.95)',offset:.8},{transform:'none'}],{duration:480,easing:'ease-out'});
         if(++taps===7&&earn('e:raven',st)){fresh=all.find(i=>i.id==='raven');toast('Elijah’s raven has found you.',3500);setTimeout(show,700)}};
-      bind('#hb',()=>bag());bind('[data-s]',b=>{const s=G.stats(S)[b.dataset.s];$('#why').textContent=`${s.name}: ${s.why}.`});bind('#oc',()=>chest(q[0]));bind('#pt',()=>{S.av.wear[fresh.slot]=fresh.id;touch();show()})}).catch(()=>{if(here())host.replaceChildren()});return true}
+      bind('#oc',()=>chest(q[0]));wear()}).catch(()=>{if(here())$('#jtop')?.replaceChildren()})}
+  /* every kind of chest: how it's earned, what the odds are, and any that are waiting */
+  function chestPage(){open('Chests',()=>{const here=guard();put('');art().then(()=>{if(!here())return;const q=due();put(got()+Object.entries(G.CHESTS).map(([k,c])=>{const w=q.filter(e=>G.kindOf(e)===k);return`<div class="hrow jch"><i>${X.chest(k,{w:76})}</i><div><b>${c.name}</b><span>${c.how}.</span><span class="odds">${G.TIERS.map((t,i)=>c.odds[i]?`<i class="t-${t}">${NAMES[t]} ${c.odds[i]}%</i>`:'').join('')}</span>${w.length?`<button class="btn main" data-open="${w[0]}">${w.length>1?`Open one of ${w.length}`:'Open'}</button>`:''}</div></div>`}).join('')+'<p class="mute small">Nothing repeats, every tenth chest is epic or better, and nothing here can be bought. Christmas things come back each December.</p>');bind('[data-open]',b=>chest(b.dataset.open));wear()}).catch(()=>here()&&x.fail())},true)}
 
   /* ---------- opening a chest ---------- */
   async function chest(key){const kind=G.kindOf(key),it=G.draw(S,all,kind);if(!it)return;
@@ -69,7 +75,7 @@ export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,c
   const info=it=>{const e=$('#inf');if(!e)return;e.innerHTML=it?`<b>${esc(it.name)}</b><span class="t-${it.tier}">${word(it)}</span><p>${esc(it.line)}</p>${it.ref?`<button class="link" id="ir">${esc(human(it.ref))}</button>`:''}`:`<b>${esc(S.name||'You')}</b><span>${esc(titleOf())}</span><p>Tap something to put it on. Tap it again to take it off.</p>`;if(it?.ref)$('#ir').onclick=()=>goTo(it.ref)};
   function things(here,own,w){const T=G.TIERS,list=[...own].reverse().filter(i=>grp==='new'||(inGroup[grp]||[grp]).includes(i.slot)).sort((a,b)=>T.indexOf(b.tier)-T.indexOf(a.tier));info(own.find(i=>i.id===pick));
     $('#bg').innerHTML=`<div class="chips gr">${GROUPS.map(([k,t])=>`<button data-g="${k}" aria-pressed="${grp===k}">${t}</button>`).join('')}</div><div class="things">${list.map(i=>`<button data-i="${i.id}" class="b-${i.tier}" aria-pressed="${w[i.slot]===i.id}" aria-label="${esc(i.name)}, ${word(i)}"></button>`).join('')}</div>${list.length?'':'<p class="mute">Nothing here yet. Chests come from finished days, missions and levels.</p>'}
-      <p class="mute small">${own.length} of ${all.length} found.</p><details class="att"><summary>What’s in the chests?</summary>${Object.values(G.CHESTS).map(c=>`<div><b>${c.name}</b><span>${c.how}.</span><span class="odds">${T.map((t,i)=>c.odds[i]?`<i class="t-${t}">${NAMES[t]} ${c.odds[i]}%</i>`:'').join('')}</span></div>`).join('')}<p class="mute small">Nothing repeats, every tenth chest is epic or better, and nothing here can be bought. Christmas things come back each December.</p></details>`;
+      <p class="mute small">${own.length} of ${all.length} found.</p>`;
     const q=[...document.querySelectorAll('.things button')];(function go(){if(!here()||!q[0]?.isConnected)return;for(const b of q.splice(0,8))b.innerHTML=A.icon(b.dataset.i);if(q.length)setTimeout(go,0)})();
     bind('[data-g]',b=>{grp=b.dataset.g;things(here,own,W())});
     bind('[data-i]',b=>{const it=own.find(i=>i.id===b.dataset.i),off=S.av.wear[it.slot]===it.id;if(off)delete S.av.wear[it.slot];else S.av.wear[it.slot]=it.id;pick=it.id;touch();const n=W();document.querySelectorAll('[data-i]').forEach(e=>e.setAttribute('aria-pressed',n[own.find(i=>i.id===e.dataset.i).slot]===e.dataset.i));info(it);redraw()})}
@@ -88,7 +94,7 @@ export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,c
   function maker(first){open('Your character',()=>{const here=guard();put(scene('mk')+'<div id="mkb"></div>');art().then(()=>{if(!here())return;const L=S.av.look;L.skin??='honey';L.hair??='curly';L.hairColor??='espresso';L.eyes??='brown';
       const re=()=>{const s=$('#mk');s.querySelectorAll('.stand').forEach(e=>e.remove());s.insertAdjacentHTML('beforeend',stand(A.draw({...L,body:'tunic',feet:'sandals'},{w:190})))};paintStage('mk','dawn');re();
       $('#mkb').innerHTML=looks(['skin','hair','hairColor'])+`<details class="att"><summary>Eyes, beard and more</summary>${looks(Object.keys(A.OPTIONS).filter(k=>!['skin','hair','hairColor'].includes(k)))}</details><button class="btn main wide stick" id="mkd">That’s me</button>`;wireLook(re);
-      bind('#mkd',()=>{pop();if(!first)return show();S.rpg='on';S.lvl=1;if(!S.got.hello)G.backfill(S);earn('hello');touch();gift()})}).catch(()=>here()&&x.fail())},true)}
+      bind('#mkd',()=>{pop();if(!first)return show();S.rpg='on';S.lvl=1;if(!S.got.hello)G.backfill(S);earn('hello');touch();nudge();gift()})}).catch(()=>here()&&x.fail())},true)}
   /* the whole armour, given on the first day. Ephesians 6:13 */
   function gift(){open('A gift',()=>{put(scene('gf',stand(dress({},{w:190})))+`<h2 class="big1">You don’t earn this armour</h2><p class="psg">Therefore take up the full armor of God, so that when the day of evil comes, you will be able to stand your ground, and having done everything, to stand.</p><p class="mute">Ephesians 6:13. It’s a gift, so here’s all of it.</p><button class="btn main wide" id="wr">Put it on</button><button class="link" id="nw">Keep my tunic for now</button>`);paintStage('gf','gold');
       const done=()=>{pop();x.page()};bind('#nw',done);bind('#wr',b=>{b.disabled=true;$('#nw').hidden=true;let i=0;(function next(){const id=GIFT[i++];if(!id)return setTimeout(done,calm.matches?200:900);const it=all.find(a=>a.id===id);S.av.wear[it.slot]=id;touch();const s=$('#gf');if(!s)return;s.querySelectorAll('.stand').forEach(e=>e.remove());s.insertAdjacentHTML('beforeend',stand(dress({},{w:190})));if(!calm.matches)s.querySelector('.stand').animate([{transform:'scale(1.05,.95)'},{transform:'scale(.985,1.02)',offset:.6},{transform:'none'}],{duration:300,easing:'ease-out'});setTimeout(next,calm.matches?0:420)})()})},true)}
@@ -106,4 +112,4 @@ export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,c
     open(name,()=>{put(scene('fr',stand(A.draw({...c.look,...c.wear},{w:190}).replace('Your character',esc(name)+'’s character')))+`<div class="who1"><b>${esc(name)}</b><span>${esc(c.title+(c.tag?', '+c.tag:''))}</span><span>Level ${c.level}</span></div>${c.items.length?`<h3>Best finds</h3><div class="things">${c.items.map(i=>`<button data-i="${i.id}" class="b-${i.tier}" aria-label="${esc(i.name)}, ${word(i)}">${A.icon(i.id)}</button>`).join('')}</div><div id="inf" class="sum" aria-live="polite"></div>`:''}`);paintStage('fr',c.banner);
       const say=i=>$('#inf').innerHTML=`<b>${esc(i.name)}</b> <span class="t-${i.tier}">${word(i)}</span><p>${esc(i.line)}</p>${G.owns(S,i,parts())?'':`<p class="mute">${i.src==='riddle'?'Hidden somewhere in the Bible.':'You don’t have this one yet.'}</p>`}`;if(c.items[0])say(c.items[0]);bind('[data-i]',b=>say(c.items.find(i=>i.id===b.dataset.i)))},true)}
   const faceOf=async(raw,w=44)=>{await art();const c=G.readCard(raw,all);return c?face({...c.look,...c.wear},w):''};
-  return{ready,earn,home,page,bag,maker,near,friend,faceOf,mine,on,due:()=>on()&&all?due().length:0}}
+  return{ready,nudge,earn,home,page,bag,maker,near,friend,faceOf,mine,on,due:waiting}}

@@ -52,7 +52,7 @@ Underneath there is one game, already built and tested: XP, levels, titles, bann
 |---|---|---|
 | Character | small toy figure, tap and it waves | full-height anime figure with stance and weapon |
 | Level | a small number and title | number, title, banner and growth tree |
-| Growth tree | hidden, still growing underneath | an olive tree of Wisdom, Knowledge, Courage, Perseverance, Self-control and Kindness |
+| Growth tree | the same tree with round steps (in the Journey tab) | an olive tree of Wisdom, Knowledge, Courage, Perseverance, Self-control and Kindness |
 | Items | clothes and pets first | armour, weapons and auras first |
 | Chest | one short, happy opening | its own film for each chest |
 | Missions | "3 little things this week" | "This week's quests" |
@@ -174,3 +174,8 @@ Making Cozy friendly will bring in younger children, and a look doesn't protect 
 | The game drowns the reading | no game on the verse screen in either style |
 | A tool's licence changes | read each licence page on the day, write it down beside the file |
 | Someone takes the story as Scripture | real events always carry their reference, ours are labelled ours |
+
+## Colours and themes (owner, December 2026)
+- The owner turned down navy. Saga's own look is charcoal and black with gold, and that is live.
+- Wanted next: a colourful background people choose for themselves. Shown as pictures, not built: Ember, Forest, Lagoon, Dusk, Rose, Gold. Each is one solid colour at the top (so the strip behind the clock matches) that darkens towards the bottom, with see-through cards on it.
+- To build it: `--paper` is the top colour, a second variable is the bottom one, and `edge()` must return the bottom one for the foot. Decide first whether both styles get them.

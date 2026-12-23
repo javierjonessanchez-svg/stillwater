@@ -10,7 +10,7 @@ export const CHESTS={
   christmas:{name:'Christmas parcel',how:'One for every day you finish between 1 December and 6 January',odds:[34,30,20,11,5]}};
 export const SLOTS=['head','body','waist','cloak','back','hand','off','feet','companion','aura'];
 export const XP={d:30,p:20,c:20,k:20,m:15,q:10,y:5,t:25,e:10,hello:15};
-export const KEY=/^(hello|[dpc]:\d{4}-\d\d-\d\d|q:[1-3A-Z]{3}\.\d{1,3}\.\d{1,3}|y:[a-z0-9-]{2,24}|m:[a-z]{3,20}\.\d{1,2}|k:\d|t:[a-z]{2,12}|e:[a-z]{2,12}|a:(whole|group))$/;
+export const KEY=/^(hello|[dpc]:\d{4}-\d\d-\d\d|q:[1-3A-Z]{3}\.\d{1,3}\.\d{1,3}|y:[a-z0-9-]{2,24}|m:[a-z]{3,20}\.\d{1,2}|k:\d|t:[a-z]{2,12}|e:[a-z]{2,12}|g:[a-z]{3}\.\d|a:(whole|group))$/;
 const count=(S,k)=>Object.keys(S.got||{}).filter(x=>x.startsWith(k)).length;
 
 /* ---------- levels ---------- */

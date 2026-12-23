@@ -31,6 +31,15 @@ Read this before adding or changing a button, page, panel or animation. The owne
 
 - **The opening (`arrive.js`)** is drawn by `index.html` and `app.css` alone, so it shows before the code loads. In full once a day (about 2 s), about 1 s after that, never on a reload, and a tap ends it. Its green (#134C3B) is also the phone's launch picture (`icons/start/`) and the manifest's background: change all of them together. Tests skip it unless `STILLWATER_TEST.arrive` is set. Its classes start with `ar-`.
 
+## The Journey tab
+- The middle tab holds everything to do with levels: `app/hero/hub.js` draws it, `app/hero/road.js` holds the story, the growth tree and the events (rules only, tested in `test/road.test.mjs`).
+- **One page, one main button, four doors.** The main button is always the next step (open a tree step, else the next chapter of the story). Something new goes inside a door or as a row under Events, not as another button.
+- **Growth:** one point for each level, and reading the passage, opens a step. Never better odds, never shown to friends, Faith has no score, prayer never gives points.
+- **Story:** a stop lights when its chapters are read in the Bible (`S.read`). Nothing to claim.
+- **Character, items and chests** show once someone has made a character. Until the new art is in (`READY` in `hero.js`), people choose "Try it" for the early version.
+- A dot on the tab means a chest, a new level or a step to open. Nothing else may use it.
+- Settings can hide the tab (`S.rpg==='off'`).
+
 ## Names
 All styles load on every page, so names collide across files.
 - Search before using a short class or id: `grep -n "\.name\|#name" app/app.css app/hero/hero.css`. Clashes so far: `.cap` pushed captions off the screen, `#gs` shrank the Sermons card, `.gk` changed a typeface, `.find` and `.seg` broke the passage picker.
