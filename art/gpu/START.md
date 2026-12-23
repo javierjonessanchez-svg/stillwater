@@ -1,0 +1,38 @@
+# Start here: Stillwater RPG art, now on the owner's own PC
+You are carrying on from a cloud chat. Read this, then `PLAN.md` and `WATER.md` beside it.
+
+## First, in this order
+1. Look only: run `check.ps1` (graphics card, its memory, PC memory, free disk, what is installed). Tell the owner in plain words what the PC can do.
+2. Propose the installs in ONE list: what each is for, size, licence read on its own page, free or not. Wait for a yes. Likely: Blender, ComfyUI, one anime image model, Wan 2.2. Official downloads only. Pick sizes by the real card memory.
+3. Style guide before any drawing (`PLAN.md`): read the free sources in full and measure the clips the owner likes. The cloud could only read excerpts.
+4. **One** still: the lake chest with its water splash. Show it. No film until they say yes to the still.
+
+## What the owner wants
+- Anime: flat 2D, drawn frame by frame, smooth, sharp edges, grown-up proportions, tough weight and impact. Not CGI, clay or realistic-AI looking. No thick cartoon lines.
+- Never "image cutouts put together". The last water was turned down for this: one drop copied, thick black lines, foam like stickers.
+- Impact frames: clean black and white, only for the hits, short, more than one moment. The model is the crystal chest's (`art/frames/`, `ink.py`): white speed lines on black, thin outline, solid black shape blown in two on white. Everything else in colour.
+- Every chest opens its own way with its own impact frames. The chest or item is the hero. Moving camera.
+- No goofy star burst or shine. No white slash.
+- Items must later fit in an avatar's hand or on its body. Chosen avatar style: `art/style/gen/pair.jpg`.
+- Personal marks: water-drop emblem, ripple rings.
+- Free tools only. Any paid job (Kling, vidIQ, Higgsfield, Canva): ask first and give the cost.
+- Take time, check and recheck, be a tough critic before showing anything.
+
+## How to talk to them
+Answer first, short, plain words: not a programmer. Flag risks, challenge weak ideas. Ask before a big change of direction.
+
+## Never draw
+Anything sexy; halos, angel wings, crosses (nor an upright sword or four-point star that reads as one), demons, skulls, gore; God or Jesus; menorah, ark, crown of thorns, tongues of fire, a dove as a pet; a dragon. No copied characters or logos.
+
+## Rules
+- Work on the `art` branch, only in `art/`. `main` publishes the live app: read `notes/PROJECT.md` on `main` before touching it. No pull request unless asked.
+- This repository is public: no secrets, no personal details, no Kling clips or drawings traced from them, no pirated books, no model files. Keep models and caches outside the repository.
+- Learn and measure other studios' work; never trace it or train on it.
+- Flashing: at most 3 a second (`play.py ... check`).
+- One chat at a time pushes to `art`: `git pull --rebase` first.
+
+## State
+- Liked: crystal chest impact frames, avatar pair, the volcanic direction. Both of those chest films lean on Kling clips, whose terms limit commercial use: redo them our own way later.
+- Turned down: lake chest films and everything in `art/trials/`.
+- Not started: storm, desert, royal chests (ideas in `PLAN.md`, not yet approved), armour, banners, avatars.
+- The character stays hidden in the app (READY=false) until its new art is in.
