@@ -97,7 +97,7 @@ def frame(f):
         for q,c in((1.0,(.37,.095,.115)),(.74,(.66,.185,.060)),(.50,(.93,.42,.055))):
             m=sm(-.004,.004,big*q-(.0 if q<.6 else .0)-rr*(1-jag*.9))[...,None];C=C*(1-m)+np.array(c,np.float32)*m
     # ---- ground: slabs seen in true perspective, lit in flat steps from the chest
-    dn=-ray[...,2];gr=dn>1e-3;tt=np.where(gr,np.minimum(eye[2]/np.maximum(dn,1e-3),90),0);gx,gy=eye[0]+ray[...,0]*tt,eye[1]+ray[...,1]*tt;dist=np.sqrt(gx*gx+gy*gy);u,v=gx/7.5+.13,gy/7.5+.41
+    dn=-ray[...,2];gr=dn>1e-3;tt=np.where(gr,np.minimum(eye[2]/np.maximum(dn,1e-3),90),90);gx,gy=eye[0]+ray[...,0]*tt,eye[1]+ray[...,1]*tt;dist=np.sqrt(gx*gx+gy*gy);u,v=gx/7.5+.13,gy/7.5+.41
     wb=(samp(T2,u*1.3,v*1.3)-.5)*.030;u,v=u+wb,v-wb;pick=lambda T:cv2.remap(T,((u%1)*767).astype(np.float32),((v%1)*767).astype(np.float32),cv2.INTER_LINEAR);e=pick(CE);ci=cv2.remap(CI,((u%1)*767).astype(np.float32),((v%1)*767).astype(np.float32),cv2.INTER_NEAREST)
     foot=tt/fpx*1.2;ck=1-sm(.028-foot*.25,.040+foot*.9,e);ck*=np.clip(1.4-dist/9,0,1);nt=samp(T3,gx*.21,gy*.21)
     base=np.array([.100,.058,.118],np.float32)*(.88+.22*np.round(ci*2)/2)[...,None];hz=np.clip((dist-5)/14,0,1)[...,None];base=base*(1-hz)+np.array([.135,.075,.165])*hz

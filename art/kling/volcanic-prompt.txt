@@ -1,5 +1,9 @@
-A treasure chest opens in a 2D anime cartoon. Hand-drawn cel animation, clean thin lines, flat colours, evening sky.
+2D anime, hand-drawn cel animation in the style of a high-budget fantasy action series. Flat colours, two tones per surface, hard jagged shadow edges, clean dark ink lines. Keep exactly this drawing style from the first picture to the last. Not 3D, not realistic, no soft glow.
 
-The closed stone chest glows softly with orange light. It wobbles and rattles. It goes still for a moment. Then the lid swings open quickly with a dramatic manga-style black and white flash frame, and the picture returns to full colour. A tall, smooth, warm campfire flame rises from inside the chest and sways gently. Small sparks drift upward. The camera moves slowly closer.
+0 to 1.5 seconds: the closed stone chest rattles, its glowing cracks pulse brighter, the lid jumps against the lock, the chains swing. The camera pushes in slowly.
+1.5 to 2 seconds: everything goes completely still and dark.
+2 to 2.4 seconds: the lid bursts open. Three hand-drawn manga frames in pure black and white ink, first black ink on white, then white ink on black, with thick brush strokes streaming out from the lock. The chest stays large and clear in each one.
+2.4 to 5 seconds: back to full colour. A tall flat-coloured yellow and orange flame roars up out of the chest with sharp licking tongues, the lid swings and settles on its hinge, the camera shakes once and drifts back. Sparks rise. Hold on the open chest.
 
-The chest looks the same from start to finish.
+The chest keeps the same design throughout. No people, no text.
+Sound: low rumble, one deep hit, roaring fire. No music.
