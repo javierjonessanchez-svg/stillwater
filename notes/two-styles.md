@@ -1,6 +1,8 @@
 # Two styles: Cozy and Saga
 Plan of 23 December 2026. The switch is built (Settings, at the top). **No Saga pictures or animations are made yet:** they wait for the PC with the graphics card.
 
+The Journey tab in Saga (tree, coins, story, badges, stats) has its own plan: `saga-journey.md`.
+
 **In one line:** one app, one Bible, one set of progress, drawn two ways. Cozy is soft, simple and playful. Saga is detailed, grown-up anime with the full story, levels and gear.
 
 ## 1. The owner's idea
@@ -52,7 +54,7 @@ Underneath there is one game, already built and tested: XP, levels, titles, bann
 |---|---|---|
 | Character | small toy figure, tap and it waves | full-height anime figure with stance and weapon |
 | Level | a small number and title | number, title, banner and growth tree |
-| Growth tree | the same tree with round steps (in the Journey tab) | an olive tree of Wisdom, Knowledge, Courage, Perseverance, Self-control and Kindness |
+| Growth tree | the drawn tree in the Journey tab (approved by the owner) | the Great Tree: gigantic, realistic bark and light. Full plan in `saga-journey.md` |
 | Items | clothes and pets first | armour, weapons and auras first |
 | Chest | one short, happy opening | its own film for each chest |
 | Missions | "3 little things this week" | "This week's quests" |
@@ -160,7 +162,7 @@ Making Cozy friendly will bring in younger children, and a look doesn't protect 
 | New people start in | Cozy, then choose for themselves from step 6 |
 | Drawing style (section 7) | B for places, A for people and things |
 | What weapons do (section 5) | Trials |
-| First still: the parted sea, or the lake chest with its splash? | the owner picks. The chest continues work already begun, the sea tests the look of the backgrounds |
+| First still: the Great Tree, the parted sea, or the lake chest with its splash? | the owner picks. The tree tests scale, texture and light at once. The chest continues work already begun, the sea tests the look of the backgrounds |
 | Which anime chest is which? The app has Traveller, Silver, Royal and Christmas; the art has lake, volcanic and crystal | open. The easy way: keep the four chests and how they're earned, and give each one an anime design in Saga |
 | The road and the village | yes, after step 6 |
 | Parent switch for children | after friends have joined |
