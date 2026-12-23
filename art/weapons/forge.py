@@ -2,7 +2,8 @@
 # Writes name-back.png (behind the hand and body), name-front.png, name-glow.png (light, added on top) and name.json (grip point, size, angle).
 # Scale: the avatar stands 2100 units tall. Canvas 1200 x 2800 units, blade up, cutting edge to the left.
 import sys,json,cv2,numpy as np
-cv2.setNumThreads(1);N,OD=sys.argv[1:3];T=1.5;CW,CH=1200,2800;W,H=int(CW*T),int(CH*T);GX,GY=600,1950 # GX,GY: where blade meets guard
+cv2.setNumThreads(1);N,OD=sys.argv[1:3];BARE='bare' in sys.argv # bare: no water or drops, for films that draw them moving
+T=1.5;CW,CH=1200,2800;W,H=int(CW*T),int(CH*T);GX,GY=600,1950 # GX,GY: where blade meets guard
 Y,X=np.mgrid[0:H,0:W].astype(np.float32);X=X/T-GX;Y=GY-Y/T # units, y up from the guard
 hx=lambda s:np.array([int(s[j:j+2],16)/255 for j in(4,2,0)],np.float32);G=lambda x,s:cv2.GaussianBlur(x.astype(np.float32),(0,0),s*T);sm=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def noise(cx,cy,n=4,seed=0):
@@ -81,11 +82,11 @@ one=lambda s:np.ones_like(s);meta=dict(grip=[0,-120],two_handed=False)
 STEEL=lambda b:((b.y+b.u*1.3)/210)%1
 def moonwater():
     L=960;s=np.linspace(0,1,500);C=np.stack([105*s**2.1,L*s],1);b=Blade(C,lambda s:np.where(s<.93,31-4*s,27*np.clip((1-s)/.07,0,1)**.55),lambda s:np.where(s<.985,17-2*s,15*np.clip((1-s)/.015,0,1)));pal=['0d4f63','1f93a8','6fdcdc','eafffb']
-    shine(b.m,'35c9d6',.5);helix(b,2.4,120,26,pal,.6,rough=.16,seed=3);front.ink(b.m,hx('061b26'),4)
+    shine(b.m,'35c9d6',.5);BARE or helix(b,2.4,120,26,pal,.6,rough=.16,seed=3);front.ink(b.m,hx('061b26'),4)
     ham=-.18+.20*np.sin(b.y/23)+.11*np.sin(b.y/9.5+1)+.10*np.sin(b.y/61);tones(front,b.m,.5+0*b.n,['2a6d80','2a6d80'],[.4]);st=STEEL(b);front.put(b.m&(st<.34),hx('4f9fae'));front.put(b.m&(st>.40)&(st<.45),hx('8fd2d6'));front.put(b.m&(b.n>.30),hx('123f50'));front.put(b.m&(b.n<ham),hx('d3f6f3'));front.put(b.m&(b.n<ham-.30),hx('ffffff'));front.put(b.m&(np.abs(b.n-ham)<.055),hx('5fc4cc'));front.put(b.m&(np.abs(b.n-.30)<.07)&(b.v<.955),hx('e9fffd'));front.put(b.m&(np.abs(b.y-L*.945+b.u*.5)<2),hx('123f50'))
     ribs=(np.abs(X)<30)&(Y>-4)&(Y<34);front.ink(ribs,hx('061b26'),3);front.put(ribs,hx('c99a4a'));front.put(ribs&(X<-8),hx('f3d48e'));disc(front,92,19,-4,['0f3a49','2b7f90','8fe0e0','f0fffd'],'061b26');grip(front,262,22,['0d3040','18566b','3a90a3'],'e4efe6','061b26',['7a5524','c99a4a','f3d48e']);tassel(6,-278,pal,'061b26',250,2,70);drop(front,0,-292,15,['7a5524','c99a4a','f3d48e'],'5fe6e6','ffffff','061b26')
     r=np.random.default_rng(4)
-    for k in range(16):t=np.linspace(0,2*np.pi,30);x,y,q=r.choice([-1,1])*r.uniform(80,190),r.uniform(80,950),r.uniform(5,13);m=fill(np.stack([x+q*.8*np.sin(t)*np.sin(t/2)**1.3,y+q*np.cos(t)],1));front.ink(m,hx('0a3a4a'),2);front.put(m,hx('bff4f0'))
+    for k in range(0 if BARE else 16):t=np.linspace(0,2*np.pi,30);x,y,q=r.choice([-1,1])*r.uniform(80,190),r.uniform(80,950),r.uniform(5,13);m=fill(np.stack([x+q*.8*np.sin(t)*np.sin(t/2)**1.3,y+q*np.cos(t)],1));front.ink(m,hx('0a3a4a'),2);front.put(m,hx('bff4f0'))
     meta.update(grip=[0,-105],two_handed=True)
 def refiner():
     L=1130;s=np.linspace(0,1,500);C=np.stack([0*s,L*s],1);b=Blade(C,lambda s:np.where(s<.80,92+16*s,104.8*np.clip((1-s)/.2,0,1)**.9)-26*np.exp(-((s-.055)/.03)**2),lambda s:np.where(s<.94,58+22*s,78.7*np.clip((1-s)/.06,0,1)**.8)-20*np.exp(-((s-.055)/.03)**2));D='1d0a08'
