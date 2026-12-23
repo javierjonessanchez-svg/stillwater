@@ -35,3 +35,16 @@ Read frame by frame; numbers are its frames.
 | Background smeared to straight stripes, object sharp | 1654-1662 | Later: a fast rise |
 
 Left out: black/white swapped on every frame (1401-1406). It flashes faster than the 3-a-second safety limit.
+
+## Third reference clip (0:43, 30 fps, sent by the owner 23 Dec): camera, attacks, sharpness
+Technique only; its characters are not used.
+
+| What it does | Frames | What we did with it |
+|---|---|---|
+| Low, tilted camera with a curved lens on almost every wide shot | 208-380, 658-726 | `low-angle`, `roll`, `lens curve` in `frames/play.py` |
+| Crash zoom from far overhead to the face in 2 seconds, then an extreme close-up held still | 568-657 | Creep into the lock's drop before the big hit |
+| Impacts are 2 frames, back to colour for 8, then 6 more | 710-711, 720-725 | Hits of 2, 2 and 5 frames instead of one long one |
+| After the release, a held drawing with a tight shake that repeats every 5 frames | 777-866 | The same 5-step shake, fading out |
+| Cuts from the blast to something tiny and calm | 728 | Later |
+| Camera circles the figure while power builds | 388-470 | Needs a guide clip with that move; a flat drawing cannot turn |
+| Orange edge light round the figure against blue | 598-726 | Later: edge light on items |

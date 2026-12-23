@@ -17,7 +17,7 @@ def redraw(im,n1=5,n2=6,reach=3.2):
     ink=cv2.cvtColor(im,cv2.COLOR_BGR2HSV)[...,1].mean()<25;im=im.astype(np.float32)/255;h,w=im.shape[:2];W,H=int(round(w*K/2))*2,int(round(h*K/2))*2
     if ink:# pure ink: grow it, smooth the edge, cut it hard
         g=cv2.resize(cv2.cvtColor(im,cv2.COLOR_BGR2GRAY),(W*2,H*2),interpolation=cv2.INTER_CUBIC);g=cv2.GaussianBlur(g,(0,0),1.5);t=np.clip((g-.5)/.06+.5,0,1);return cv2.cvtColor(cv2.resize(t,(W,H),interpolation=cv2.INTER_AREA),cv2.COLOR_GRAY2BGR)
-    im=cv2.bilateralFilter(im,5,.07,2);b=cv2.resize(im,(W,H),interpolation=cv2.INTER_CUBIC).clip(0,1);b=shock(cel(shock(b,n1,ss_=reach)),n2,ss_=reach);b=cv2.bilateralFilter(b.astype(np.float32),7,.06,3);return cv2.GaussianBlur(b,(0,0),.55)
+    im=cv2.bilateralFilter(im,5,.07,2);b=cv2.resize(im,(W,H),interpolation=cv2.INTER_CUBIC).clip(0,1);b=shock(cel(shock(b,n1,ss_=reach)),n2,ss_=reach);b=cv2.bilateralFilter(b.astype(np.float32),7,.06,3);return b
 if __name__=='__main__':
     GD,OD=sys.argv[1:3]
     for i in sys.argv[3].split():

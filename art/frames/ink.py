@@ -1,7 +1,7 @@
 # Extra impact drawings made from our own drawings. python ink.py drawing.png mask.png out.png kind [cx cy]
-# kind: shape (black shape on flat colour, lit lines) | thin | heavy (pen lines on white) | rush (heavy, torn outward from cx,cy)
+# kind: burst (heavy, whole object, strokes round it) | night (the same, white on black) | shape (black shape on flat colour, lit lines) | thin | heavy (pen lines on white) | rush (heavy, torn outward from cx,cy)
 import sys,cv2,numpy as np
-A,M,O,kind=sys.argv[1:5];T=2;im=cv2.imread(A).astype(np.float32)/255;H,W=im.shape[:2];m=(cv2.imread(M,0)>127).astype(np.uint8) if M!='-' else (cv2.imread(A,0)<127).astype(np.uint8);sm=lambda a,b,x:np.clip((x-a)/(b-a),0,1)
+A,M,O,kind=sys.argv[1:5];T=2;im=cv2.imread(A);im=(cv2.resize(im,(1080,1908),interpolation=cv2.INTER_AREA) if im.shape[1]>1080 else im).astype(np.float32)/255;GR=cv2.cvtColor((im*255).astype(np.uint8),cv2.COLOR_BGR2GRAY);H,W=im.shape[:2];m=(cv2.imread(M,0)>127).astype(np.uint8) if M!='-' else (GR<127).astype(np.uint8);sm=lambda a,b,x:np.clip((x-a)/(b-a),0,1)
 n,l,s,_=cv2.connectedComponentsWithStats(m,8);m=(l==1+s[1:,4].argmax()).astype(np.uint8) if M!='-' else m
 if M!='-':m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((9,9)));c,_=cv2.findContours(m,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE);c=max(c,key=cv2.contourArea);m[:]=0;cv2.drawContours(m,[c],-1,1,-1)
 up=lambda x:cv2.resize(x.astype(np.float32),(W*T,H*T),interpolation=cv2.INTER_CUBIC);v=up(im.max(2)).clip(0,1);INK=cv2.cvtColor((im*255).astype(np.uint8),cv2.COLOR_BGR2HSV)[...,1].mean()<5;G=lambda x,k:cv2.GaussianBlur(x,(0,0),k*T);body=G(up(m),1.2)>.5;edge=lambda w:cv2.dilate(body.astype(np.uint8),cv2.getStructuringElement(2,(w,w)))>body
@@ -21,9 +21,11 @@ if kind=='shape':
         r=float(sys.argv[8])*T;t=np.linspace(0,2*np.pi,90);o=np.ascontiguousarray(o);dk=(.03,.02,.05);cv2.circle(o,(int(cx),int(cy)),int(r*2.1),dk,-1,16);[cv2.circle(o,(int(cx),int(cy)),int(r*k),col.tolist(),max(2,int(r*w)),16) for k,w in((1.9,.12),(1.45,.09))];cv2.fillPoly(o,[np.stack([cx+r*.78*np.sin(t)*np.sin(t/2)**1.3,cy-r*np.cos(t)],1).astype(np.int32)],col.tolist(),16)
 else:
     if kind=='thin':b=clean((line>.17)&body,22*T*T)|edge(5)
-    else:b=clean((line>.10)&body,30*T*T)|((G(v,2.2)<np.quantile(v[body],.36))&body)|edge(13)
+    else:b=clean((line>.10)&body,30*T*T)|((G(v,2.2)<np.quantile(v[body],float(sys.argv[10]) if len(sys.argv)>10 else .36))&body)|edge(13)
     if INK:b=v<np.log(.56)
     if kind=='rush':
         q=cv2.warpPolar(b.astype(np.float32),(1400,2880),(cx,cy),float(R.max()),cv2.WARP_POLAR_LINEAR);nz=cv2.GaussianBlur(rng.random((2880,1400)).astype(np.float32),(0,0),sigmaX=26,sigmaY=2.2);nz=(nz-nz.mean())/nz.std();k=np.zeros((1,121),np.float32);k[0,60:]=np.linspace(0,1,61);k/=k.sum();s_=cv2.filter2D(q,-1,k[:,::-1]);q=((s_+.13*nz)>.40).astype(np.float32);b=cv2.warpPolar(q,(W*T,H*T),(cx,cy),float(R.max()),cv2.WARP_POLAR_LINEAR|cv2.WARP_INVERSE_MAP)>.5;b=clean(b,40*T*T)|(rays(120,300,3,11)&~(body|b))
+    if kind in('burst','night'):b=b|(rays(150,float(sys.argv[9])/T if len(sys.argv)>9 else 430,5,13)&~body)# the object stays whole, strokes fly in from the edges
     o=np.where(b[...,None],0.,1.)*np.ones(3)
-cv2.imwrite(O,(cv2.resize(o.astype(np.float32),(W,H),interpolation=cv2.INTER_AREA)*255).round().astype(np.uint8))
+    if kind=='night':o=1-o
+cv2.imwrite(O,(cv2.GaussianBlur(o.astype(np.float32),(0,0),.6)*255).round().astype(np.uint8),[cv2.IMWRITE_JPEG_QUALITY,96])# double size, like every drawing
