@@ -4,7 +4,7 @@ const calm=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion:re
 
 /* Nothing here runs a drawing loop. Every movement is worked out once and handed to the browser as an animation of position,
    turn or fade, which the graphics chip plays at the screen's full rate even while the app is busy painting or scrolling. */
-const rnd=(a=1,b=0)=>b+(a-b)*Math.random(),light=()=>!matchMedia('(prefers-color-scheme:dark)').matches;
+const rnd=(a=1,b=0)=>b+(a-b)*Math.random(),light=()=>document.documentElement.dataset.shade!=='dark';
 const disc=(n,...s)=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),q=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);s.forEach(([o,k])=>q.addColorStop(o,k));x.fillStyle=q;x.fillRect(0,0,n,n);return c};
 
 /* ---------- falling snow ---------- */
@@ -38,7 +38,7 @@ const turn=a=>`rotate(${a.toFixed(2)}deg)`,bob=a=>`scaleY(${(1+a).toFixed(4)})`;
 export function hang(root){ // once a page with lights on it is up
   ls=root.querySelector('.lights');string();if(page===root)return;page=root;let y0=0,t0=0;
   root.addEventListener('scroll',()=>{const y=root.scrollTop,t=performance.now(),v=(y-y0)/Math.max(8,t-t0),fresh=t-t0<200;y0=y;t0=t;if(!ls?.isConnected||calm.matches||!fresh||Math.abs(v)<.25)return;const a=Math.max(-1,Math.min(1,v*.7));spring(ls,bob,-a*.12,1.7,2.4,1800);root.querySelectorAll('.bauble>i').forEach((o,i)=>spring(o,turn,a*(i%2?11:-11),.95-.05*i,1,3000))},{passive:true});
-  addEventListener('resize',string);matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change',string);
+  addEventListener('resize',string);addEventListener('shade',string);
   root.addEventListener('click',e=>{if(calm.matches||!ls?.isConnected)return;if(e.clientY-root.getBoundingClientRect().top+root.scrollTop<LH&&!e.target.closest('button'))spring(ls,bob,.16,1.7,2.2,2000)});
   root.addEventListener('pointerdown',e=>{if(calm.matches)return;const o=e.target.closest('.pane')?.querySelector('.bauble>i');if(o)spring(o,turn,14,.95,1,3000);if(e.target.closest('.today')&&root.querySelector('.rime')){const r=root.querySelector('.rime').getBoundingClientRect();toss(e.clientX,r.top+r.height*.8,6,0)}},{passive:true})}
 

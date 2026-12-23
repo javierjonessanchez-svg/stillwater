@@ -30,7 +30,9 @@ Read this before adding or changing a button, page, panel or animation. The owne
 ## Buttons and pages
 - At least 44px to tap. If it must look smaller, widen it with `:after{inset:-9px}` as on `#close`.
 - Every icon button has an `aria-label`. On/off buttons use `aria-pressed`, and the look follows that attribute.
-- Colours only from the variables at the top of `app.css`, so dark and light both work. Coral is for progress and play, not for buttons.
+- Colours only from the variables at the top of `app.css`, so dark and light both work.
+- **Light or dark is separate from the style** (owner, December 2026): Cozy and Saga each have both. The choice is `S.shade` (phone, light, dark). In styles use `html[data-shade=dark]`, in code `dark()`; never `prefers-color-scheme`. A new Saga or Cozy picture must work in both.
+- Coral is for progress and play, not for buttons.
 - Page content needs room for the floating tabs (`--tb`) and the clock (`--st`).
 - Whatever the person did shows at once, before the server answers. If it fails, say so where it happened, keep their words and offer "Try again". Check it didn't arrive before sending again (`chat()` in `social.js`).
 
@@ -82,4 +84,4 @@ All styles load on every page, so names collide across files.
 ## Ideas from the owner's three videos
 - **In the app:** a pulse on save and like, today's card growing into its page, icons that swap softly, a stretch on panels, messages that show at once, a check that draws itself after Amen, a dimmed page behind panels, a streak that rolls up, deleted messages and saved verses folding away.
 - **Also in:** today's card turns around if you go back or tap while it opens; a soft glow after the last Amen; a small shake on a wrong password.
-- **Left out, with reasons:** a splashy dark mode wipe (the app follows the phone, there's no switch), scrambled text (hard to read, wrong for Scripture), picture reveals (in the way of the scroll), stacked notices (there's only ever one), dragging to reorder (nothing to reorder), tilted carousel (the feed is the heart), swipe to delete (hidden, and clashes with going back), faces that fan out and covers that tilt (made for a mouse), squashy tabs and lists that arrive one by one (used too often, they'd slow you down).
+- **Left out, with reasons:** a splashy dark mode wipe (the change is instant, that's enough), scrambled text (hard to read, wrong for Scripture), picture reveals (in the way of the scroll), stacked notices (there's only ever one), dragging to reorder (nothing to reorder), tilted carousel (the feed is the heart), swipe to delete (hidden, and clashes with going back), faces that fan out and covers that tilt (made for a mouse), squashy tabs and lists that arrive one by one (used too often, they'd slow you down).

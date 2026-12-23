@@ -27,7 +27,8 @@ It also settles an old problem. The toy character and about 200 toy items were t
 5. **An item exists only when it has both drawings.** Otherwise someone wins a thing they can't see.
 6. **Cozy is not "kids mode".** It is a look. It doesn't make anything safer for children (section 9).
 7. **Neither one is the reward.** Saga isn't unlocked, better or "advanced". Both are open from the first day.
-8. **Reading comes first in both.** If the picture wins over the verse, the picture is wrong.
+8. **Light and dark are not part of the style.** Both styles have both, and the person chooses (Settings, or as the phone). Saga in light is pale stone, black and bronze. Backgrounds and shapes belong to the style, page colours to light or dark.
+9. **Reading comes first in both.** If the picture wins over the verse, the picture is wrong.
 
 ## 4. What each one feels like
 | | Cozy | Saga |

@@ -1,7 +1,7 @@
 // Combine what this phone has with what the account has. Nothing is lost: newest change to each item wins.
 import {mergeLoot,mergeGot} from './hero/game.js';
 const top=(a={},b={})=>{const o={...a};for(const k in b)o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
-export const SHARED=['name','goal','tr','size','look','style','keys','voice','mode','theme','pos','tpos','week','pact','rpg'];
+export const SHARED=['name','goal','tr','size','look','style','shade','keys','voice','mode','theme','pos','tpos','week','pact','rpg'];
 export function pack(S){const o={at:S.at||0};for(const k of[...SHARED,'saved','gone','notes','noteAt','hl','likes','plan','read','days','done','ser','loot','av','vir'])o[k]=S[k];o.got=Object.fromEntries(Object.entries(S.got||{}).filter(([k])=>!k.startsWith('k:')));if(/^need:/.test(o.theme||'')){o.theme='Peace';if(o.mode==='theme')o.mode='foryou'}return o} // what someone is facing never leaves the phone, and neither does what For You has learned, because it would give that away
 export function merge(a,b){
   const o={},n=(b.at||0)>(a.at||0)?b:a,m=n===a?b:a;
