@@ -1,5 +1,5 @@
 # Start here: Stillwater RPG art, now on the owner's own PC
-You are carrying on from a cloud chat. Read this, then `PLAN.md` and `WATER.md` beside it.
+You are carrying on from a cloud chat. The owner has a private package beside the repository folder: open `1-start/READ-ME-FIRST.md` in it first (their clips, all they have said, the films so far). Never commit anything from it. Then read this, then `PLAN.md` and `WATER.md` beside it.
 
 ## First, in this order
 1. Look only: run `check.ps1` (graphics card, its memory, PC memory, free disk, what is installed). Tell the owner in plain words what the PC can do.
@@ -33,6 +33,6 @@ Anything sexy; halos, angel wings, crosses (nor an upright sword or four-point s
 
 ## State
 - Liked: crystal chest impact frames, avatar pair, the volcanic direction. Both of those chest films lean on Kling clips, whose terms limit commercial use: redo them our own way later.
-- Turned down: lake chest films and everything in `art/trials/`.
+- Turned down: the water in `art/trials/`. The lake chest film was never shown: it is built the same way.
 - Not started: storm, desert, royal chests (ideas in `PLAN.md`, not yet approved), armour, banners, avatars.
 - The character stays hidden in the app (READY=false) until its new art is in.
