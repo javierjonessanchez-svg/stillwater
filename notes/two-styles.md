@@ -121,7 +121,7 @@ Tools, licences and the studio steps are in `art/gpu/PLAN.md` on the `art` branc
 |---|---|---|
 | 0 | Read the graphics card and its memory, choose tools | you say yes to one install list |
 | 1 | Style sheet: palette, line, light, one page | you approve it |
-| 2 | **One still:** redsea with a verse on it, phone size | you'd put it on your wall |
+| 2 | **One still:** redsea with a verse on it, or the lake chest (section 11), phone size | you'd put it on your wall |
 | 3 | Two more stills, plus the character standing in one | all three look like the same film |
 | 4 | Small movement on one scene | smooth on your iPhone |
 | 5 | First six scenes | preview, only on your phone |
@@ -131,8 +131,8 @@ Tools, licences and the studio steps are in `art/gpu/PLAN.md` on the `art` branc
 If a step is turned down, go back one step, not to the start. Never batch before step 4 passes.
 
 **Limits so phones stay fast**
-- A scene: up to 3 layers (back, middle, front) that slide and fade. At most 350 KB together. No video behind verses: it drains the battery and iPhones can block it.
-- A chest film: at most 1.5 MB, loaded when you own the chest.
+- A scene: one finished painting, with at most 2 moving parts over it (3 files), at most 350 KB together. **Test this on one scene before fixing the format:** sliding layers can look like "image cutouts put together", which the owner turned down. If they do, use one still painting with only light, dust or snow moving. No video behind verses: it drains the battery and iPhones can block it.
+- A chest film: at most 3 MB (the crystal film measured 2.5 to 2.8 MB for about 5 s with sound), loaded when you own the chest.
 - All 24 scenes come to about 8 MB, fetched as they come up. Cozy users never download any of it.
 - At most 3 flashes a second. With reduced motion on, a still picture.
 
@@ -160,6 +160,8 @@ Making Cozy friendly will bring in younger children, and a look doesn't protect 
 | New people start in | Cozy, then choose for themselves from step 6 |
 | Drawing style (section 7) | B for places, A for people and things |
 | What weapons do (section 5) | Trials |
+| First still: the parted sea, or the lake chest with its splash? | the owner picks. The chest continues work already begun, the sea tests the look of the backgrounds |
+| Which anime chest is which? The app has Traveller, Silver, Royal and Christmas; the art has lake, volcanic and crystal | open. The easy way: keep the four chests and how they're earned, and give each one an anime design in Saga |
 | The road and the village | yes, after step 6 |
 | Parent switch for children | after friends have joined |
 
