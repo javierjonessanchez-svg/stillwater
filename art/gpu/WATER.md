@@ -4,6 +4,8 @@
 3. **In-betweens:** fast up, slow at the top, break into drops, fall, jet up the middle after the hole refills.
 4. **Compositing last:** glow, soft light, colour, slight blur. Never drawn into the picture.
 
+**Surface water (ripples, reflections) is a separate job from splashes.** For it, see technique 9 in `CODE-EFFECTS.md`: slow waves, small rings and event rings added into one slope that bends what is below. Finish with flat colour steps, not soft shading, or it looks like clay again. It does not solve the splash: that still needs the steps above.
+
 Mistakes the owner circled, not to repeat: one drop shape copied, thick black outlines, foam as a row of stickers, straight cut edges, separate parts stacked.
 
 `water.py` fails in the pip version of Blender (its fluid part is broken there) and is NOT yet tested in desktop Blender. Run: `blender -b -P water.py -- 96 48 cachefolder` (detail, frames, folder). Start at 64 to check it.

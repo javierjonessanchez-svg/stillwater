@@ -12,6 +12,8 @@ Figures and licences come from search summaries. **Open each model's own licence
 | 6 Impact frames | genga | ours: `art/frames/ink.py`, made from the clip's own frames |
 | 7 Compositing | satsuei | glow, light, camera shake, sound; `play.py` with the flash check (3 a second at most) |
 
+**Third way, added 23 Dec (owner's find): effects drawn by code.** Light, water rings, grains, crystal, burning edges and inked objects can be written as shaders, free and fully ours. Method, ideas and first tests: `CODE-EFFECTS.md`. It feeds steps 2, 6 and 7. People and painted places stay with the image model.
+
 ## Tools
 | Job | First choice | Licence | Card memory |
 |---|---|---|---|
@@ -43,7 +45,17 @@ When about 20-40 drawings are approved, train a small style add-on on them (12 G
 | Desert | sand buries it, wind uncovers it open | grain, half-erased lines | sickle sword |
 | Royal | seals break one by one, in silence | one very still frame, no speed lines | rarest item |
 
-The last three are proposals: the owner has not chosen them.
+**Rule for all of them (from `CODE-EFFECTS.md`):** the impact causes everything after it, and the chest turns into the item instead of one fading out and the other fading in.
+| Chest | Idea to test |
+|---|---|
+| Lake | a ring crosses the water and the reflection wakes where it passes |
+| Volcanic | the lid burns away from the lock outward; embers land as the blade |
+| Crystal | the broken shards are the plates of the armour. Keep its impact frames |
+| Storm | the bolt leaves branching light in the metal, which then opens along it |
+| Desert | grains of sand settle into the sickle sword |
+| Royal | one heartbeat of light through the seams, nothing else |
+
+These are ideas, not approved. The last three in the first table are proposals: the owner has not chosen them.
 
 ## A clip passes only if
 - the splash is one silhouette, not parts; no two drops alike; lines thin and coloured, no thick black

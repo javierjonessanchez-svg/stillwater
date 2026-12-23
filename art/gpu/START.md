@@ -3,6 +3,8 @@ You are carrying on from a cloud chat. The owner has a private package beside th
 
 **Newest (23 Dec, late):** if the private package has `5-latest/OPEN-THIS-FIRST.md`, read that before `1-start`. Draft 1 of the Great Tree is in `art/greattree/`, waiting for the owner's view on colours and mood. It takes the place of the lake chest as the first still, unless they say otherwise.
 
+**Also new:** the owner sent github.com/koinoxlovesentropy and wants its kind of effects in our style. Read `CODE-EFFECTS.md` after `PLAN.md`. Its first test is a still, after the tools list and before any film.
+
 ## Two styles (owner's decision, 23 Dec)
 The whole app comes in **Cozy** (simple, bubbly, for kids and whoever wants it) and **Saga** (detailed, grown-up, story, gear, anime), verse backgrounds included. Everything in this folder is **Saga**. The toy items belong to Cozy. Read `notes/two-styles.md` on `main`: its drawing style, Trials and the road map are proposals, not approved.
 No backgrounds or new animations until the tools run on the owner's PC.
