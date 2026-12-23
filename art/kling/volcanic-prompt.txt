@@ -1,10 +1,7 @@
-2D hand-drawn anime, bold ink lines, flat cel shading, limited colour palette of black, charcoal, bronze and orange. Animated on twos. Not 3D, not realistic, no glossy light.
+2D anime, clean flat cel shading, thin sure ink lines, full colour. A dark plated chest with bronze edges and glowing lava cracks sits on dark ground at dusk. The camera pushes in slowly. Small flames lick from the cracks, the chest shakes harder and harder, then everything goes still and the flames go out for a moment.
 
-0-1.5s: Locked low camera. The stone chest sits still. Thin lava cracks pulse with orange light, small embers drift up.
-1.5-2.2s: The chest shakes harder. All light is sucked into the lock. One beat of complete stillness.
-2.2-2.5s: Impact. Two hand-drawn impact frames in solid black, deep orange and dark red: first a huge close-up of the chest from the ground, then the lid flying at the camera. Jagged ink cracks, no white slash.
-2.5-3.2s: The lid swings open with a smear frame, the camera shakes once, black rock shards fly outward.
-3.2-5s: A tall flat-shaded flame roars up from inside the chest, then settles into a steady burn. Slow push in. Hold.
+Then the lid is blown open. At that instant only, four hand-drawn impact frames in pure black and white, no grey and no colour: (1) black ink on white, the chest huge from ground level, thick brush strokes bursting from the lock; (2) white ink on black, extreme close view of the lock; (3) white on black, the lid thrown open; (4) black ink flame on white, filling the frame.
 
-The chest keeps exactly the same design, lock, chains and corners from the first image to the last image. No people, no text, no symbols.
-Sound: low rumble, one deep hit, roaring fire. No voice, no music.
+Straight after them, back to full colour: a tall flame in flat red, orange and yellow roars out of the open chest, the camera shakes and settles, black ink strokes tear away upward, streaks run out along the ground. Hold on the burning open chest.
+
+The chest is the subject throughout. No people, no text, no lens flare, no white slash across the picture, no photorealism, no smoke cloud hiding the chest.

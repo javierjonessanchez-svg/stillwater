@@ -99,3 +99,69 @@ The clips at real speed with the eye of a viewer (I read frames, not playback). 
 2. **item**: the best journey and ignition, and it leans on the sword more than on a chest that is not yet built.
 
 Then sea, once its water is redrawn as shapes. Lock last: it needs a new second half.
+
+---
+# Round 3
+Pass mark still 9. A big step: the ink frames now have a readable subject in planes and solid blacks. Nothing passes yet.
+
+| Piece | Before | Now | Verdict |
+|---|---|---|---|
+| `_chest` (chest drawing and its opening) | 6 (drawing only) | 7.5 | redo, short list |
+| weight | 7 | 8 | redo, short list |
+| item | 6.5 | 8 | redo, short list |
+
+All clips are 60 fps; frame counts below are at 60.
+
+## _chest: 7.5
+**My earlier chest faults.**
+- Corner flowers: **fixed**. Layered plates that grip the corner; the best improvement.
+- Lid lining: **fixed**. Flat deep red.
+- Lock: **fixed**. A shield with a seated gem.
+- Bronze and pattern: **fixed**. Dull, quiet, the stamps are gone.
+- Filter-like lines: **partly**. Far cleaner, but inner lines are still nearly one weight.
+- Smudged shadows: **partly**. Soft patches remain on the lid and front, and the ink version has stray black beans on the lid.
+
+**Keep.** The dimming just before the hit (2.63 to 2.73). The lid crossing the frame at 2.95 to 3.02, the strongest chest impact so far. The flat layered fire once open.
+
+1. **The lid comes back.** 2.95 to 3.02 it is flying clear of the box; from 3.10 it is standing on its hinge again behind the fire. *Fix:* choose one. Best: keep it hinged, and show 2.95 as a very low close view with the hinge edge in frame, lid at about 40 degrees, then 62 with an overshoot of 6 degrees that settles over 14 frames.
+2. **Fire on the closed lid is a hat.** 0 to 2.6: a flat slab with blunt round ends lies along the lid and rises to a mirrored crown. *Fix:* 5 to 7 separate tongues rooted in the real cracks and lid seam, unequal heights and spacing, tips leaning one way, each splitting and lifting off over 20 to 30 frames.
+3. **The first two hits are the generic version.** 2.75 to 2.93: a fan of straight wedges, and white cartoon bolts sprouting evenly from the gem over the chest, close to the banned white line across it. *Fix:* no bolts. The gem's light bursts through the lid seam to one side only; two black masses against one clear shape; wedges only on that side.
+4. **One camera, one long wait.** 0 to 2.73 and 3.40 to 6.40 are the same medium shot from the same place, and the ink vanishes in a single frame at 3.23. *Fix:* slow push of 12% before the hit; land on a lower, closer angle after it and drift out; let the last ink fire shape stay and turn to colour over 10 frames. Three seconds of fire also needs the item, or should end by 4.8.
+
+## weight: 8
+**Earlier faults.**
+- Speckled chest: **fixed**.
+- Contact not touching: **fixed**. The corner digs in and a slab lifts; 1.88 to 1.98 is excellent.
+- Crack build-up: **fixed**. It starts at the lock, stops, branches; only its thickness is too even.
+- Burst hiding the sword: **partly**. The sword now reads at once, but there is no blast.
+- Window-blind release: **partly**. Ragged now, still vertical strips.
+- Idle landing: **partly**. Tilted and settled, chest seen early; 2.45 to 3.00 is still long.
+- Cross: **just fixed**. The final tilt measures about 20 degrees; take 25.
+
+1. **Two different swords.** The ink sword (3.57 to 3.80) is broad, with angular guard and banded grip; at 3.80 to 3.88 it tears away onto the old photo-like sword with a thin ornate handle, seen half and half in one frame. That old sword is then held to the end. *Fix:* replace it with the standard sword below, same length, angle and guard position on both sides of the tear.
+2. **The burst is stickers, not force.** 3.57 to 3.63: lid, half box, sword and a blank black block lie side by side on flat brown; nothing shares a centre. *Fix:* one origin at the lock. Lid and box pushed apart along the sword's line, torn black streaks from that point only, the black block given one lit edge and a crack or removed. Add two frames where the sword is still half inside.
+3. **The fire is still wire.** 0.3 to 1.6 and 2.2 to 3.5: hundreds of thin pale strands round a chest made of planes. *Fix:* use `_chest`'s open-box fire: three flat tones, 6 to 10 big tongues, torn ends, at most 12 thin lines on top.
+4. **Release by curtain.** 2.17 to 2.23 and 3.77 to 3.87: the ink chest hangs in a strip above the coloured one. *Fix:* hold both at the same place and size, and wipe outward from the contact as one ragged opening, 8 frames, with the last scrap travelling along the force.
+
+## item: 8
+**Earlier faults.**
+- Lit, dead, lit: **fixed**. Dark until the ignition, so the climax lands.
+- Fuzzy ink sword: **fixed** at the edges, but see fault 1.
+- Roof: **fixed**. Dark, a spark on the tiles, burst, sky. Now the best passage in the set.
+- Second hit without cause: **fixed**. One plume up the blade, then the guard close-up.
+- Spaghetti: **fixed**. Tapered torn sheets.
+- Slow middle, thin start: **partly**. Good pace now; the chest's flames are evenly spaced candle tips.
+
+1. **The first hit has no sword in it.** 1.63 to 1.93: a black smoke shape with a long pale line down it. The blade's edge and point cannot be found, the line has a kink near the top, and it reads as the white slash the owner dislikes. The chest is small below. *Fix:* the whole sword inside the frame, point included, as one clean black shape with 3 or 4 tongues outside it; replace the full-length line with two short broken glints on one edge; chest twice as large.
+2. **The burning sword is a carrot.** 4.05 to the end: wide orange body, flat cream core, no blade. The cold sword's lovely shape is lost at the moment of reward. *Fix:* keep the cold sword's exact outline, ridge and point visible in pale yellow with a thin dark line; flame outside it no wider than half a blade each side, 5 to 7 uneven tongues.
+3. **Broken guard and kite chips.** Final hold: a lump of flame cuts the right arm off so its end floats, and orange lozenges sit at the tip. *Fix:* a thin tongue that curls round the arm with the arm seen through the gap; chips become tapered splinters or go.
+4. **Clouds are cobblestones.** 2.1 to the end: many equal hard-edged lumps, as busy as the sword. *Fix:* merge into 4 or 5 large banks, two tones, scalloped edge on the moonlit side only, the area behind the blade nearly empty.
+
+## One hand?
+**Not yet.** The chest and all the chest ink frames look like one artist. The rest does not: there are three kinds of fire (flat layered, wire, candle tips), two swords, and backgrounds in three manners (flat bands, scratchy desert, outlined stone and lumps). Set the shared parts once: `_chest`'s open-box fire, one sword, one outline weight, and backgrounds with fewer lines and lower contrast than the subject.
+
+## The standard sword
+**item's.** It was designed with the chest's flat planes and bronze, exists cold, burning and in ink, and is the only one that is the same object throughout. Take two things from weight's ink sword: the clean split of the blade into a light and a dark half, and the heavier, clearer guard with its set stone. Apply item faults 2 and 3 to it before copying it to the others. Retire weight's coloured sword.
+
+## Flashing and what I could not check
+The project's counter, on every second frame, gives at most in any second: `_chest` 1, weight 0, item 2.0. All are inside the brief's limit, with item on it. Strong red, counted at 60 fps, reaches 2 a second in each of the three: at the limit, so add no more alternating red or orange frames. Not checked: real-time playback, speed on a phone, `_chest`, weight or item with any other chest. Holds were judged from the strips, not frame by frame.
