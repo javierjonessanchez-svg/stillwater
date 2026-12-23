@@ -11,6 +11,10 @@ Read this before adding or changing a button, page, panel or animation. The owne
 - **No drawing loops for decoration, and never a lowered frame rate.** Work the path out once and give it to `element.animate()`.
 - **Do heavy work while nothing moves.** Paint first, animate, then build the page behind a still picture (`grow.js`).
 - **The more often it's used, the less it moves.** Tabs and verse scrolling: no extra motion. A tap: under 0.25 s. Saving: under 0.5 s. Opening today's card: 0.46 s, once a day.
+- **It comes from what you touched.** A page grows out of its card, a panel comes from the bottom, a ring from its button. Nothing pops in from nowhere.
+- **Slow at both ends,** never one steady speed (use the curves already in `app.css`). A small overshoot is fine on small things, never on whole pages.
+- **Don't trap people.** Motion must not block the next tap for long; aim to let it be turned around halfway.
+- **Save the best for the end.** The one moment worth celebrating is finishing the day, not each tap.
 - **One effect per tap.** Two at once look messy.
 - **Small.** Ornaments 26px, the tab hat 18px. If in doubt, halve it.
 - **`calm.matches` (reduced motion) means nothing moves,** and everything still works.
@@ -39,6 +43,8 @@ All styles load on every page, so names collide across files.
 | A new page or panel | `open(title, render, push)`, then `put()` and `bind()` |
 | Something opening into its page | `grow.expand()` and `grow.hold()` |
 | "That worked" on an icon | `pulse(button)` |
+| Taking something off a list | `fold(element)` from `motion.js`, then change the data; offer Undo with `toast()` if it's theirs |
+| A number that grew | `roll(element, from, to)`, once per real gain |
 | Two icons that swap | `<i class="swap">` with both icons inside; the second shows while pressed |
 | A short notice | `toast()`; not over something the person is using |
 
@@ -49,7 +55,7 @@ All styles load on every page, so names collide across files.
 4. New screen? Add it to the list in `test/ui.cjs`. New kind of mistake? Add a check, then a line here.
 5. Say plainly what wasn't tried on a real phone.
 
-## Ideas from the owner's two videos
-- **In the app:** a pulse on save and like, today's card growing into its page, icons that swap softly, a stretch on panels, messages that show at once, a check that draws itself after Amen, a dimmed page behind panels.
-- **Suggested, waiting for a yes:** numbers that roll when the streak goes up; a deleted message or saved verse folding away.
-- **Left out, with reasons:** a splashy dark mode wipe (the app follows the phone, there's no switch), scrambled text (hard to read, wrong for Scripture), picture reveals (in the way of the scroll), stacked notices (there's only ever one), dragging to reorder (nothing to reorder), tilted carousel (the feed is the heart), swipe to delete (hidden, and clashes with going back), faces that fan out (made for a mouse).
+## Ideas from the owner's three videos
+- **In the app:** a pulse on save and like, today's card growing into its page, icons that swap softly, a stretch on panels, messages that show at once, a check that draws itself after Amen, a dimmed page behind panels, a streak that rolls up, deleted messages and saved verses folding away.
+- **Suggested, waiting for a yes:** today's card turning around if you tap or go back while it opens; a gentle finish after Amen; a small shake on a wrong password.
+- **Left out, with reasons:** a splashy dark mode wipe (the app follows the phone, there's no switch), scrambled text (hard to read, wrong for Scripture), picture reveals (in the way of the scroll), stacked notices (there's only ever one), dragging to reorder (nothing to reorder), tilted carousel (the feed is the heart), swipe to delete (hidden, and clashes with going back), faces that fan out and covers that tilt (made for a mouse), squashy tabs and lists that arrive one by one (used too often, they'd slow you down).

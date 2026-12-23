@@ -1,4 +1,5 @@
 // Account, sync and groups. Only loaded with a Supabase project set in config.js.
+import {fold} from './motion.js';
 import * as C from './cloud.js';
 import {merge,pack} from './sync.js';
 export {enabled,me} from './cloud.js';
@@ -156,16 +157,17 @@ export function social(x){
   function chat(id,name){view('Messages',async()=>{
     put(`<div id="ms" aria-live="polite"></div><form id="mf" class="cmp"><button type="button" id="mv" aria-pressed="false">+ ${esc(human(x.current()))}</button><label for="mb" class="vh">Message</label><textarea id="mb" class="field" rows="1" maxlength="1000" placeholder="Message ${esc(name)}"></textarea><button class="btn main" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.500M6 11l6-6 6 6"/></svg></button></form>`);
     bind('#mv',b=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));$('#mb').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(150,e.target.scrollHeight+2)+'px'};
-    const box=$('#ms'),mine=out[uid()+id]??=[];let old='',seen=[];
-    async function load(){const m=(await C.rows(`messages?select=id,user_id,kind,body,ref,created_at,profiles!messages_user_id_fkey(name),prayed(user_id)&group_id=eq.${id}&order=id.desc&limit=60`)).reverse(),k=JSON.stringify(m);
+    const box=$('#ms'),mine=out[uid()+id]??=[],off=new Set;let old='',seen=[];
+    async function load(){const m=(await C.rows(`messages?select=id,user_id,kind,body,ref,created_at,profiles!messages_user_id_fkey(name),prayed(user_id)&group_id=eq.${id}&order=id.desc&limit=60`)).reverse().filter(v=>!off.has(String(v.id))),k=JSON.stringify(m);
       /* anything that did arrive, even if its answer got lost, stops being "sending" */
       let came=0;for(const p of[...mine]){const hit=m.find(v=>v.user_id===uid()&&+v.id>p.after&&v.body===p.body&&(v.ref||'')===(p.ref||''));if(hit){came++;mine.splice(mine.indexOf(p),1);for(const q of mine)q.after=Math.max(q.after,+hit.id)}}
       if((k===old&&!came)||!box.isConnected)return;old=k;seen=m;draw()}
     function draw(){if(!box.isConnected)return;const m=seen;
       box.innerHTML=(m.length||mine.length?m.map(v=>{const me=v.user_id===uid(),p=v.prayed.length,did=v.prayed.some(z=>z.user_id===uid());return`<div class="bub${me?' mine':''}">${me?'':`<b>${esc(v.profiles?.name||'Someone')}${v.kind==='prayer'?' asks for prayer':''}</b>`}<p>${esc(v.body)}</p><span class="mute">${esc(new Date(v.created_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))}${p?`. ${p} prayed`:''}</span><div class="chips">${v.ref&&valid(v.ref)?`<button data-r="${esc(v.ref)}">${esc(human(v.ref))}</button>`:''}${v.kind==='prayer'&&!me?`<button data-p="${v.id}" aria-pressed="${did}">I prayed</button>`:''}${me?`<button data-d="${v.id}">Delete</button>`:''}</div></div>`}).join('')+mine.map((p,i)=>{const fresh=!p.shown;p.shown=true;return`<div class="bub mine${fresh?' fresh':''}${p.bad?' unsent':''}"><p>${esc(p.body)}</p><span class="mute">${p.bad?`Not sent. ${esc(p.why)}`:'Sending…'}</span><div class="chips">${p.ref?`<button disabled>${esc(human(p.ref))}</button>`:''}${p.bad?`<button data-again="${i}">Try again</button><button data-undo="${i}">Delete</button>`:''}</div></div>`}).join(''):'<div class="fhi"><h2>Nothing here yet</h2><p>Say hello, or share the verse you’re on. Everyone in the group can read it.</p></div>');
-      bind('[data-again]',b=>{const p=mine[+b.dataset.again];p.bad=false;draw();send(p,true)});bind('[data-undo]',b=>{mine.splice(+b.dataset.undo,1);draw()});
+      bind('[data-again]',b=>{const p=mine[+b.dataset.again];p.bad=false;draw();send(p,true)});bind('[data-undo]',b=>{const p=mine[+b.dataset.undo];mine.splice(+b.dataset.undo,1);p&&fold(b.closest('.bub')).then(draw)});
       bind('#ms [data-r]',b=>goTo(b.dataset.r));act('[data-p]',async b=>{b.getAttribute('aria-pressed')==='true'?await C.drop(`prayed?message_id=eq.${b.dataset.p}&user_id=eq.${uid()}`):await C.add('prayed',{message_id:+b.dataset.p});await load()});
-      act('[data-d]',async b=>{await C.drop(`messages?id=eq.${b.dataset.d}`);await load()})}
+      act('[data-d]',async b=>{const d=b.dataset.d;off.add(d);const kept=seen;seen=seen.filter(v=>String(v.id)!==d);old=JSON.stringify(seen);const shut=fold(b.closest('.bub'));
+        try{await C.drop(`messages?id=eq.${d}`)}catch(z){off.delete(d);seen=kept;old='';await shut;draw();throw z}await shut;if(!seen.length&&!mine.length)draw()})}
     mine.page={box,draw,load}; // the newest view of this chat, which may not be the one the message was typed in
     const send=(p,again)=>line=line.then(async()=>{const slow=new Promise((_,no)=>setTimeout(()=>no(Error('That’s taking too long. Try again when your signal is better.')),20000));
       try{if(again){await mine.page.load();if(!mine.includes(p))return}await Promise.race([C.add('messages',{group_id:id,body:p.body,...(p.ref?{ref:p.ref}:{})}),slow])}
@@ -189,7 +191,7 @@ ${l.length?l.map(r=>`<div class="ask${r.answered?' ans':''}"><p>${esc(r.body)}</
     $('#rf').onsubmit=async e=>{e.preventDefault();const b=$('#rf .main'),v=$('#rb').value.trim();if(!v||b.disabled)return;b.disabled=true;
       try{const key=$('#ra').checked?[...crypto.getRandomValues(new Uint8Array(24))].map(n=>n.toString(16).padStart(2,'0')).join(''):null,r=await C.run('ask_prayer',{g:id,body:v,key});if(key)localStorage.setItem(PK,JSON.stringify({...keys(),[r]:key}));x.pop();show();toast('Your group can see it now')}catch(z){err(z);b.disabled=false}}},true));
     act('[data-py]',async b=>{await C.run('pray_for',{request:b.dataset.py,yes:b.getAttribute('aria-pressed')!=='true'});show()});
-    const close=remove=>async b=>{const r=b.dataset.rm||b.dataset.aw;if(remove&&!confirm('Remove this request?'))return;await C.run('close_request',{request:r,remove,key:all[r]||null});if(remove){const k=keys();delete k[r];localStorage.setItem(PK,JSON.stringify(k))}show()};
+    const close=remove=>async b=>{const r=b.dataset.rm||b.dataset.aw;if(remove&&!confirm('Remove this request?'))return;await C.run('close_request',{request:r,remove,key:all[r]||null});if(remove){const k=keys();delete k[r];localStorage.setItem(PK,JSON.stringify(k));await fold(b.closest('.ask'))}show()};
     act('[data-rm]',close(true));act('[data-aw]',close(false))})}
 
   /* ---------- evening reminder ---------- */
