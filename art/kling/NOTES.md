@@ -18,3 +18,20 @@ Timing to copy in our own version (frame numbers at 24 fps):
 - 87-93 box lands, ring of flat dust; sky fades back to dusk by 97.
 - Flame: narrow tall spire first, then wide. New shape every 2-3 frames. Tips curl over like hooks, pinch off and drift up as separate pieces.
 - Flames have tight necks and hooks. Ours was a smooth cone. That is the main thing to fix.
+
+## Second reference clip (1:56, 24 fps, sent by the owner 23 Dec)
+Technique only. Its people are not used: our art rules rule out picturing Jesus and copying characters.
+Read frame by frame; numbers are its frames.
+
+| What it does | Frames | What we take |
+|---|---|---|
+| The hit lands in **full colour first** (104-108), then 6 pen drawings, one frame each: thin, thin, heavy, thin, torn black, pale (109-114), then the same colour pose again | 104-116 | The object never changes pose during the ink. The line weight changes, not the picture |
+| Everything goes black shape on **one flat colour** for the wind-up | 576-633 | Flat colour and black shape as the breath before the ink |
+| Big hit: contact is held 4 frames, then thin / heavy / thin / heavy on twos, then heavy held 6 | 638-654 | The paper stays white throughout, so it has force without flashing |
+| Cut straight from the hit to something small and silent | 655 | Quiet right after the loudest drawing |
+| Cut in half, then **held still 24 frames**, then cracks, then four drawings torn outward from the middle | 703-742 | The torn-outward drawing (`rush` in `frames/ink.py`) |
+| Rocks fly past the camera, big ones dark and near | 743-775 | Later: shards past the camera after a break |
+| One white cone from a tiny source, colours flipped for a single frame | 2199-2212 | Later: a beam opening for the Lock chest |
+| Background smeared to straight stripes, object sharp | 1654-1662 | Later: a fast rise |
+
+Left out: black/white swapped on every frame (1401-1406). It flashes faster than the 3-a-second safety limit.

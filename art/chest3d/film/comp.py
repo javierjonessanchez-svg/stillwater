@@ -37,7 +37,7 @@ def samp(T,u,v):return cv2.remap(T,((u%1)*511).astype(np.float32),((v%1)*511).as
 def cells(n=9,N=768):
     p=(np.stack(np.meshgrid(np.arange(n),np.arange(n)),-1).reshape(-1,2)+R0.uniform(.12,.88,(n*n,2)))/n;q=np.concatenate([p+[i,j] for i in(-1,0,1) for j in(-1,0,1)]);from scipy.spatial import cKDTree;y,x=np.mgrid[0:N,0:N]/N;d,i=cKDTree(q).query(np.stack([x,y],-1).reshape(-1,2),k=2);a,b=q[i[:,0]],q[i[:,1]];m=np.stack([x,y],-1).reshape(-1,2)-(a+b)/2;e=np.abs((m*(a-b)).sum(1))/np.linalg.norm(a-b,axis=1);return e.reshape(N,N).astype(np.float32)*n,((i[:,0]%(n*n))*7919%97/97).reshape(N,N).astype(np.float32)
 CE,CI=cells()
-CA={};CAP=None
+CA={};CAP=None;PLATE=bool(os.environ.get('PLATE')) # PLATE=1: only the painted place, no chest, no fire
 PAL=dict(stone=((.105,.060,.082),(.255,.165,.180),(.86,.40,.12)),iron=((.150,.080,.085),(.420,.285,.250),(1.0,.56,.17)),bronze=((.33,.135,.045),(.86,.50,.155),(1.0,.84,.36)),lining=((.14,.030,.040),(.40,.070,.045),(.86,.22,.05)))
 def mb(a,m,q):w=cv2.GaussianBlur(m,(0,0),q)+1e-3;return cv2.GaussianBlur(a*m[...,None],(0,0),q)/w[...,None]
 def cel(pt,P,k,t,p,Lp,glow,rf):
@@ -110,8 +110,9 @@ def frame(f):
         for lo,c in((0.,(.70,.33,.17)),(.10,(.98,.62,.26))):
             m=sm(-.03,.03,q_-lo)*sm(-.05,.05,(nz-.25-.55*(1-z_))-np.clip(q_,0,3)*(.55+lo*3));G=G*(1-m[...,None])+np.array(c,np.float32)*m[...,None]
     # shadow under the box, sharp near it
-    qx,qy=np.abs(gx)-1.16,np.abs(gy+.02)-.74;sd=np.sqrt(np.maximum(qx,0)**2+np.maximum(qy,0)**2)+np.minimum(np.maximum(qx,qy),0);sh=1-sm(-.015,.015,sd-.10-p['hop']*.6-.03*np.sin(np.arctan2(gy,gx)*13));G=G*(1-sh[...,None])+np.array([.050,.020,.040])*sh[...,None];gm=sm(-.0008,.0012,-el)[...,None];C=C*(1-gm)+G.astype(np.float32)*gm
+    qx,qy=np.abs(gx)-1.16,np.abs(gy+.02)-.74;sd=np.sqrt(np.maximum(qx,0)**2+np.maximum(qy,0)**2)+np.minimum(np.maximum(qx,qy),0);sh=(1-sm(-.015,.015,sd-.10-p['hop']*.6-.03*np.sin(np.arctan2(gy,gx)*13)))*(not PLATE);G=G*(1-sh[...,None])+np.array([.050,.020,.040])*sh[...,None];gm=sm(-.0008,.0012,-el)[...,None];C=C*(1-gm)+G.astype(np.float32)*gm
     hu=ss(HUSH-.03,HUSH+.10,t) if t<HIT else 0;C=C*(1-.42*hu) # the hush: every light goes out but the gem
+    if PLATE:return C
     # ---- fire behind everything on the box front: heat sheet projected through the camera
     fyw=-.05 if t>=OUT else -.12;yaw=np.arctan2(eye[0],-eye[1]);n_=np.array([np.sin(yaw)*.55,-1+0*yaw,0]);n_/=np.linalg.norm(n_);sx=np.array([-n_[1],n_[0],0]) # the sheet leans a little to face us
     o=np.array([0,fyw,0]);den=ray@n_;tq=((o-eye)@n_)/den;Q=eye+ray*tq[...,None]-o;fu=Q@sx;fz=Q[...,2]-p['hop'];h_=WX/FT.shape[2]

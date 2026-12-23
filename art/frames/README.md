@@ -1,7 +1,17 @@
-# Drawing by drawing
-1. `film.py ... --list` finds the separate drawings in a guide clip and how long each is held (`sheet.json`, the exposure sheet).
-2. `redraw.py` redraws each one full size: flat colour, sharp edges, pure black and white ink. About 1 second a drawing.
-3. `film.py` puts them back in order with the sound, makes a slowed-down hit, and counts flashes.
+# Chest openings drawn frame by frame
 
-First film: 85 drawings over 121 frames (24 a second). Worst second: 3 flashes, exactly the accepted limit; our own aim is 2.
-Kling's rules: clips must show or name Kling AI, and no commercial use without their permission. Drawings made from their clip count too, so those files are not kept in this public repository.
+A guide clip gives poses and timing. Every frame is then drawn new at 1080 x 1908 as flat shapes from one pot of paints, with our own marks added.
+
+1. `own.py align guide clip` follows the guide's camera
+2. `own.py paints guide clip x "frames"` mixes the paints once per film
+3. `own.py gem guide clip x` finds the lock's stone (volcanic only)
+4. `own.py draw guide clip out "frames" [--mask]` draws
+5. `ink.py` makes extra impact drawings from our own drawings: `shape`, `thin`, `heavy`, `rush`
+6. `play.py clip out sound film.mp4 [slow from to]` plays them by the clip's `sheet.json` and counts flashes (limit 3 a second)
+
+`volcanic/`: stone and fire chest. Ours: the water drop in the lock, ripple rings on landing, painted sky and ground, five impact drawings.
+`geode/`: crystal chest with a breastplate. Ours: the drop on the breastplate and lock, the starting picture, the flat blue and burst drawings.
+Numbers from 200 up are `ink.py` drawings.
+
+Guides came from Kling AI. Its clips and the drawings traced from them stay out of this public repository. Its terms ask for a visible "Kling AI" credit and written permission for commercial use, so settle both before these go in the app.
+`redraw.py` holds the pen and paint steps. `film.py` is the older version that kept the guide's background.
