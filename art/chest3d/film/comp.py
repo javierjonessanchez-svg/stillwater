@@ -2,9 +2,9 @@
 # python comp.py framesdir fire.npz outdir "f f f" [width]      frames numbered at the fire's rate
 import sys,os,cv2,numpy as np,time
 from math import sin,cos,pi,exp
-HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import motion;from motion import HIT,OUT,ss
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);import motion;from motion import HIT,OUT,HUSH,ss
 cv2.setNumThreads(1);FR,FN,OD=sys.argv[1:4];LIST=[int(x) for x in sys.argv[4].split()] if ':' not in sys.argv[4] else list(range(*map(int,sys.argv[4].split(':'))));W=int(sys.argv[5]) if len(sys.argv)>5 else 720;H=W*16//9
-FD=np.load(FN);FT,FP,FO,FPS=FD['T'],FD['parts'],FD['off'],int(FD['fps']);WX,WZ=FD['ext'];IMP=HERE+'/../../impact/out/volcanic/'
+FD=np.load(FN);FT,FP,FO,FPS=FD['T'],FD['parts'],FD['off'],int(FD['fps']);WX,WZ=FD['ext'];IMP=HERE+'/../../impact/out/film/'
 # the same pen as the still drawing, fed from memory
 SRC=open(HERE+'/../ink.py').read();SRC=SRC[:SRC.index('# --- the ink impact version')].replace("def load(t):","def load_(t):");INK=compile(SRC,'ink','exec')
 srgb=lambda a:np.where(a<=.0031308,a*12.92,1.055*np.clip(a,1e-6,None)**(1/2.4)-.055)
@@ -93,9 +93,7 @@ def frame(f):
     C=S.astype(np.float32)
     cx,cy,_=proj([0,0,1.7]);ax,ay=(xx-cx)/W,(yy-cy)/W;an=np.arctan2(ay,ax);rr=np.hypot(ax*1.15,ay*.80);v0=t-OUT
     if v0>=0:
-        big=2.3*exp(-2.6*max(0,v0-.10))-.10*min(1,v0);sp=samp(T1,an/6.2832,an*0+t*.30);sp=np.abs(sp-.5)*2;sp2=samp(T2,an/6.2832,an*0+.3+t*.5);jag=-(1-sp)**5*.55-(1-np.abs(sp2-.5)*2)**4*.30+.25
-        for q,c in((1.0,(.37,.095,.115)),(.74,(.66,.185,.060)),(.50,(.93,.42,.055))):
-            m=sm(-.004,.004,big*q-(.0 if q<.6 else .0)-rr*(1-jag*.9))[...,None];C=C*(1-m)+np.array(c,np.float32)*m
+        k_=(1-ss(.16,.62,v0));C=C*(1-k_)+(np.array([.96,.43,.05],np.float32)*(1-.10*ss(.1,.5,v0)))*k_ # the whole sky goes flat orange, then sinks back to dusk
     # ---- ground: slabs seen in true perspective, lit in flat steps from the chest
     dn=-ray[...,2];gr=dn>1e-3;tt=np.where(gr,np.minimum(eye[2]/np.maximum(dn,1e-3),90),90);gx,gy=eye[0]+ray[...,0]*tt,eye[1]+ray[...,1]*tt;dist=np.sqrt(gx*gx+gy*gy);u,v=gx/7.5+.13,gy/7.5+.41
     wb=(samp(T2,u*1.3,v*1.3)-.5)*.030;u,v=u+wb,v-wb;pick=lambda T:cv2.remap(T,((u%1)*767).astype(np.float32),((v%1)*767).astype(np.float32),cv2.INTER_LINEAR);e=pick(CE);ci=cv2.remap(CI,((u%1)*767).astype(np.float32),((v%1)*767).astype(np.float32),cv2.INTER_NEAREST)
@@ -105,8 +103,15 @@ def frame(f):
     if t>=OUT:G=G*(1-l2[...,None])+np.array([.62,.235,.070],np.float32)*l2[...,None]
     G=G*(1-ck[...,None])+np.array([.045,.018,.034])*ck[...,None]
     hotc=ck*np.clip(1.15-dist/2.7,0,1)*glow*sm(.40,.55,samp(T1,gx*.3+.2,gy*.3));G+=hotc[...,None]*np.array([.95,.30,.05])
+    u_=t-OUT-.13
+    if 0<u_<.62:# the box lands: a flat torn ring races out along the ground
+        an_=np.arctan2(gy,gx)/6.2832;e_=1-exp(-4.0*u_);z_=1-u_/.62;Rr=1.2+6.2*e_
+        nz=samp(T1,an_*2,dist*0+.3)*.6+samp(T2,an_*3,dist*.10-u_)*.4;q_=(Rr*(1+.10*(nz-.5))-dist)/(1.5*z_+.05)
+        for lo,c in((0.,(.70,.33,.17)),(.10,(.98,.62,.26))):
+            m=sm(-.03,.03,q_-lo)*sm(-.05,.05,(nz-.25-.55*(1-z_))-np.clip(q_,0,3)*(.55+lo*3));G=G*(1-m[...,None])+np.array(c,np.float32)*m[...,None]
     # shadow under the box, sharp near it
     qx,qy=np.abs(gx)-1.16,np.abs(gy+.02)-.74;sd=np.sqrt(np.maximum(qx,0)**2+np.maximum(qy,0)**2)+np.minimum(np.maximum(qx,qy),0);sh=1-sm(-.015,.015,sd-.10-p['hop']*.6-.03*np.sin(np.arctan2(gy,gx)*13));G=G*(1-sh[...,None])+np.array([.050,.020,.040])*sh[...,None];gm=sm(-.0008,.0012,-el)[...,None];C=C*(1-gm)+G.astype(np.float32)*gm
+    hu=ss(HUSH-.03,HUSH+.10,t) if t<HIT else 0;C=C*(1-.42*hu) # the hush: every light goes out but the gem
     # ---- fire behind everything on the box front: heat sheet projected through the camera
     fyw=-.05 if t>=OUT else -.12;yaw=np.arctan2(eye[0],-eye[1]);n_=np.array([np.sin(yaw)*.55,-1+0*yaw,0]);n_/=np.linalg.norm(n_);sx=np.array([-n_[1],n_[0],0]) # the sheet leans a little to face us
     o=np.array([0,fyw,0]);den=ray@n_;tq=((o-eye)@n_)/den;Q=eye+ray*tq[...,None]-o;fu=Q@sx;fz=Q[...,2]-p['hop'];h_=WX/FT.shape[2]
@@ -119,11 +124,11 @@ def frame(f):
     # ---- the chest, inked, then lit by the flame in hard steps
     if CA.get('k')!=rf:CA.clear();CA['v']=drawn(d,2*k);CA['k']=rf
     F_,oa,pt,P,pad,half=CA['v'];al=pt['al'];X,crk=cel(pt,P,k,t,p,min(1.6,Lp),glow,rf)
-    X=half(X*oa[...,None]);A=half(oa);fr=half(((P[...,1]<-.62)|(P[...,2]<.55)).astype(np.float32)*(al>.5)) if t>=OUT else half((P[...,1]<fyw-.10).astype(np.float32)*(al>.5)*(P[...,2]<1.30));cr=half((crk*.9+pt['gem'])*glow)
+    X=half(X*oa[...,None]);A=half(oa);fr=half(cv2.morphologyEx(((P[...,1]<-.62)|(P[...,2]<.55)).astype(np.float32)*(al>.5),cv2.MORPH_OPEN,np.ones((9,9)))) if t>=OUT else half((P[...,1]<fyw-.10).astype(np.float32)*(al>.5)*(P[...,2]<1.30));cr=half((crk*.9+pt['gem'])*glow+pt['gem']*hu*.9)
     def put(a,fill=0):
         out=np.zeros((H,W)+a.shape[2:],np.float32)+fill;h2,w2=a.shape[:2];x0=d['box'][0]*k-pad/2;y0=d['box'][1]*k-pad/2;return cv2.warpAffine(a,np.array([[1,0,x0],[0,1,y0]],np.float32),(W,H),flags=cv2.INTER_LINEAR)
     X,A,fr,cr=put(X),put(A)[...,None],put(fr)[...,None],put(cr)
-    C=C*(1-A)+X
+    X=X*(1-.38*hu*(1-np.clip(cr*2.5,0,1)[...,None]));C=C*(1-A)+X
     if CAP is not None:CAP.update(X=X/np.maximum(A,.05),A=A[...,0],fr=fr[...,0],V=V,seam=(proj([.35,-.74,.93+p['hop']])[0]/W,proj([.35,-.74,.93+p['hop']])[1]/H),cr=cr)
     # soft light the flame throws on the air, behind and around it
     gl=bl((st4[1]*.55+st4[3]*.45),W*.035)+.8*bl(st4[1],W*.12);C+=gl[...,None]*np.array([.42,.115,.03])*(.16)
@@ -136,20 +141,34 @@ def frame(f):
         Zp=a[1];q0=o+sx*a[0]+np.array([0,(a[5]-.9)*-1.1,Zp]);dv=(sx*a[2]+np.array([0,0,a[3]]))*.030;(x0,y0,z0),(x1,y1,_)=proj(q0),proj(q0-dv);b=(1-a[4])**.6*(1-ss(0,.04,.04-a[4]));wd=max(1,a[5]*.020*fpx/z0*(1-.6*a[4]));cl=np.array([1,.72,.30])*(1-a[4])+np.array([.95,.22,.04])*a[4]
         cv2.line(lay,(int(x0*8),int(y0*8)),(int(x1*8),int(y1*8)),tuple(float(v) for v in cl*b),int(round(wd)),cv2.LINE_AA,3)
     la=lay.max(2,keepdims=True);C=C*(1-la)+lay+bl(lay,W*.008)*.8
-    # ---- right after the hit: black ink still tearing away over the colour
-    vg=1-.0*sm(.55,1.15,np.sqrt(((xx/W-.5)*1.25)**2+((yy/H-.55)*1.05)**2)*1.35)[...,None];C*=vg
-    v_=t-OUT
-    if 0<=v_<.27:
-        e_=max(0,(v_-.05)/.22);up_=e_**1.7;im=cv2.imread(IMP+('5a' if int(v_*24)%2 else '5b')+'.webp',0).astype(np.float32)/255;x_,y_,_=proj([0,0,.95]);sx_,sy_=(1.12+.25*up_)*W/im.shape[1],(1.06+.7*up_)*H/im.shape[0];sy_=max(sy_,(y_+20)/(im.shape[0]*.49));M=np.array([[sx_,0,x_-sx_*im.shape[1]*.52],[0,sy_,y_-up_*H*1.0-sy_*im.shape[0]*.49]],np.float32);C*=cv2.warpAffine(im,M,(W,H),flags=cv2.INTER_AREA if sx_<1 else cv2.INTER_LINEAR,borderValue=1)[...,None]
+    if t>=OUT:C=flecks(C,t-OUT)
+    else:gx_,gy_,_=proj([0,-.80,.93+p['hop']]);C=star(C,gx_,gy_,t)
     return C
-CUTS=[('1a',.05,.63,.47),('1b',.05,.63,.47),('2a',.05,.5,.45),('2b',.034,.5,.45),('3a',.05,.52,.66),('3b',.05,.52,.66),('4a',.066,.5,.8),('4b',.05,.5,.8),('4a',.05,.5,.8)]
+# black on white, white on black that grows, brush slabs, and last a thin open drawing so the colour comes back with full force
+CUTS=[('1a',.083),('2a',.083),('2b',.050),('3a',.083),('3b',.067),('4a',.084)]
 def impact(t):
     u=t-HIT;i=a=0
     while i<len(CUTS)-1 and u>=a+CUTS[i][1]-1e-6:a+=CUTS[i][1];i+=1
-    n,_,x,y=CUTS[i];j=i
-    while j and CUTS[j-1][0][0]==n[0]:j-=1
-    s=u-sum(c[1] for c in CUTS[:j]);z=1.05+(.16*(1-exp(-s*9)) if n[0]=='4' else .22*(1-exp(-s*16)));r=(((i*7+1)*.618)%1-.5)*.05;im=cv2.imread(IMP+n+'.webp',0);kk=max(W/im.shape[1],H/im.shape[0])*z;c,s_=kk*cos(r),kk*sin(r);M=np.array([[c,-s_,0],[s_,c,0]],np.float32);q=M[:,:2]@np.array([im.shape[1]*x,im.shape[0]*y]);M[:,2]=np.array([W*x,H*y])-q
+    z=(1.0,1.0,1.07,1.02,1.02,1.0)[i]+.25*(u-a);im=cv2.imread(IMP+CUTS[i][0]+'.webp',0);kk=W/im.shape[1]*z;M=np.array([[kk,0,W*.52*(1-z)],[0,kk,H*.5*(1-z)]],np.float32)
     return np.repeat((cv2.warpAffine(im,M,(W,H),flags=cv2.INTER_AREA if kk<1 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)/255)[...,None],3,2)
+_r=np.random.RandomState(12);FLK=[(_r.normal(.25,.75),_r.uniform(.6,1.9),_r.uniform(.012,.042),_r.uniform(2,6),_r.uniform(0,6),_r.uniform(.5,1.3)) for _ in range(54)]
+def flecks(C,v):# torn bits of black ink still flying
+    if not 0<=v<.42:return C
+    m=np.zeros((H,W),np.float32);e=1-exp(-4.2*(v+.10))
+    for a,d,sz,asp,sp,vv in FLK:
+        L=d*vv*e*.95;x,y=.5+sin(a)*L*.75,.50-cos(a)*L*.72;s_=sz*(1-v/.42)**.7*W
+        if s_<.6:continue
+        th=a+.5*sin(sp+v*9);ux,uy=sin(th),-cos(th);P=np.array([[x*W+ux*s_,y*H+uy*s_],[x*W-uy*s_/asp,y*H+ux*s_/asp],[x*W-ux*s_*.8,y*H-uy*s_*.8],[x*W+uy*s_/asp*.6,y*H-ux*s_/asp*.6]]);cv2.fillPoly(m,[(P*8).astype(np.int32)],1.,cv2.LINE_AA,3)
+    return C*(1-m[...,None])+np.array([.03,.012,.02],np.float32)*m[...,None]
+def star(C,x,y,t):# the gem bursts: one hard star, then a flat yellow screen
+    u=HIT-t
+    if u>.117:return C
+    if u<=.034:return np.zeros_like(C)+np.array([1.,.87,.16],np.float32)
+    k=1-(u-.034)/.083;m=np.zeros((H,W),np.float32);h=m.copy();P=[];Q=[]
+    for i in range(22):
+        a=i/22*2*pi+.12;R=((.20,.62,.30,.46,.85,.26,.52,.34,.95,.24,.40)[i//2] if i%2==0 else .085)*W*(.12+.75*k*k);P.append([x+cos(a)*R,y+sin(a)*R]);Q.append([x+cos(a)*R*.55,y+sin(a)*R*.55])
+    for a,mm in((P,m),(Q,h)):cv2.fillPoly(mm,[(np.array(a)*8).astype(np.int32)],1.,cv2.LINE_AA,3)
+    return (C*(1-m[...,None])+np.array([1.,.78,.10],np.float32)*m[...,None])*(1-h[...,None])+np.array([1.,.97,.70],np.float32)*h[...,None]
 if __name__!='__main__':LIST=[]
 os.makedirs(OD,exist_ok=True)
 for f in LIST:

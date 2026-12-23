@@ -21,8 +21,12 @@ for k in(0,1):
     t,c=rim(*chest(b,.23),0.);S['1'+n]=lambda t=t,c=c,k=k:I.ink(t,c,b['f'],111+k,UP,tear=.52,pull=.07,clear=.15)
     t2,c2=chest(a,.36);q=I.over((t2,c2),fire(a,True));q=rim(*q,1.);S['2'+n]=lambda q=q,k=k:I.ink(*q,a['f'],131+k,[(x+14,w*.8,v) for x,w,v in UP],invert=True,tear=.50,pull=.05,clear=.17)
     t3,c3=chest(a,.23);q3=I.over(rim(t3,c3,0.),fire(a,False));fx,fy=a['f'];r=I.rocks([(fx-.50,fy-.20,.060),(fx+.34,fy-.30,.050),(fx+.38,fy+.02,.034),(fx-.40,fy-.44,.036),(fx+.20,fy-.46,.026)],21+k);S['3'+n]=lambda q=I.over(q3,r),k=k:I.ink(*q,a['f'],151+k,[(-20,9,1),(-158,7,1),(-136,4,1),(28,5,1),(150,7,1),(90,8,1)],tear=.44,pull=.035,clear=.34)
+def thin(l):# only a few open lines left on the paper
+    g=lambda m,w:cv2.dilate(m,np.ones((w,w)))-cv2.erode(m,np.ones((5,5)));e=np.maximum(g((l['A']>.5).astype(np.float32),13),g(cv2.morphologyEx((cv2.GaussianBlur(l['L'],(0,0),3.0)>.27).astype(np.float32),cv2.MORPH_OPEN,np.ones((9,9))),7)*(l['A']>.5));V=l['V']
+    e=np.maximum(e*(1-(1-l['fr'])*(V>.02)),(g((V>.02).astype(np.float32),13)+g((V>.40).astype(np.float32),7))*(1-l['fr']*(l['A']>.5)));n=cv2.resize(np.random.RandomState(4).rand(60,34).astype(np.float32),(I.W,I.H),interpolation=cv2.INTER_CUBIC);return 1-ss(.4,.6,cv2.GaussianBlur((e>.5)*(n>.20).astype(np.float32),(0,0),1.6))
+S['4a']=lambda:np.minimum(thin(a),1-I.rocks([(a['f'][0]+x,a['f'][1]+y,s) for x,y,s in((-.42,-.30,.030),(.30,-.42,.036),(.40,-.16,.024),(-.30,-.52,.022),(.10,-.60,.028))],33)[1])
 o=HERE+'/../../impact/out/film';os.makedirs(o,exist_ok=True);R={}
 for k in sorted(S):
     v=cv2.resize(S[k]().astype(np.float32),(1080,1920),interpolation=cv2.INTER_AREA);im=Image.fromarray((v.clip(0,1)*255).astype('uint8'));im.convert('RGB').save(f'{o}/{k}.webp',quality=75,method=4);R[k]=im;print(k,round(float(v.mean()),2),flush=True)
 if SH:
-    s=Image.new('RGB',(3*550,960),'#777');[s.paste(R[k].resize((540,960)),(i*550,0)) for i,k in enumerate(('1a','2a','3a'))];s.save(SH)
+    s=Image.new('RGB',(3*550,960),'#777');[s.paste(R[k].resize((540,960)),(i*550,0)) for i,k in enumerate(('1a','2b','4a'))];s.save(SH)

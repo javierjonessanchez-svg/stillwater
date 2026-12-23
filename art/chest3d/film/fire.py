@@ -20,9 +20,21 @@ def flame(cx,base,wid,hi,ph,t,k,seed=0,lean=0):
     x2=x-lean*S*S*hi-(w1*1.25*k+.50*k*w2)*np.minimum(1.1,S*1.7)-.10*wid*S*np.sin(t*2.1+seed-S*3)
     n1=smp(A1,x2*sc*1.7+seed*.53,(Z-ph)*sc*.44);n2=smp(A2,x2*sc*2.6+.3+w2*.05,(Z-ph*1.35)*sc*.66+seed*.3);n3=smp(A3,x2*sc*3.0,(Z-ph*1.7)*sc*.85)
     n=.46*n1+.34*n2+.20*n3
-    W=wid*(1.0+.12*np.sin(np.minimum(1,S*2.6)*pi))*(1-.86*np.clip(S,0,1)**1.05);r=np.abs(x2)/np.maximum(W,.04)
-    v=1.10-.72*S-.62*r**2-(n-.42)*(.70+1.9*np.minimum(1,S*1.4))-3*np.clip(S-.95,0,None)
+    W=wid*(1.0+.12*np.sin(np.minimum(1,S*2.6)*pi))*(1-.74*np.clip(S,0,1)**1.15);r=np.abs(x2)/np.maximum(W,.04)
+    v=1.10-.72*S-.62*r**2-(n-.42)*(.80+2.35*np.minimum(1,S*1.4))-3*np.clip(S-.95,0,None)
     dn=np.clip((base-Z)/(.09*k/.2),0,None);return v-dn*2.2-dn*dn*3-6*(k>.35)*np.clip(base-.06-Z,0,None)
+X0,Z0=X.copy(),Z.copy()
+def swirl(ph,hi,t,g=1):
+    # rolling eddies climb the two edges of the flame, one side then the other: they pinch necks, hook the tips over and cut pieces loose
+    global X,Z
+    x,z=X0.copy(),Z0.copy();gap=1.05;q=ph*.80/gap;i0=int(np.floor(q))
+    for j in range(i0-8,i0+1):
+        zc=.9+(q-j)*gap;age=(zc-.9)/hi
+        if age<.10 or age>1.35:continue
+        rn=lambda m:(np.sin(j*12.9898+m*78.233)*43758.5453)%1
+        side=1 if j%2 else -1;R=(.34+.30*rn(1))*(.65+.75*min(1,age*1.5));xc=side*(.92*(1-.72*min(1,age))+.10*rn(2))+.10*sin(t*1.7+j);a=side*(1.25+1.3*rn(3))*ss(.10,.55,age)*g
+        dx,dz=x-xc,z-zc;th=a*np.exp(-(dx*dx+dz*dz)/(R*R)*.9);c,s_=np.cos(th),np.sin(th);x,z=xc+dx*c-dz*s_,zc+dx*s_+dz*c
+    X,Z=x,z
 def join(V,k=.10):# flames that melt into one another where they touch
     o=V[0]
     for b in V[1:]:q=np.clip(.5+.5*(b-o)/k,0,1);o=o+(b-o)*q+k*q*(1-q)
@@ -40,10 +52,10 @@ if __name__=='__main__':
                 if g>.05:V=np.maximum(V,flame(cx,z+p['hop']-.06,.085+.075*g,1.25*g,pl,t,.15+.05*g,i+1,.10)-.16)
         else:
             b=exp(-max(0,t-OUT-.10)*2.1);grow=ss(0,.40,v);hi=(4.5+4.4*b)*(.35+.65*grow)*(1+.05*sin(t*5.1)+.03*sin(t*8.7));ph+=dt*(3.3+6.5*b)
-            fl=[]
+            fl=[];swirl(ph,hi,t,ss(.05,.5,v))
             for cx,wd,k,sd,le in TONG:
-                beat=.86+.17*sin(t*(3.1+sd*.45)+sd*2.4)+.09*sin(t*(6.3+sd*.3)+sd);fl.append(flame(cx*(1+.12*b),.78,wd*(1.04+.25*b),hi*k*beat,ph*(1+.05*sd),t,.50+.08*b,sd,le+.03*sin(t*1.3+sd)))
-            V=join(fl)-9*np.clip(np.abs(X)-1.0,0,None)*np.clip((1.22-Z)/.2,0,1)
+                beat=.86+.17*sin(t*(3.1+sd*.45)+sd*2.4)+.09*sin(t*(6.3+sd*.3)+sd);fl.append(flame(cx*(1-.28*b),.78,wd*(1.04+.05*b),hi*(k+(1-k)*-.25*b if k<1 else 1.12)*beat,ph*(1+.05*sd),t,.50+.08*b,sd,le+.03*sin(t*1.3+sd)))
+            X,Z=X0,Z0;V=join(fl)-9*np.clip(np.abs(X)-1.0,0,None)*np.clip((1.22-Z)/.2,0,1)
         # flash of heat as each tongue is born
         out.append((np.clip((V+.25)/1.5,0,1)*255).astype(np.uint8))
         want=(4+10*p['kn'] if t<HUSH else 0) if t<HIT else 230*exp(-v*3.2)+13
