@@ -369,3 +369,5 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{padding:0;margin-bottom:
 @media (prefers-reduced-motion:reduce){.swap svg{transition:none}.bub.fresh,#dx,#dm,.prog{animation:none}}
 .fin .halo{position:absolute;z-index:-1;left:50%;top:50%;width:22rem;height:22rem;margin:-14.5rem 0 0 -11rem;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,214,140,.5),rgba(255,196,110,.18) 55%,transparent)}.fin{isolation:isolate}
 #gmv{margin-bottom:.9rem}a.btn.main{text-decoration:none;display:inline-flex;align-items:center}
+/* on a computer, the For You buttons and reference stay near the verse instead of at the far edges */
+@media (min-width:1000px){body.fy #bar{right:calc(50% - 26rem)}.v .cap{left:calc(50% - 25rem);right:calc(50% - 21rem)}.v .cap:before{left:-50vw;right:-50vw}}
