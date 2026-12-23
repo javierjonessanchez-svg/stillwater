@@ -1,4 +1,5 @@
 import {THEMES} from './themes.js';
+import {arrive,up,COLOR,FOOT} from './arrive.js';
 import {LINKS,LIBRARY} from './links.js';
 import {sharing} from './share.js';
 import * as rank from './rank.js';
@@ -296,12 +297,14 @@ function open(title,render,push=false,kind=''){$('#toast').classList.remove('on'
   if(sheet.hidden){opener=document.activeElement;stack=[];pause();if(!history.state?.sheet)history.pushState({sheet:1},'');sheet.classList.toggle('page',!!page);sheet.dataset.tab=page||'';page=null}
   if(!push)stack=[];stack.push([title,render,kind]);show();if(stack.length>1&&kind!=='day')slideIn(1);if(!sheet.contains(document.activeElement))$('#sheetTitle').focus({preventScroll:true});tabs()}
 /* the strip behind the clock takes the colour of whatever is at the top of the screen (see scene.js) */
-function edge(){const m=(a,b,t)=>a.map((n,i)=>Math.round(n+(b[i]-n)*t)),w=$('#welcome'),day=!sheet.hidden&&sheet.dataset.kind==='day',col=c=>`rgb(${c})`;let v;
-  if(!w.hidden)v=col(w.firstChild?.edge||[29,35,80]);
-  else if(day){const c=body.querySelector('.dbg')?.edge;v=c?col(m(c,[6,10,14],.66*(+body.querySelector('.dim')?.style.opacity||0))):'#121212'}
-  else if(!sheet.hidden&&sheet.classList.contains('page'))v=getComputedStyle(root).getPropertyValue('--paper').trim();
-  else{const c=cur?.mood&&cur.el?.firstChild?.edge||(hue?.[0]==='#'?rgb(hue):hue?.match(/\d+/g)?.map(Number));if(!c)return;v=col(sheet.hidden?c:m(c,[0,0,0],.45))}
-  if(v===edge.was)return;edge.was=v;root.style.setProperty('--edge',v);document.querySelector('meta[name=theme-color]').content=v}
+function edge(){const m=(a,b,t)=>a.map((n,i)=>Math.round(n+(b[i]-n)*t)),w=$('#welcome'),day=!sheet.hidden&&sheet.dataset.kind==='day',col=c=>`rgb(${c})`,num=s=>s?.[0]==='#'?rgb(s):s?.match(/\d+/g)?.map(Number),css=n=>getComputedStyle(root).getPropertyValue(n).trim();let v,f;
+  if(up()){v=COLOR;f=FOOT}
+  else if(!w.hidden){v=col(w.firstChild?.edge||[29,35,80]);f=col(w.firstChild?.foot||[29,35,80])}
+  else if(day){const c=body.querySelector('.dbg'),o=.66*(+body.querySelector('.dim')?.style.opacity||0),on=x=>x?col(m(x,[6,10,14],o)):'#121212';v=on(c?.edge);f=on(c?.foot)}
+  else if(!sheet.hidden&&sheet.classList.contains('page'))v=f=css('--paper');
+  else{const c=cur?.mood&&cur.el?.firstChild?.edge||num(hue);if(!c)return;v=col(sheet.hidden?c:m(c,[0,0,0],.45));
+    const b=cur?.mood&&cur.el?.firstChild?.foot,n=b&&cur.el.querySelector('.cap')&&num(cur.el.style.getPropertyValue('--near'));f=sheet.hidden?b?col(n?m(b,n,.64):b):css('--deep'):getComputedStyle(sheet).backgroundColor}
+  if(v+f===edge.was)return;edge.was=v+f;root.style.setProperty('--edge',v);root.style.setProperty('--foot',f);document.querySelector('meta[name=theme-color]').content=v}
 dim.addEventListener?.('change',()=>setTimeout(edge));
 const slideIn=d=>{if(!calm.matches)for(const e of[body,$('#sheetTitle')])e.animate?.([{transform:`translateX(${d*42}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})};
 /* the tab bar */
@@ -631,6 +634,7 @@ root.style.setProperty('--size',S.size);H=feed.clientHeight||innerHeight;
 /* someone new at the old address goes straight to the new one, invitation and all */
 const toNew=mv.OLD&&!S.started&&navigator.onLine&&!globalThis.STILLWATER_TEST;if(toNew)location.replace(mv.NEW+location.hash);
 const h0=toNew?null:hash();if(!toNew)S.started?begin(h0):welcome(m=>begin(h0,m));
+arrive(dayKey(),()=>!$('#welcome').hidden||(sheet.hidden?!!cur?.painted||!!cur&&!cur.mood:!!(body.firstChild&&(!$('#today')||$('#tr')?.textContent))),edge);
 addEventListener('hashchange',()=>{const h=hash();if(h&&S.started){closeSheet();begin(h)}});
 if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.register('sw.js').catch(()=>{});
   // a new version is ready: use it straight away if nobody has started reading yet, otherwise next time

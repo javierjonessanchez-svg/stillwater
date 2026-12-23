@@ -27,7 +27,9 @@ Read this before adding or changing a button, page, panel or animation. The owne
 - Page content needs room for the floating tabs (`--tb`) and the clock (`--st`).
 - Whatever the person did shows at once, before the server answers. If it fails, say so where it happened, keep their words and offer "Try again". Check it didn't arrive before sending again (`chat()` in `social.js`).
 
-- **The strip behind the clock.** iPhones paint it in one plain colour taken from the page; pictures can't run behind it (Apple dropped that). `edge()` in `app.js` keeps it the colour of whatever is at the top of the screen, and `paintScene` ends full-screen pictures in that one colour. A new full-screen page must call `edge()` when it opens and closes. Don't bring back `black-translucent`.
+- **The strip behind the clock.** iPhones paint it in one plain colour taken from the page; pictures can't run behind it (Apple dropped that). `edge()` in `app.js` keeps it the colour of whatever is at the top of the screen, and `paintScene` ends full-screen pictures in that one colour. A new full-screen page must call `edge()` when it opens and closes. The bottom works the same way: `c.foot`, `--foot` and `#edgeb`. Don't bring back `black-translucent`.
+
+- **The opening (`arrive.js`)** is drawn by `index.html` and `app.css` alone, so it shows before the code loads. In full once a day (about 2 s), about 1 s after that, never on a reload, and a tap ends it. Its green (#134C3B) is also the phone's launch picture (`icons/start/`) and the manifest's background: change all of them together. Tests skip it unless `STILLWATER_TEST.arrive` is set. Its classes start with `ar-`.
 
 ## Names
 All styles load on every page, so names collide across files.
