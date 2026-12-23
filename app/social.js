@@ -151,17 +151,30 @@ export function social(x){
     const leave=async()=>{if(!confirm(mem.length>1?'Leave this group?':'You’re the last person here, so leaving deletes the group. Leave?'))return;await C.run('leave_group',{g:id});groups()}}
 
   /* ---------- messages ---------- */
+  const out={}; // what you sent that the server hasn't confirmed yet, by person and group. It outlives the page, so nothing you wrote is lost by looking elsewhere
+  let line=Promise.resolve();
   function chat(id,name){view('Messages',async()=>{
     put(`<div id="ms" aria-live="polite"></div><form id="mf" class="cmp"><button type="button" id="mv" aria-pressed="false">+ ${esc(human(x.current()))}</button><label for="mb" class="vh">Message</label><textarea id="mb" class="field" rows="1" maxlength="1000" placeholder="Message ${esc(name)}"></textarea><button class="btn main" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.500M6 11l6-6 6 6"/></svg></button></form>`);
     bind('#mv',b=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'));$('#mb').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(150,e.target.scrollHeight+2)+'px'};
-    const box=$('#ms');let old='';
-    async function load(){const m=(await C.rows(`messages?select=id,user_id,kind,body,ref,created_at,profiles!messages_user_id_fkey(name),prayed(user_id)&group_id=eq.${id}&order=id.desc&limit=60`)).reverse(),k=JSON.stringify(m);if(k===old||!box.isConnected)return;old=k;
-      box.innerHTML=m.length?m.map(v=>{const me=v.user_id===uid(),p=v.prayed.length,did=v.prayed.some(z=>z.user_id===uid());return`<div class="bub${me?' mine':''}">${me?'':`<b>${esc(v.profiles?.name||'Someone')}${v.kind==='prayer'?' asks for prayer':''}</b>`}<p>${esc(v.body)}</p><span class="mute">${esc(new Date(v.created_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))}${p?`. ${p} prayed`:''}</span><div class="chips">${v.ref&&valid(v.ref)?`<button data-r="${esc(v.ref)}">${esc(human(v.ref))}</button>`:''}${v.kind==='prayer'&&!me?`<button data-p="${v.id}" aria-pressed="${did}">I prayed</button>`:''}${me?`<button data-d="${v.id}">Delete</button>`:''}</div></div>`}).join(''):'<div class="fhi"><h2>Nothing here yet</h2><p>Say hello, or share the verse you’re on. Everyone in the group can read it.</p></div>';
+    const box=$('#ms'),mine=out[uid()+id]??=[];let old='',seen=[];
+    async function load(){const m=(await C.rows(`messages?select=id,user_id,kind,body,ref,created_at,profiles!messages_user_id_fkey(name),prayed(user_id)&group_id=eq.${id}&order=id.desc&limit=60`)).reverse(),k=JSON.stringify(m);
+      /* anything that did arrive, even if its answer got lost, stops being "sending" */
+      let came=0;for(const p of[...mine]){const hit=m.find(v=>v.user_id===uid()&&+v.id>p.after&&v.body===p.body&&(v.ref||'')===(p.ref||''));if(hit){came++;mine.splice(mine.indexOf(p),1);for(const q of mine)q.after=Math.max(q.after,+hit.id)}}
+      if((k===old&&!came)||!box.isConnected)return;old=k;seen=m;draw()}
+    function draw(){if(!box.isConnected)return;const m=seen;
+      box.innerHTML=(m.length||mine.length?m.map(v=>{const me=v.user_id===uid(),p=v.prayed.length,did=v.prayed.some(z=>z.user_id===uid());return`<div class="bub${me?' mine':''}">${me?'':`<b>${esc(v.profiles?.name||'Someone')}${v.kind==='prayer'?' asks for prayer':''}</b>`}<p>${esc(v.body)}</p><span class="mute">${esc(new Date(v.created_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))}${p?`. ${p} prayed`:''}</span><div class="chips">${v.ref&&valid(v.ref)?`<button data-r="${esc(v.ref)}">${esc(human(v.ref))}</button>`:''}${v.kind==='prayer'&&!me?`<button data-p="${v.id}" aria-pressed="${did}">I prayed</button>`:''}${me?`<button data-d="${v.id}">Delete</button>`:''}</div></div>`}).join('')+mine.map((p,i)=>{const fresh=!p.shown;p.shown=true;return`<div class="bub mine${fresh?' fresh':''}${p.bad?' unsent':''}"><p>${esc(p.body)}</p><span class="mute">${p.bad?`Not sent. ${esc(p.why)}`:'Sending…'}</span><div class="chips">${p.ref?`<button disabled>${esc(human(p.ref))}</button>`:''}${p.bad?`<button data-again="${i}">Try again</button><button data-undo="${i}">Delete</button>`:''}</div></div>`}).join(''):'<div class="fhi"><h2>Nothing here yet</h2><p>Say hello, or share the verse you’re on. Everyone in the group can read it.</p></div>');
+      bind('[data-again]',b=>{const p=mine[+b.dataset.again];p.bad=false;draw();send(p,true)});bind('[data-undo]',b=>{mine.splice(+b.dataset.undo,1);draw()});
       bind('#ms [data-r]',b=>goTo(b.dataset.r));act('[data-p]',async b=>{b.getAttribute('aria-pressed')==='true'?await C.drop(`prayed?message_id=eq.${b.dataset.p}&user_id=eq.${uid()}`):await C.add('prayed',{message_id:+b.dataset.p});await load()});
       act('[data-d]',async b=>{await C.drop(`messages?id=eq.${b.dataset.d}`);await load()})}
-    await load();$('#mf').scrollIntoView({block:'end'});
+    mine.page={box,draw,load}; // the newest view of this chat, which may not be the one the message was typed in
+    const send=(p,again)=>line=line.then(async()=>{const slow=new Promise((_,no)=>setTimeout(()=>no(Error('That’s taking too long. Try again when your signal is better.')),20000));
+      try{if(again){await mine.page.load();if(!mine.includes(p))return}await Promise.race([C.add('messages',{group_id:id,body:p.body,...(p.ref?{ref:p.ref}:{})}),slow])}
+      catch(z){p.bad=true;p.why=z.message||'';mine.page.draw();if(mine.page.box.isConnected)$('#mf').scrollIntoView({block:'end'});else toast('Your message wasn’t sent. Open Messages to try again.',5000);return}
+      await mine.page.load().catch(()=>{})});
+    await load();draw();$('#mf').scrollIntoView({block:'end'});
     const t=setInterval(()=>{if(!box.isConnected)return clearInterval(t);if(!document.hidden)load().catch(()=>{})},6000);
-    $('#mf').onsubmit=async e=>{e.preventDefault();const b=$('#mf .main'),v=$('#mb').value.trim();if(!v)return;b.disabled=true;try{await C.add('messages',{group_id:id,body:v,...($('#mv').getAttribute('aria-pressed')==='true'?{ref:x.current()}:{})});if(box.isConnected){$('#mb').value='';$('#mb').style.height='';$('#mv').setAttribute('aria-pressed',false);await load();$('#mf').scrollIntoView({block:'end'})}}catch(z){err(z)}b.disabled=false}})}
+    $('#mf').onsubmit=e=>{e.preventDefault();const v=$('#mb').value.trim();if(!v)return;const p={body:v,ref:$('#mv').getAttribute('aria-pressed')==='true'?x.current():'',after:Math.max(0,...seen.map(q=>+q.id))};
+      mine.push(p);$('#mb').value='';$('#mb').style.height='';$('#mv').setAttribute('aria-pressed',false);draw();$('#mf').scrollIntoView({block:'end'});send(p)}})}
 
   /* ---------- prayer requests ----------
      Without a name, the request goes up with a random key and no id. The key stays on this phone (never in the synced account), so only this phone can mark it answered or remove it. */

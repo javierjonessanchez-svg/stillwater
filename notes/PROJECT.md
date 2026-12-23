@@ -14,6 +14,9 @@ A free Bible app for its owner and friends (iPhone and Android), installed from 
 - Subagents are welcome: separate plan, build and review roles with different points of view.
 - Answers start with the answer, short, no filler. Point out risks. Ask before large changes of direction. Written for someone on a phone, not a programmer.
 
+## Changing how anything looks or moves
+Read `notes/interface.md` first, on either track. It has the rules, the ready-made pieces and the checks.
+
 ## Lines not to cross
 - Never ask for, store or commit the Supabase secret key or database password. Only the URL and the publishable key in `app/config.js`.
 - Reuse terms: Ligonier up to 250 words, unaltered, credited. Desiring God free ebooks with "© Desiring God. Website: desiringGod.org". Grace to You, 2819 Church and Give Me An Answer: links and official videos only, and paraphrases are labelled as ours. The app stays free, without ads. No MacArthur or Piper on separation or abuse.
@@ -23,7 +26,7 @@ A free Bible app for its owner and friends (iPhone and Android), installed from 
 
 ## Checks
 `export NODE_PATH=$(npm root -g)`; serve `app/` on 4511 (`cd app && python3 -m http.server 4511`).
-- `node --test test/*.test.mjs`, `node test/smoke.cjs`, `node test/features.cjs`, `node test/hero.cjs`
+- `node --test test/*.test.mjs`, `node test/smoke.cjs`, `node test/features.cjs`, `node test/hero.cjs`, `node test/ui.cjs`
 - `node test/regressions.cjs`: run it alone, it is timing-sensitive under load.
 - `test/accounts.cjs` and the friends part of `hero.cjs` need a local Supabase-style stack on port 4400: Postgres 16, supabase/auth (Go build) and PostgREST behind one small gateway. `test/local-stack.sh` starts it once the two binaries are beside it.
 - Look at real screenshots at phone size before publishing. Nothing here has been tried on a real iPhone or Android phone yet, so say so.

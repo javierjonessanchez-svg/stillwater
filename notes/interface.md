@@ -1,0 +1,55 @@
+# Interface rules
+Read this before adding or changing a button, page, panel or animation. The owner wants it smooth and polished, with few buttons, and nothing big or in the way. `test/ui-rules.test.mjs` and `test/ui.cjs` check what a script can.
+
+## Before you build
+1. **Use what's there.** Look in the table below first. A new button style needs a reason.
+2. **Is the button needed?** One main button (`.btn.main`) per screen, about three choices in a menu. Put rare things behind "More" or in Settings.
+3. **Ask the owner** before removing something, changing direction or adding a feature. Small polish is fine.
+
+## Motion
+- **Move only `transform` and `opacity`.** Never animate width, height, top, left, clip-path, blur or shadows: iPhones redraw those by hand each frame, and that is the stutter the owner noticed twice.
+- **No drawing loops for decoration, and never a lowered frame rate.** Work the path out once and give it to `element.animate()`.
+- **Do heavy work while nothing moves.** Paint first, animate, then build the page behind a still picture (`grow.js`).
+- **The more often it's used, the less it moves.** Tabs and verse scrolling: no extra motion. A tap: under 0.25 s. Saving: under 0.5 s. Opening today's card: 0.46 s, once a day.
+- **One effect per tap.** Two at once look messy.
+- **Small.** Ornaments 26px, the tab hat 18px. If in doubt, halve it.
+- **`calm.matches` (reduced motion) means nothing moves,** and everything still works.
+- **Always tidy up:** remove what you added, and cope with a double tap, going back halfway and a page that has already changed (`guard()`).
+
+## Buttons and pages
+- At least 44px to tap. If it must look smaller, widen it with `:after{inset:-9px}` as on `#close`.
+- Every icon button has an `aria-label`. On/off buttons use `aria-pressed`, and the look follows that attribute.
+- Colours only from the variables at the top of `app.css`, so dark and light both work. Coral is for progress and play, not for buttons.
+- Page content needs room for the floating tabs (`--tb`) and the clock (`--st`).
+- Whatever the person did shows at once, before the server answers. If it fails, say so where it happened, keep their words and offer "Try again". Check it didn't arrive before sending again (`chat()` in `social.js`).
+
+## Names
+All styles load on every page, so names collide across files.
+- Search before using a short class or id: `grep -n "\.name\|#name" app/app.css app/hero/hero.css`. Clashes so far: `.cap` pushed captions off the screen, `#gs` shrank the Sermons card, `.gk` changed a typeface, `.find` and `.seg` broke the passage picker.
+- Style by class. Use an id only for finding one thing in code.
+- New files go in `FILES` in `sw.js`, or the app breaks offline.
+
+## Ready-made pieces
+| For | Use |
+|---|---|
+| A big card on Home | `pane()`, picture from `thumb()` |
+| A list row, a menu | `.row.ico`, `menu()` |
+| Main and second button | `.btn.main`, `.btn`; add `.wide` for full width |
+| Small choices | `.chips` with `aria-pressed` |
+| A new page or panel | `open(title, render, push)`, then `put()` and `bind()` |
+| Something opening into its page | `grow.expand()` and `grow.hold()` |
+| "That worked" on an icon | `pulse(button)` |
+| Two icons that swap | `<i class="swap">` with both icons inside; the second shows while pressed |
+| A short notice | `toast()`; not over something the person is using |
+
+## Before you publish
+1. `node --test test/ui-rules.test.mjs` and `node test/ui.cjs`, then the rest in PROJECT.md.
+2. Look at real screenshots: dark and light, 390 and 320 wide, and frames from the middle of an animation, not only the end.
+3. Compare speed with the live version, with the processor slowed four times. No slower is the bar.
+4. New screen? Add it to the list in `test/ui.cjs`. New kind of mistake? Add a check, then a line here.
+5. Say plainly what wasn't tried on a real phone.
+
+## Ideas from the owner's two videos
+- **In the app:** a pulse on save and like, today's card growing into its page, icons that swap softly, a stretch on panels, messages that show at once, a check that draws itself after Amen, a dimmed page behind panels.
+- **Suggested, waiting for a yes:** numbers that roll when the streak goes up; a deleted message or saved verse folding away.
+- **Left out, with reasons:** a splashy dark mode wipe (the app follows the phone, there's no switch), scrambled text (hard to read, wrong for Scripture), picture reveals (in the way of the scroll), stacked notices (there's only ever one), dragging to reorder (nothing to reorder), tilted carousel (the feed is the heart), swipe to delete (hidden, and clashes with going back), faces that fan out (made for a mouse).
