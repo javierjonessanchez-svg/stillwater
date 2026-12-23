@@ -20,6 +20,13 @@ Read this before adding or changing a button, page, panel or animation. The owne
 - **`calm.matches` (reduced motion) means nothing moves,** and everything still works.
 - **Always tidy up:** remove what you added, and cope with a double tap, going back halfway and a page that has already changed (`guard()`).
 
+## How a press feels (one rule for every button)
+- Down in 0.1 s, back with a small spring in 0.32 s, set once on `button` in `app.css` (`--ease`, `--back`). Don't write your own `:active` transform. To press less or more, set only `scale`: small 0.96, wide cards 0.98, tabs 0.9, joined rows just change colour.
+- Use the `scale` property, never `transform:scale()`, or a button placed with a transform jumps away under the finger.
+- The shape under the current tab (`.tpill`) slides, 0.26 s. The page itself still changes at once.
+- Mouse users get a hover colour, never a hover movement.
+- Checked against Emil Kowalski's public design guide (github.com/emilkowalski/skill): under 0.3 s, ease-out, nothing starts from scale 0, transitions rather than keyframes for anything that can be tapped twice.
+
 ## Buttons and pages
 - At least 44px to tap. If it must look smaller, widen it with `:after{inset:-9px}` as on `#close`.
 - Every icon button has an `aria-label`. On/off buttons use `aria-pressed`, and the look follows that attribute.
@@ -34,7 +41,10 @@ Read this before adding or changing a button, page, panel or animation. The owne
 ## The Journey tab
 - The middle tab holds everything to do with levels: `app/hero/hub.js` draws it, `app/hero/road.js` holds the story, the growth tree and the events (rules only, tested in `test/road.test.mjs`).
 - **One page, one main button, four doors.** The main button is always the next step (open a tree step, else the next chapter of the story). Something new goes inside a door or as a row under Events, not as another button.
-- **Growth:** one point for each level, and reading the passage, opens a step. Never better odds, never shown to friends, Faith has no score, prayer never gives points.
+- **Growth (owner's design, December 2026):** a hidden count, clues, and coins. Each verse on screen long enough to read counts once for every branch its themes belong to. When a branch has enough, a coin for it turns up one to three days later (the very first at once), on Home or Journey, never while reading. A coin opens a step. A step shows only its clue; never the verse, the count or the amount needed. The passage is told once the step is open. Reading the passage a clue points at counts five times.
+- **Private:** the list of verses counted stays on the phone (`stillwater-counted`). The account gets six totals (`S.vir`), coins (`got['n:..']`) and coins on their way (`S.due`, this phone only). Nothing counts while a private need is open. No phone notifications about coins.
+- **Stats:** `powers(S)` in `road.js` adds up what the steps give (strength, wisdom, courage, endurance, focus, heart; later steps give more). Not on any screen yet, on the owner's request. Trials can use it. Never better chest odds.
+- **Badges and profile (`badges.js`):** 22 badges worked out from what was done, so nothing to claim. Badges bring banners and frames; events (Christmas, Easter week, Pentecost) give a badge, a banner and a frame that stay. Up to three badges on the card. Friends see it only if "Show my profile to my groups" is on. A new event: add it to `events()`, a badge, a scene and a frame.
 - **Story:** a stop lights when its chapters are read in the Bible (`S.read`). Nothing to claim.
 - **Character, items and chests** show once someone has made a character. Until the new art is in (`READY` in `hero.js`), people choose "Try it" for the early version.
 - A dot on the tab means a chest, a new level or a step to open. Nothing else may use it.
