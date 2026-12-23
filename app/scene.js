@@ -20,7 +20,14 @@ export function moodOf(id,topics=[]){const o=MOOD[topics[0]]||ALL;return o[hash(
 export const toneOf=m=>P[m];
 /* the look of card n in a feed: colours unlike the last two cards, and a place the last nine haven't shown */
 export function lookOf(id,topics,before){const o=MOOD[topics[0]]||ALL,h=hash(id)%o.length,near=before.slice(-2).map(l=>l.mood),turn=o.map((_,i)=>o[(h+i)%o.length]),mood=turn.find(m=>!near.includes(m))||turn.find(m=>m!==near.at(-1))||turn[0];return{mood,place:pick(id,mood,season,before.slice(-9).map(l=>l.place))}}
-export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.devicePixelRatio||1),chosen){
+/* iPhones paint a plain strip behind the clock, in one colour taken from the page. So a full-screen picture ends in one colour at
+   the top, kept in c.edge, and edge() in app.js hands it to the phone. */
+let dot;export function paintScene(c,W,H,id,mood,night,k=Math.min(1.5,globalThis.devicePixelRatio||1),chosen){
+  draw(c,W,H,id,mood,night,k,chosen);if(k>2||H<W*1.2||H<globalThis.innerHeight*.7)return;
+  if(!dot){dot=document.createElement('canvas');dot.width=dot.height=1;dot=dot.getContext('2d',{willReadFrequently:true})}
+  dot.drawImage(c,0,0,c.width,Math.max(1,H*k*.025),0,0,1,1);const e=[...dot.getImageData(0,0,1,1).data].slice(0,3),g=c.getContext('2d'),q=g.createLinearGradient(0,0,0,H*.11);
+  for(const[at,a]of[[0,1],[.12,1],[.5,.5],[1,0]])q.addColorStop(at,`rgba(${e},${a})`);g.save();g.setTransform(k,0,0,k,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle=q;g.fillRect(0,0,W,H*.11);g.restore();c.edge=e}
+function draw(c,W,H,id,mood,night,k,chosen){
   c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);
   // about three cards in four show a place instead: a street, a tent, the deep sea. Tiles and wide pictures keep the landscapes
   const place=H>W*1.2&&!/^(welcome|you)/.test(id)&&(chosen??pick(id,mood,season));

@@ -22,3 +22,6 @@ test('every file the app needs is kept for offline use',()=>{const sw=read('sw.j
   for(const m of sw.match(/const FILES=\[([^]*?)\n/)[1].matchAll(/'([^']+\.\w+)'/g))assert(fs.existsSync(new URL(m[1],A)),m[1]+' is in sw.js but not in the app: updates would fail for everyone')});
 
 test('looping motion stops for people who asked for less of it',()=>{const names=[...css.matchAll(/animation:[^;}]*infinite/g)].length,off=[...css.matchAll(/prefers-reduced-motion:reduce/g)].length;assert(names===0||off>0);assert(/prefers-reduced-motion/.test(read('season.js')))});
+
+test('the strip behind the clock can take the colour of the screen',async()=>{const{readFile}=await import('node:fs/promises'),f=n=>readFile(new URL('../app/'+n,import.meta.url),'utf8'),[h,c,j]=await Promise.all(['index.html','app.css','app.js'].map(f));
+ if(/black-translucent/.test(h)||!h.includes('id="edge"'))throw Error('index.html: keep #edge, and no black-translucent');if(!/#edge\{[^}]*height:12px[^}]*background-clip:text/.test(c)||!/body\.inday\{background:var\(--edge/.test(c))throw Error('app.css: #edge or the page colour is gone');if((j.match(/edge\(\)/g)||[]).length<7)throw Error('app.js: a screen no longer calls edge()')});

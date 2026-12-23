@@ -27,6 +27,8 @@ Read this before adding or changing a button, page, panel or animation. The owne
 - Page content needs room for the floating tabs (`--tb`) and the clock (`--st`).
 - Whatever the person did shows at once, before the server answers. If it fails, say so where it happened, keep their words and offer "Try again". Check it didn't arrive before sending again (`chat()` in `social.js`).
 
+- **The strip behind the clock.** iPhones paint it in one plain colour taken from the page; pictures can't run behind it (Apple dropped that). `edge()` in `app.js` keeps it the colour of whatever is at the top of the screen, and `paintScene` ends full-screen pictures in that one colour. A new full-screen page must call `edge()` when it opens and closes. Don't bring back `black-translucent`.
+
 ## Names
 All styles load on every page, so names collide across files.
 - Search before using a short class or id: `grep -n "\.name\|#name" app/app.css app/hero/hero.css`. Clashes so far: `.cap` pushed captions off the screen, `#gs` shrank the Sermons card, `.gk` changed a typeface, `.find` and `.seg` broke the passage picker.

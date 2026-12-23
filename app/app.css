@@ -324,10 +324,14 @@ body.paged #tabbar{border:0;background:color-mix(in srgb,var(--card) 84%,transpa
 #body .set select{appearance:none;-webkit-appearance:none;padding-right:2.3rem;text-overflow:ellipsis;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500' fill='none' stroke='%23918b8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 1rem center/.7rem no-repeat}
 #sheet.page[data-kind=home]:after{z-index:3}
 
-/* on the home screen the app fills the whole display: pages and scenes run on behind the clock and the Dynamic Island */
+/* the strip behind the clock: iPhones colour it from a wide fixed element at the very top, or from the page itself. This one paints
+   nothing (its background is cut to text it doesn't have) and only tells the phone the colour. edge() in app.js keeps --edge right */
+#edge{position:fixed;z-index:99;top:0;left:0;right:0;height:12px;pointer-events:none;background-color:var(--edge,var(--paper));-webkit-background-clip:text;background-clip:text}
+html,body,body.fy,body.fy.sheeted,html:has(body.sheeted),html:has(body.inday),body.inday{background:var(--edge,var(--paper))!important}
+/* where the app does run on behind the clock */
 @media (display-mode:standalone){html{height:100vh}}
 /* the phone's clock is white, so light pages get a little evening sky to put it on */
-@media (display-mode:standalone) and (prefers-color-scheme:light){@supports (-webkit-touch-callout:none){#sheet.page:not([data-kind=day])::before{content:'';position:absolute;z-index:2;inset:0 0 auto;height:calc(var(--st) + 1.4rem);background:linear-gradient(#14332b,#14332be0 55%,#14332b00);pointer-events:none}}}
+@media (display-mode:standalone) and (prefers-color-scheme:light){@supports (-webkit-touch-callout:none){#sheet.page:not([data-kind=day])::before{content:'';position:absolute;z-index:2;inset:0 0 auto;height:calc(var(--st)*1.4);background:linear-gradient(#14332b,#14332be0 55%,#14332b00);pointer-events:none}}}
 
 /* ---------- friends and account ---------- */
 .fhi{text-align:center;margin:1.2rem auto 1.4rem;max-width:22rem}#body .fhi h2{font:700 1.65rem/1.18 var(--sans);letter-spacing:-.025em;margin:.5rem 0;text-wrap:balance}.fhi p{color:var(--mute);margin:.4rem 0;line-height:1.45}.mid{display:block;margin-inline:auto;text-align:center}button.link.mid{width:100%;min-height:48px}#body .btn.wide+.btn.wide{margin-top:.6rem}.gap{display:block;margin-top:1.2rem}

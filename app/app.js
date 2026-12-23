@@ -157,7 +157,7 @@ function paintNear(i){clearTimeout(painting);win.forEach((x,j)=>{if(x.painted&&M
   fitCard(win[i]);
   const q=[i,i+1,i-1,i+2].map(j=>win[j]).filter(x=>x?.mood&&!x.painted);
   (function go(){const x=q.shift();if(!x)return;if(touching||performance.now()-scrolled<90){q.unshift(x);painting=setTimeout(go,60);return}
-    if(x.el?.isConnected){fitCard(x);const c=x.el.firstChild;paintScene(c,feed.clientWidth,H,x.id+(x.card?.kind||''),x.mood,T3(),undefined,x.place);x.painted=true;if(x===cur&&!touching)alive();requestAnimationFrame(()=>c.classList.add('on'))}painting=setTimeout(go,30)})()}
+    if(x.el?.isConnected){fitCard(x);const c=x.el.firstChild;paintScene(c,feed.clientWidth,H,x.id+(x.card?.kind||''),x.mood,T3(),undefined,x.place);x.painted=true;if(x===cur){edge();if(!touching)alive()}requestAnimationFrame(()=>c.classList.add('on'))}painting=setTimeout(go,30)})()}
 
 /* ---------- learning what helps ---------- */
 let deck=null,fyList=null,fyAt=0,seenAt=0,away=0,left=0;
@@ -231,7 +231,7 @@ function settle(first){
   if(!win.length)return;const i=Math.max(0,Math.min(win.length-1,Math.round(feed.scrollTop/H))),x=win[i],moved=rested!==x.n+x.id;rested=x.n+x.id;focus(x);
   win.slice(Math.max(0,i-1),i+3).forEach(addKey);
   if(moved||first){
-    const last=B[x.b].ch[x.c-1];hue=x.mood?toneOf(x.mood)[0]:mix(tone(x.b)[0],[0,0,0],0);if(sheet.hidden)document.querySelector('meta[name=theme-color]').content=hue;
+    const last=B[x.b].ch[x.c-1];hue=x.mood?toneOf(x.mood)[0]:mix(tone(x.b)[0],[0,0,0],0);edge();
     if(x.mood)root.style.setProperty('--bg',toneOf(x.mood)[1]);
     if(S.mode==='order'){if(quiet);else{S.pos=x.id;if(x.v>=last&&!first){(S.read[x.b]??={})[x.c]=1;her.earn('c:'+dayKey(),{left:innerWidth/2,width:0,top:innerHeight*.7});planRead(x.b,x.c)}}}else S.tpos=x.n;
     save(!first&&S.mode!=='foryou');if(!x.mood)study(x.b,x.c).catch(()=>{});if(playing&&!first)speak()}
@@ -295,9 +295,17 @@ let opener=null,stack=[],page=null;
 function open(title,render,push=false,kind=''){$('#toast').classList.remove('on','undo');
   if(sheet.hidden){opener=document.activeElement;stack=[];pause();if(!history.state?.sheet)history.pushState({sheet:1},'');sheet.classList.toggle('page',!!page);sheet.dataset.tab=page||'';page=null}
   if(!push)stack=[];stack.push([title,render,kind]);show();if(stack.length>1&&kind!=='day')slideIn(1);if(!sheet.contains(document.activeElement))$('#sheetTitle').focus({preventScroll:true});tabs()}
+/* the strip behind the clock takes the colour of whatever is at the top of the screen (see scene.js) */
+function edge(){const m=(a,b,t)=>a.map((n,i)=>Math.round(n+(b[i]-n)*t)),w=$('#welcome'),day=!sheet.hidden&&sheet.dataset.kind==='day',col=c=>`rgb(${c})`;let v;
+  if(!w.hidden)v=col(w.firstChild?.edge||[29,35,80]);
+  else if(day){const c=body.querySelector('.dbg')?.edge;v=c?col(m(c,[6,10,14],.66*(+body.querySelector('.dim')?.style.opacity||0))):'#121212'}
+  else if(!sheet.hidden&&sheet.classList.contains('page'))v=getComputedStyle(root).getPropertyValue('--paper').trim();
+  else{const c=cur?.mood&&cur.el?.firstChild?.edge||(hue?.[0]==='#'?rgb(hue):hue?.match(/\d+/g)?.map(Number));if(!c)return;v=col(sheet.hidden?c:m(c,[0,0,0],.45))}
+  if(v===edge.was)return;edge.was=v;root.style.setProperty('--edge',v);document.querySelector('meta[name=theme-color]').content=v}
+dim.addEventListener?.('change',()=>setTimeout(edge));
 const slideIn=d=>{if(!calm.matches)for(const e of[body,$('#sheetTitle')])e.animate?.([{transform:`translateX(${d*42}px)`,opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'})};
 /* the tab bar */
-function tabs(){queueMicrotask(deco.hop);const on=!sheet.hidden&&sheet.dataset.tab||(S.mode==='order'?'bible':'foryou');document.querySelectorAll('#tabbar button').forEach(b=>b.dataset.tab===on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const pg=!sheet.hidden&&sheet.classList.contains('page');document.body.classList.toggle('paged',pg);if(pg||hue)document.querySelector('meta[name=theme-color]').content=pg?getComputedStyle(root).getPropertyValue('--paper').trim():hue;document.body.classList.toggle('sheeted',!sheet.hidden)}
+function tabs(){queueMicrotask(deco.hop);const on=!sheet.hidden&&sheet.dataset.tab||(S.mode==='order'?'bible':'foryou');document.querySelectorAll('#tabbar button').forEach(b=>b.dataset.tab===on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));const pg=!sheet.hidden&&sheet.classList.contains('page');document.body.classList.toggle('paged',pg);document.body.classList.toggle('sheeted',!sheet.hidden);edge()}
 function openTab(t){const at=!sheet.hidden&&sheet.dataset.tab;if(at===t)return stack.length>1?(stack.length=1,show(),slideIn(-1)):body.scrollTo({top:0,behavior:'smooth'});
   if(t==='foryou'||t==='bible'){const want=t==='bible'?'order':'foryou';if(at||!sheet.hidden){closeSheet();if(S.mode===want&&!(quiet&&t==='bible'))return}
     if(S.mode===want&&!(quiet&&t==='bible'))return t==='bible'?openWhere():step(1);return openFeed(want,want==='foryou'?fyAt:undefined)}
@@ -425,12 +433,12 @@ async function openDay(v,from){if(grow.landing()){await grow.landing();if(!from?
       pg(`<h2>Ask</h2><p class="dq">${esc(P.ask)}</p><button class="amen" id="amen">Amen</button>`)+'</div>');
     const D=$('.days'),pages=[...D.children],bar=$('.prog');bar.innerHTML=pages.map(()=>'<i></i>').join('');
     paintScene($('.dbg'),innerWidth,sheet.clientHeight,id,moodOf(id,[topic]),T3());alive();
-    const dim=$('.dim'),mark=()=>{const p=D.scrollTop/D.clientHeight;dim.style.opacity=Math.min(1,p*1.4);[...bar.children].forEach((b,i)=>b.classList.toggle('on',i<=Math.round(p)))};D.onscroll=mark;mark();
+    const dim=$('.dim'),mark=()=>{const p=D.scrollTop/D.clientHeight;dim.style.opacity=Math.min(1,p*1.4);edge();[...bar.children].forEach((b,i)=>b.classList.toggle('on',i<=Math.round(p)))};D.onscroll=mark;mark();
     $('#dx').onclick=()=>$('#back').click();$('#dm').onclick=()=>music.toggle();$('#dc').onclick=()=>goTo(`${o.b}.${o.c}.1`);
     $('#dn').oninput=e=>{e.target.value.trim()?S.notes[id]=e.target.value:delete S.notes[id];S.noteAt[id]=Date.now();save()};
     $('#amen').onclick=()=>{const k=dayKey();(S.day??={})[k]=1;S.done[k]=1;her.earn('d:'+k);save();navigator.vibrate?.(12);const s=streak();
       put(`<canvas class="dbg" aria-hidden="true"></canvas><div class="dim" style="opacity:.7"></div><div class="fin"><i class="halo" aria-hidden="true"></i><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="m16 27 7 7 14-15"/></svg><h2>That’s today</h2><p class="dq">${s===1?'Day one. Come back tomorrow.':`<span id="fn">${s}</span> days in a row.`}${cloud?.signedIn()?' Your group can see you’ve finished.':''}</p><button class="amen" id="fh">Back to Home</button><button class="dl" id="fs">Share the verse</button></div>`);
-      paintScene($('.dbg'),innerWidth,sheet.clientHeight,id,moodOf(id,[topic]),T3());alive();if(!calm.matches)$('.halo').animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.12)'}],{duration:2400,delay:450,easing:'ease-in-out'});if(s>1){const w=grew(s);if(w!==null)roll($('#fn'),w,s,650)}$('#fh').onclick=()=>$('#back').click();$('#fs').onclick=()=>shareText(`${v[1]}\n${v[2]} (BSB)\n${home()}#${id}`)};
+      paintScene($('.dbg'),innerWidth,sheet.clientHeight,id,moodOf(id,[topic]),T3());alive();edge();if(!calm.matches)$('.halo').animate([{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)',offset:.35},{opacity:0,transform:'scale(1.12)'}],{duration:2400,delay:450,easing:'ease-in-out'});if(s>1){const w=grew(s);if(w!==null)roll($('#fn'),w,s,650)}$('#fh').onclick=()=>$('#back').click();$('#fs').onclick=()=>shareText(`${v[1]}\n${v[2]} (BSB)\n${home()}#${id}`)};
     text(o.b).then(d=>{if(!here()||!$('#ctx'))return;const c=d[o.c-1];let a=Math.max(0,o.v-3),z=Math.min(c.length,o.v+2);const room=innerHeight<700?300:560,size=()=>c.slice(a,z).join(' ').length;while(size()>room&&(a<o.v-1||z>o.v)){if(z-o.v>o.v-1-a)z--;else if(a<o.v-1)a++;else z--}$('#ctx').innerHTML=c.slice(a,z).map((t,i)=>t?`<span class="${a+i===o.v-1?'hit':''}"><sup>${a+i+1}</sup>${esc(t)} </span>`:'').join('')}).catch(()=>$('#ctx')?.closest('section').remove());
     get('meaning.json').then(all=>{const e=$('#mean'),m=all[id];if(!here()||!e)return;if(!m)throw 0;e.innerHTML=`<p class="dq">${esc(m[0])}</p>${m[2]?`<p class="dm">“${esc(m[2])}”</p><p class="da">${esc(AUTHORS[m[1]]?.[0]||'')}</p>`:''}<button class="dl" id="ds">Study it deeper</button>`;$('#ds').onclick=()=>openStudy('notes',x,true)}).catch(()=>$('#mean')?.closest('section').remove())
   },true,'day');
@@ -598,8 +606,8 @@ addEventListener('keydown',e=>{if(!sheet.hidden||!$('#welcome').hidden||e.metaKe
 /* ---------- start ---------- */
 function hash(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}if(!h)return;history.replaceState(null,'',location.pathname);if(h.startsWith('hi=')){const n=readCheckin(h);return n?{friend:n}:null}if(h==='character'){localStorage['stillwater-preview']='1';return null}if(/^join=[A-Za-z0-9]{6,20}$/.test(h))return{join:h.slice(5)};if(['today','search','friends'].includes(h))return{go:h};return valid(h)?{ref:h}:null}
 /* three short screens: you, what you're facing, and how long. Every one of them can be skipped. */
-function welcome(then){const w=$('#welcome'),a=S.about;w.hidden=false;w.innerHTML='<canvas aria-hidden="true"></canvas><form></form>';paintScene(w.firstChild,innerWidth,innerHeight,'welcome','dawn');const f=w.lastChild;f.onsubmit=e=>e.preventDefault();let step=0,all=false;
-  const go=p=>{S.started=true;S.fy||=rank.fresh();if(a.age||a.sex||a.needs.length)a.set=true;for(const k of a.needs)for(const t of NEEDS[k].topics)S.fy.w['topic:'+t]=Math.max(.45,S.fy.w['topic:'+t]||0);deck=null;const fy=p==='home';if(!fy)S.pos=p;save();w.hidden=true;w.firstChild.width=0;navigator.storage?.persist?.();then(fy?'home':'order');if(!fy&&sheet.hidden)toast('Swipe up for more, left to study',3500,true)};
+function welcome(then){const w=$('#welcome'),a=S.about;w.hidden=false;w.innerHTML='<canvas aria-hidden="true"></canvas><form></form>';paintScene(w.firstChild,innerWidth,innerHeight,'welcome','dawn');edge();const f=w.lastChild;f.onsubmit=e=>e.preventDefault();let step=0,all=false;
+  const go=p=>{S.started=true;S.fy||=rank.fresh();if(a.age||a.sex||a.needs.length)a.set=true;for(const k of a.needs)for(const t of NEEDS[k].topics)S.fy.w['topic:'+t]=Math.max(.45,S.fy.w['topic:'+t]||0);deck=null;const fy=p==='home';if(!fy)S.pos=p;save();w.hidden=true;w.firstChild.width=0;edge();navigator.storage?.persist?.();then(fy?'home':'order');if(!fy&&sheet.hidden)toast('Swipe up for more, left to study',3500,true)};
   (function draw(turn=true){const c=aboutChips(a,all),y=w.scrollTop,dots=`<div class="steps" role="img" aria-label="Step ${step+1} of 3">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
     f.innerHTML=[()=>`<h1 tabindex="-1">Stillwater</h1><p>Scripture worth stopping for. Tell it a little about you, and it’ll bring you what fits.</p><fieldset><label for="wn">Your first name (optional)</label><input class="field" id="wn" maxlength="30" autocomplete="given-name" value="${esc(S.name)}"></fieldset><fieldset><legend>Age</legend><div class="chips">${c.age}</div></fieldset><fieldset><legend>I’m a</legend><div class="chips">${c.sex}</div></fieldset>${dots}<button class="btn main" type="button" data-n>Next</button><button class="link" type="button" data-p="JHN.1.1">Skip, and read the Gospel of John</button><button class="link" type="button" data-f>Restore a backup</button><input type="file" accept=".json,application/json" hidden>`,
       ()=>`<h1 tabindex="-1">What are you facing?</h1><p>Choose as many as you like, or none. This stays on your phone.</p><fieldset><legend class="vh">What you’re facing</legend><div class="chips">${c.needs}</div></fieldset>${dots}<button class="btn main" type="button" data-n>Next</button><button class="link" type="button" data-b>Back</button>`,
