@@ -4,6 +4,8 @@ You are carrying on from a cloud chat. The owner has a private package beside th
 ## Two styles (owner's decision, 23 Dec)
 The whole app comes in **Cozy** (simple, bubbly, for kids and whoever wants it) and **Saga** (detailed, grown-up, story, gear, anime), verse backgrounds included. Everything in this folder is **Saga**. The toy items belong to Cozy. Read `notes/two-styles.md` on `main`: its drawing style, Trials and the road map are proposals, not approved.
 No backgrounds or new animations until the tools run on the owner's PC.
+**Saga's colours: charcoal and black with bronze and ember gold.** The owner turned down navy for the app's look. The crystal and lake films have navy skies: ask before keeping that in new art.
+On `main` there is now a Journey tab (`app/hero/hub.js`, `road.js`) that holds character, items, chests, story and growth tree. Read "The Journey tab" in `notes/interface.md`, and pull before touching `app/hero/`. `READY` is still false, but "Try it" there shows the early character and a plain placeholder chest (`app/hero/chest.js`) to anyone who taps it.
 To settle with the owner, where that plan and this one differ:
 - **First still:** that plan says the Red Sea verse scene, this one says the lake chest. Both test water.
 - **Sliding layers:** scenes made of 3 sliding layers can bring back "image cutouts put together". Test one early.
