@@ -1,7 +1,7 @@
-# The guide: real water. A stone box of water on a lake; something hits it from below. python bake.py res frames cachedir
+# The guide: real water. A stone box of water on a lake; something hits it from below. blender -b -P water.py -- 96 48 cachefolder
 import bpy,sys,os,math,time
 from mathutils import Vector
-res,n,cd=int(sys.argv[1]),int(sys.argv[2]),os.path.abspath(sys.argv[3]);os.makedirs(cd,exist_ok=True)
+A=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:];res,n,cd=int(A[0]),int(A[1]),os.path.abspath(A[2]);os.makedirs(cd,exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.frame_start=1;sc.frame_end=n;sc.render.fps=24
 def box(name,c,s):
     bpy.ops.mesh.primitive_cube_add(size=1,location=c);o=bpy.context.object;o.name=name;o.scale=s;bpy.ops.object.transform_apply(scale=True,location=False);return o

@@ -1,0 +1,53 @@
+# Plan for the PC with a graphics card (23 Dec 2026)
+Figures and licences come from search summaries. **Open each model's own licence page before downloading it.** Ask the owner before installing anything.
+
+## The line: same order as an anime studio
+| Step | Studio | Us |
+|---|---|---|
+| 1 Storyboard | director | one line per beat, below |
+| 2 Guide | 3D layout | Blender: chest, camera, real water (`water.py`). Grey, never shown |
+| 3 Key drawings | genga | 4-6 stills per chest from an anime image model, over the guide. **Owner picks here, before any video** |
+| 4 In-betweens | douga | Wan 2.2 between two approved keys, short pieces of 1-2 s |
+| 5 Clean-up | shiage | hold drawings on twos, fix flicker, one palette per chest |
+| 6 Impact frames | genga | ours: `art/frames/ink.py`, made from the clip's own frames |
+| 7 Compositing | satsuei | glow, light, camera shake, sound; `play.py` with the flash check (3 a second at most) |
+
+## Tools
+| Job | First choice | Licence | Card memory |
+|---|---|---|---|
+| Key drawings | Animagine XL 4.0 | OpenRAIL++-M, commercial allowed | about 8 GB |
+| Changing a drawing, same chest from new angles | FLUX.2 klein **4B** (not 9B: non-commercial) | Apache 2.0 | about 9-13 GB |
+| In-betweens | Wan 2.2 5B, or 14B compressed | Apache 2.0 | 8 GB / 12-16 GB |
+| Following the Blender guide | Wan 2.2 Fun Control (outline, depth) | CHECK | as Wan |
+| Upscaling | to choose and test | CHECK | - |
+
+**Not used:** Anima and NoobAI (reported non-commercial). MiniMax H3 at home: its licence is reported to exclude the US, UK, EU and South Korea. Free web tools with non-commercial output: look, don't trace.
+
+## Speed without losing quality
+1. Drafts small and fast (Lightning add-on, 4 steps, about 480p). Finals full steps (20) without it: the fast add-on costs some quality.
+2. Fix the still first. A bad key drawing never becomes a good clip.
+3. Change one setting at a time, keep the seed, note it next to the clip.
+4. Same picture size for both key drawings, or the change of size causes errors.
+5. One short clip approved before a batch. Batches overnight.
+
+## One look
+When about 20-40 drawings are approved, train a small style add-on on them (12 GB+ for pictures). **Never train on Kling clips or the volcanic and crystal drawings made from them:** Kling's terms bar derivatives. Our weapons and approved new keys are safe; check vidIQ's terms before using the avatar pictures.
+
+## Every chest opens its own way
+| Chest | It opens by | Impact frames | What comes out |
+|---|---|---|---|
+| Lake | the reflection opens first | page split at the waterline; ink rings | great fish (Jonah), then the katana |
+| Volcanic | pressure: glows, bulges, bursts | black page, one white crack | fire greatsword |
+| Crystal | grows shut, then shatters | shards in white on black | crystal armour |
+| Storm | lightning finds the lock | whole page negative, one bolt | bow or spear |
+| Desert | sand buries it, wind uncovers it open | grain, half-erased lines | sickle sword |
+| Royal | seals break one by one, in silence | one very still frame, no speed lines | rarest item |
+
+The last three are proposals: the owner has not chosen them.
+
+## A clip passes only if
+- the splash is one silhouette, not parts; no two drops alike; lines thin and coloured, no thick black
+- no goofy star burst; impact frames short, more than one moment
+- the chest keeps its shape from first to last frame
+- it reads at phone size, and holds up frame by frame
+- none of the banned images (crosses, wings, halos, demons and the rest in the notes)
