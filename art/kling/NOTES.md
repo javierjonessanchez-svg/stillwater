@@ -48,3 +48,18 @@ Technique only; its characters are not used.
 | Cuts from the blast to something tiny and calm | 728 | Later |
 | Camera circles the figure while power builds | 388-470 | Needs a guide clip with that move; a flat drawing cannot turn |
 | Orange edge light round the figure against blue | 598-726 | Later: edge light on items |
+
+## Fourth reference clip (elements and textures)
+
+38.5 s. We take the way things are drawn, never the characters or creatures.
+
+| What it does | What we take |
+|---|---|
+| Gold blade: flat gold, thin dark veins, red-orange glow near the grip | Heat colour runs from the grip outward; veins, not shading |
+| Ice: big flat facets, white rim lines, dark thin cracks, cold mist | Facets in 4 to 5 blues, one white edge, chips floating |
+| Fire like liquid gold: long ribbons with dark orange outlines, holes in it | Fire and water as ribbons with inner streaks, never fuzzy |
+| Lightning: one thick trunk, thin branches, seen again in the water | Reflections double the power of any effect |
+| Cold teal night against small warm lanterns, out of focus | One warm light in every cold scene, and the reverse |
+| One drop falls, rings spread over black water (frames 955 to 982) | Our opening beat: quiet first, then power |
+| Impact group, frames 740 to 746: white with a small figure, dark red, white with torn bands, yellow and black | Each picture in the group is a different idea and lasts 1 to 2 frames |
+| Vertical light cut that splits the ice in two | A clean straight cut of light opens a chest |
