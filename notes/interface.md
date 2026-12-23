@@ -52,6 +52,16 @@ Read this before adding or changing a button, page, panel or animation. The owne
 - A dot on the tab means a chest, a new level or a step to open. Nothing else may use it.
 - Settings can hide the tab (`S.rpg==='off'`).
 
+## Unslop check (owner's find, December 2026)
+From github.com/heydamir/unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Read and used as a check list, adapted to this app. Polish only: the look is approved.
+- **One colour leads.** Progress is `--accent`, solid. No teal or mint bars, no gradient from one hue to another on buttons, bars or cards. Metal on badges, frames and painted scenes are the exception: that is where colour belongs.
+- **Numbers are text colour.** No different colour for each one.
+- **Text sizes:** .8125, .875, .9375, 1, 1.0625, 1.125, 1.1875 (Scripture and h3) rem, then titles. Don't add one in between. Weights 400, 500, 600, and 700 for titles.
+- **Saga is square everywhere.** A new card or picture goes in the Saga radius list in `app.css`.
+- **Words:** say it once. No exclamation marks, no hype, no emoji, no capitals for labels.
+- **Where we differ on purpose:** round shapes and a small spring on small things in Cozy, the greeting on Home, Christmas lights. The owner chose these.
+- **Test:** swap the name for another app's. If the screen still fits, it needs something only Stillwater has.
+
 ## Names
 All styles load on every page, so names collide across files.
 - Search before using a short class or id: `grep -n "\.name\|#name" app/app.css app/hero/hero.css`. Clashes so far: `.cap` pushed captions off the screen, `#gs` shrank the Sermons card, `.gk` changed a typeface, `.find` and `.seg` broke the passage picker.
