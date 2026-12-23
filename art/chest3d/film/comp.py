@@ -37,7 +37,7 @@ def samp(T,u,v):return cv2.remap(T,((u%1)*511).astype(np.float32),((v%1)*511).as
 def cells(n=9,N=768):
     p=(np.stack(np.meshgrid(np.arange(n),np.arange(n)),-1).reshape(-1,2)+R0.uniform(.12,.88,(n*n,2)))/n;q=np.concatenate([p+[i,j] for i in(-1,0,1) for j in(-1,0,1)]);from scipy.spatial import cKDTree;y,x=np.mgrid[0:N,0:N]/N;d,i=cKDTree(q).query(np.stack([x,y],-1).reshape(-1,2),k=2);a,b=q[i[:,0]],q[i[:,1]];m=np.stack([x,y],-1).reshape(-1,2)-(a+b)/2;e=np.abs((m*(a-b)).sum(1))/np.linalg.norm(a-b,axis=1);return e.reshape(N,N).astype(np.float32)*n,((i[:,0]%(n*n))*7919%97/97).reshape(N,N).astype(np.float32)
 CE,CI=cells()
-CA={}
+CA={};CAP=None
 PAL=dict(stone=((.105,.060,.082),(.255,.165,.180),(.86,.40,.12)),iron=((.150,.080,.085),(.420,.285,.250),(1.0,.56,.17)),bronze=((.33,.135,.045),(.86,.50,.155),(1.0,.84,.36)),lining=((.14,.030,.040),(.40,.070,.045),(.86,.22,.05)))
 def mb(a,m,q):w=cv2.GaussianBlur(m,(0,0),q)+1e-3;return cv2.GaussianBlur(a*m[...,None],(0,0),q)/w[...,None]
 def cel(pt,P,k,t,p,Lp,glow,rf):
@@ -124,6 +124,7 @@ def frame(f):
         out=np.zeros((H,W)+a.shape[2:],np.float32)+fill;h2,w2=a.shape[:2];x0=d['box'][0]*k-pad/2;y0=d['box'][1]*k-pad/2;return cv2.warpAffine(a,np.array([[1,0,x0],[0,1,y0]],np.float32),(W,H),flags=cv2.INTER_LINEAR)
     X,A,fr,cr=put(X),put(A)[...,None],put(fr)[...,None],put(cr)
     C=C*(1-A)+X
+    if CAP is not None:CAP.update(X=X/np.maximum(A,.05),A=A[...,0],fr=fr[...,0],V=V,seam=(proj([.35,-.74,.93+p['hop']])[0]/W,proj([.35,-.74,.93+p['hop']])[1]/H),cr=cr)
     # soft light the flame throws on the air, behind and around it
     gl=bl((st4[1]*.55+st4[3]*.45),W*.035)+.8*bl(st4[1],W*.12);C+=gl[...,None]*np.array([.42,.115,.03])*(.16)
     C=C*(1-fa*(1-fr))+fire*fa*(1-fr)
@@ -149,6 +150,7 @@ def impact(t):
     while j and CUTS[j-1][0][0]==n[0]:j-=1
     s=u-sum(c[1] for c in CUTS[:j]);z=1.05+(.16*(1-exp(-s*9)) if n[0]=='4' else .22*(1-exp(-s*16)));r=(((i*7+1)*.618)%1-.5)*.05;im=cv2.imread(IMP+n+'.webp',0);kk=max(W/im.shape[1],H/im.shape[0])*z;c,s_=kk*cos(r),kk*sin(r);M=np.array([[c,-s_,0],[s_,c,0]],np.float32);q=M[:,:2]@np.array([im.shape[1]*x,im.shape[0]*y]);M[:,2]=np.array([W*x,H*y])-q
     return np.repeat((cv2.warpAffine(im,M,(W,H),flags=cv2.INTER_AREA if kk<1 else cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE).astype(np.float32)/255)[...,None],3,2)
+if __name__!='__main__':LIST=[]
 os.makedirs(OD,exist_ok=True)
 for f in LIST:
     T0=time.time();C=frame(f)

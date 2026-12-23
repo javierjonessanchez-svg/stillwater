@@ -1,9 +1,25 @@
-2D anime, hand-drawn cel animation in the style of a high-budget fantasy action series. Flat colours, two tones per surface, hard jagged shadow edges, clean dark ink lines. Keep exactly this drawing style from the first picture to the last. Not 3D, not realistic, no soft glow.
+STYLE. Premium 2D television anime, fully hand-drawn cel animation, the look of a famous fire-powered action series. Every surface is painted in only two flat tones, light and shadow, with hard jagged shadow edges and a few short pen ticks along them. Confident dark ink outlines that swell and thin. Deep brown-black shadow against blazing flat yellow and orange. Keep exactly the drawing style, colours and chest design of the first picture in every shot. Never 3D, never realistic, no airbrush, no lens flare, no soft smoke.
 
-0 to 1.5 seconds: the closed stone chest rattles, its glowing cracks pulse brighter, the lid jumps against the lock, the chains swing. The camera pushes in slowly.
-1.5 to 2 seconds: everything goes completely still and dark.
-2 to 2.4 seconds: the lid bursts open. Three hand-drawn manga frames in pure black and white ink, first black ink on white, then white ink on black, with thick brush strokes streaming out from the lock. The chest stays large and clear in each one.
-2.4 to 5 seconds: back to full colour. A tall flat-coloured yellow and orange flame roars up out of the chest with sharp licking tongues, the lid swings and settles on its hinge, the camera shakes once and drifts back. Sparks rise. Hold on the open chest.
+SUBJECT. One ancient treasure chest of cracked dark volcanic stone, bound in dark iron with bronze edges, a shield-shaped lock with a round amber gem, chains hanging across the front, molten light in its cracks. It stands on dark cracked ground at dusk. The chest is always the hero: large, centred, clearly readable, never hidden.
 
-The chest keeps the same design throughout. No people, no text.
-Sound: low rumble, one deep hit, roaring fire. No music.
+TIMING. One 5-second scene. Fast actions, long holds. The power comes from contrast: slow, still, sudden, still.
+
+1 (0.0 to 1.1s) BUILD. Low three-quarter view, slow steady push toward the chest. Something inside knocks three times, each knock stronger and closer together. On every knock the lid jumps a finger's width and snaps shut, the whole box tips and drops back, the chains swing and slap against the stone, grit hops off the ground. Light leaks through the gap under the lid. The cracks brighten from dull orange to yellow.
+
+2 (1.1 to 1.7s) HUSH. The camera stops. All motion stops. The light drains out of the cracks and gathers in the amber gem until only the gem still shines. Small sparks hang frozen in the air. The sky darkens. Half a second of complete stillness.
+
+3 (1.7 to 1.8s) TRIGGER. The gem flares and hard yellow light floods the chest from the lid seam for three frames.
+
+4 (1.8 to 2.1s) IMPACT, PURE BLACK AND WHITE INK, NO GREY, NO COLOUR. The camera does not move and the composition stays identical, the same chest in the same place redrawn as raw ink:
+- first drawing, held two frames: black ink on white paper, the lid thrown upward, the box in heavy solid black, dry-brush strokes torn from its edges and dragged outward from the lock.
+- second drawing, held two frames: fully reversed, white ink on solid black, the light bursting from the lid seam off centre, long broken tapering strokes of different lengths, wide areas of empty black.
+- third drawing, held three frames: black on white again, the lid fully open, a huge black ink flame climbing out of the chest and filling the top of the picture, chunks of rock hanging in the air.
+The strokes are rough, uneven and lopsided, mostly thrown up and to the right. Never an even starburst, never a straight white line crossing the picture.
+
+5 (2.1 to 2.6s) RELEASE. Colour snaps back on exactly the same pose. For six frames almost nothing moves: the open lid bent back by the force, a solid wall of yellow fire standing out of the box, the background flooded flat orange, the last black ink strokes still tearing away upward. Then time returns: the camera jolts once, the lid whips past its limit and rebounds on its hinge, the box slams down, a ring of dust and streaks races outward along the ground.
+
+6 (2.6 to 5.0s) FIRE. The camera drifts back and settles. A tall flame roars from the chest in four flat colours, pale yellow heart, yellow, orange and a thin dark red edge, with sharp tongues that stretch, split, curl and break off at the tips. It surges high, then settles to a strong steady burn. Flat orange light flickers over the inside of the lid, the bronze edges and the cracked ground. Sparks spiral up. The orange sky shrinks back to violet dusk. End exactly on the last picture and hold.
+
+SOUND. Low rumble with three heavy knocks, sudden silence, one deep boom, then roaring fire. No music, no voice.
+
+No people, no text, no letters, no logo.
