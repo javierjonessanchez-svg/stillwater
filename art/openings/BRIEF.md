@@ -26,3 +26,11 @@ Report in under 120 words: what happens, what still falls short, the numbers pri
 ## Newest owner note (wins over anything above)
 "This looks too AI, make it better. If trying to make it realistic makes it worse, then shift to a more animated anime-esque feel like those avatars you showed me."
 So: clean flat planes in 2 to 4 tones, thin sure ink lines, limited palette, dark plates edged in bronze, thin glowing cracks. No photo grain, mottling, random texture or detail without a purpose. The mark to match is `art/style/gen/pair.jpg`; the first chest made this way is `art/chest3d/out/volcanic-v1.png` (built in Blender by `art/chest3d/model.py`, inked by `ink.py`), and it will replace the cut-out chests.
+
+## Round 3: the new chest, and the review
+- Read your section of `REVIEW.md` (art director, pass mark 9). Fix every fault listed there; keep everything under "Keep".
+- Use the new drawn chest: `A.d3` from `assets.js` (see the comment there and `lidAt`). It replaces `A.im.closed`, `closedInk` and `half`. Load the `volcanic` chest. In impact frames use its `ink` pictures as they are: they are already flat planes with solid blacks. Never threshold or filter pictures into ink yourself.
+- The open chest shows a real inside with a molten pool: the item rises out of the box, behind the front wall (draw the open chest, then the item, then `A.d3.box` clipped to its front wall over it).
+- Match the drawn look everywhere: flat planes and tapered lines, no blur-heavy or photo texture.
+- Upright sword alone in the final hold must not read as a cross: tilt it 20 degrees or more, or let flame and cloth break the guard's line.
+- At most 2 flashes in any second.

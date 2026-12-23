@@ -3,7 +3,7 @@ import bpy,sys,math,random
 from math import sin,cos,pi,radians
 from mathutils import Vector,Matrix,Euler
 out,deg,W,SPP=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]);cam_name=sys.argv[5] if len(sys.argv)>5 else 'hero'
-random.seed(7);bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;D=bpy.data
+PART='lid' if cam_name.endswith('_lid') else 'box' if cam_name.endswith('_box') else '';cam_name=cam_name.split('_')[0];random.seed(7);bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;D=bpy.data
 def link(o,parent=None):
     sc.collection.objects.link(o)
     if parent:o.parent=parent
@@ -38,12 +38,12 @@ def stone():
             else:L(x,n.inputs[i])
         return n.outputs[0]
     sep=N('ShaderNodeSeparateColor');L(cell.outputs['Color'],sep.inputs[0])
-    h=math_('ADD',math_('MULTIPLY',eb.outputs[0],math_('MULTIPLY_ADD',sep.outputs[0],.045,.035)),math_('ADD',math_('MULTIPLY',es.outputs[0],.004),math_('ADD',math_('MULTIPLY',fine.outputs[0],.0),math_('MULTIPLY',ridge.outputs[0],.014))))
+    h=math_('ADD',math_('MULTIPLY',eb.outputs[0],math_('MULTIPLY_ADD',sep.outputs[0],.045,.035)),math_('ADD',math_('MULTIPLY',es.outputs[0],.0),math_('ADD',math_('MULTIPLY',fine.outputs[0],.0),math_('MULTIPLY',ridge.outputs[0],.006))))
     dp=N('ShaderNodeDisplacement');dp.inputs['Midlevel'].default_value=.09;dp.inputs['Scale'].default_value=1;L(h,dp.inputs['Height']);L(dp.outputs[0],o.inputs['Displacement'])
     # lava only in some cracks
     lm=N('ShaderNodeTexNoise');lm.inputs['Scale'].default_value=1.15;lm.inputs['Detail'].default_value=2;L(tc.outputs['Object'],lm.inputs['Vector'])
-    hot=math_('MULTIPLY',math_('SUBTRACT',1,math_('SMOOTHSTEP',big.outputs['Distance'],.004,.05) if False else edge(big,.004,.036).outputs[0]),math_('MULTIPLY',edge2(N,L,lm.outputs[0],.40,.52),1))
-    hc=N('ShaderNodeValToRGB');L(hot,hc.inputs[0]);ramp(hc,[(0,(0,0,0)),(.18,(.35,.02,0)),(.5,(1,.16,.01)),(.82,(1,.45,.06)),(1,(1,.82,.4))])
+    hot=math_('MULTIPLY',math_('SUBTRACT',1,math_('SMOOTHSTEP',big.outputs['Distance'],.004,.05) if False else edge(big,.012,.050).outputs[0]),math_('MULTIPLY',edge2(N,L,lm.outputs[0],.36,.47),1))
+    m['hot']=1;hot.node.name='HOT';hc=N('ShaderNodeValToRGB');L(hot,hc.inputs[0]);ramp(hc,[(0,(0,0,0)),(.18,(.35,.02,0)),(.5,(1,.16,.01)),(.82,(1,.45,.06)),(1,(1,.82,.4))])
     col=N('ShaderNodeValToRGB');L(math_('ADD',math_('MULTIPLY',ridge.outputs[0],.75),math_('MULTIPLY',sep.outputs[1],.3)),col.inputs[0]);ramp(col,[(.3,(.012,.011,.015)),(.55,(.035,.031,.037)),(.8,(.085,.07,.074))])
     b=N('ShaderNodeBsdfPrincipled');L(col.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=.62;L(hc.outputs[0],b.inputs['Emission Color']);L(math_('MULTIPLY',hot,4.2),b.inputs['Emission Strength']);L(b.outputs[0],o.inputs['Surface']);m.displacement_method='BOTH';return m
 def edge2(N,L,v,a,b):r=N('ShaderNodeMapRange',interpolation_type='SMOOTHSTEP');r.inputs['From Min'].default_value=a;r.inputs['From Max'].default_value=b;L(v,r.inputs['Value']);return r.outputs[0]
@@ -55,7 +55,7 @@ def metal(name,c0,c1,rough=.38,bump=.12,scale=9):
 def glow(name,c,s):
     m,t,N,L=nodes(name);o=N('ShaderNodeOutputMaterial');e=N('ShaderNodeEmission');e.inputs[0].default_value=(*c,1);e.inputs[1].default_value=s;L(e.outputs[0],o.inputs['Surface']);return m
 ST,IR,BR=stone(),metal('iron',(.03,.024,.024),(.105,.085,.08)),metal('bronze',(.12,.055,.024),(.40,.21,.085),.42)
-LAVA=glow('lava',(1,.3,.04),6);DARK=metal('lining',(.01,.006,.006),(.05,.022,.016),.7)
+LAVA=glow('lava',(1,.3,.04),6);DARK=metal('lining',(.05,.03,.03),(.05,.03,.03),.9,0)
 # ---- shapes
 X,Y,Z=1.18,.74,.92 # half width, half depth, body height
 root=link(D.objects.new('root',None));hinge=link(D.objects.new('hinge',None),root);hinge.location=(0,Y,Z)
@@ -65,7 +65,7 @@ def grid(f,nu,nv,name,mat,parent=None,flip=False):
         for i in range(nu):
             a=j*(nu+1)+i;q=(a,a+1,a+nu+2,a+nu+1);F.append(q[::-1] if flip else q)
     return mesh(name,V,F,mat,parent,smooth=True)
-Q=150 if W<700 else 330
+Q=150 if W<700 else 300
 def taper(z):return .93+.07*z/Z
 mx=lambda a,b,t:a+(b-a)*t
 grid(lambda u,v:(mx(-X,X,u)*taper(v*Z),-Y*taper(v*Z),v*Z),Q,int(Q*.42),'front',ST,root)
@@ -74,12 +74,12 @@ grid(lambda u,v:(X*taper(v*Z),mx(-Y,Y,u)*taper(v*Z),v*Z),int(Q*.62),int(Q*.42),'
 grid(lambda u,v:(-X*taper(v*Z),mx(Y,-Y,u)*taper(v*Z),v*Z),int(Q*.62),int(Q*.42),'left',ST,root)
 grid(lambda u,v:(mx(-X+.1,X-.1,u),-Y+.12,v*(Z-.1)+.1),4,4,'in1',DARK,root,True);grid(lambda u,v:(mx(-X+.1,X-.1,u),Y-.12,v*(Z-.1)+.1),4,4,'in2',DARK,root)
 for s in(-1,1):grid(lambda u,v:(s*(X-.12),mx(-Y+.1,Y-.1,u),v*(Z-.1)+.1),4,4,'in3',DARK,root)
-grid(lambda u,v:(mx(-X+.1,X-.1,u),mx(-Y+.1,Y-.1,v),Z*.48+.09*sin(u*17)*cos(v*11)),50,30,'pool',LAVA,root)
+grid(lambda u,v:(mx(-X+.1,X-.1,u),mx(-Y+.1,Y-.1,v),Z*.74+.05*sin(u*15+v*5)*cos(v*9-u*3)),90,50,'pool',LAVA,root)
 # lid: faceted arch, measured from the hinge
 LH=.5
 def arch(v,k=1):a=pi*v;c=cos(a);s=sin(a);return(-Y+(-abs(c)**.72*(1 if c>0 else -1))*Y*k,abs(s)**.78*LH*k+.0)
 grid(lambda u,v:(mx(-X,X,u),*arch(v)),Q,int(Q*.8),'lid',ST,hinge)
-grid(lambda u,v:(mx(-X+.08,X-.08,u),*arch(v,.86)),20,20,'lidin',DARK,hinge,True)
+grid(lambda u,v:(mx(-X+.08,X-.08,u),*arch(v,.79)),20,20,'lidin',DARK,hinge,True)
 for s in(-1,1):grid(lambda u,v:(s*X,-Y+(arch(u)[0]+Y)*v,arch(u)[1]*v),int(Q*.6),int(Q*.3),'lidside',ST,hinge,s<0)
 def bar(a,b,w,h,mat,parent,up=(0,0,1),bev=.014,n=1,notch=0):
     a,b=Vector(a),Vector(b);d=(b-a);l=d.length;d.normalize();u=Vector(up);r=d.cross(u).normalized();u=r.cross(d).normalized();V=[];F=[];N=max(1,n)
@@ -91,11 +91,11 @@ def bar(a,b,w,h,mat,parent,up=(0,0,1),bev=.014,n=1,notch=0):
 t0=taper(0)
 for sx in(-1,1):
     for sy in(-1,1):bar((sx*X*t0,sy*Y*t0,0),(sx*X,sy*Y,Z),.075,.075,IR,root,(0,1,0))
-for z,k in((.05,t0),(Z-.05,1)):
+for z,k in((.05,t0),(Z-.085,1)):
     for sy in(-1,1):bar((-X*k-.03,sy*Y*k,z),(X*k+.03,sy*Y*k,z),.06,.07,IR,root)
-    for sx in(-1,1):bar((sx*X*k,-Y*k-.03,z),(sx*X*k,Y*k+.03,z),.06,.07,IR,root)
-for sy in(0,-2*Y):bar((-X-.04,sy,.055),(X+.04,sy,.055),.07,.06,IR,hinge)
-for sx in(-1,1):bar((sx*X,0,.055),(sx*X,-2*Y,.055),.07,.06,IR,hinge)
+    for sx in(-1,1):bar((sx*X*k,-Y*k-.03,z),(sx*X*k,Y*k+.03,z),.052,.062,IR,root)
+for sy in(0,-2*Y):bar((-X-.04,sy,.068),(X+.04,sy,.068),.07,.06,IR,hinge)
+for sx in(-1,1):bar((sx*X,.02,.066),(sx*X,-2*Y-.02,.066),.062,.052,IR,hinge)
 def band(x,w,mat,k=1.035,nseg=26):
     V=[];F=[]
     for i in range(nseg+1):
@@ -112,56 +112,52 @@ for x in(-X,X):
 for x in(-.62,.62):
     for q in(-.065,.065):band(x+q,.013,BR,1.065)
     for q in(-.065,.065):bar(((x+q)*t0,-Y*t0-.108,.04),(x+q,-Y-.108,Z),.012,.012,BR,root,(0,1,0),.004)
-for z,yy,par,k in((Z-.05,-Y,root,1),(.05,-Y*t0,root,t0),(.055,-2*Y,hinge,1)):
+for z,yy,par,k in((Z-.085,-Y,root,1),(.05,-Y*t0,root,t0),(.068,-2*Y,hinge,1)):
     for q in(-.055,.055):bar((-X*k-.03,yy-.062,z+q),(X*k+.03,yy-.062,z+q),.012,.012,BR,par,(0,0,1),.004)
-def carve(c,ux,uy,nn,sz,parent):
-    # one link of the running pattern: a small diamond held between two curls
-    c,ux,uy,nn=map(Vector,(c,ux,uy,nn))
-    d=[c+ux*sz*.42,c+uy*sz*.5,c-ux*sz*.42,c-uy*sz*.5];mesh('car',[*[p+nn*.006 for p in d],c+nn*.03],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],BR,parent)
-    for s_ in(-1,1):
-        V=[];F=[];n=14
-        for i in range(n+1):
-            t=i/n;an=t*4.4-.6;rr=sz*(.42-.26*t);p=c+ux*(s_*(sz*.95-rr*cos(an)))+uy*(rr*sin(an)*s_);w=sz*.075*(1-t*.6);dr=ux*(-s_*cos(an))+uy*(s_*sin(an));V+=[p+dr*w+nn*.004,p+nn*.02,p-dr*w+nn*.004]
-        for i in range(n):F+=[(i*3,i*3+1,i*3+4,i*3+3),(i*3+1,i*3+2,i*3+5,i*3+4)]
-        mesh('car',V,F,BR,parent)
-for i in range(12):
-    x=mx(-X+.16,X-.16,i/11)
-    if abs(abs(x)-.62)>.09 and abs(x)>.27:
-        carve((x,-Y-.075,Z-.05),(1,0,0),(0,0,1),(0,-1,0),.062,root);carve((x,-2*Y-.075,.055),(1,0,0),(0,0,1),(0,-1,0),.062,hinge)
-    if abs(abs(x)-.62)>.09:carve((x,-Y*t0-.075,.05),(1,0,0),(0,0,1),(0,-1,0),.062,root)
+for z,yy,par,k in((Z-.085,-Y,root,1),(.05,-Y*t0,root,t0),(.068,-2*Y,hinge,1)):bar((-X*k-.03,yy-.061,z),(X*k+.03,yy-.061,z),.004,.006,DARK,par,(0,0,1),0)
 for x in(-.62,.62):
     for z in(.17,.36,.56,.74):rivet((x*(.93+.07*z/Z),-Y*(.93+.07*z/Z)-.112,z),.024,root,BR)
     for v in(.10,.2,.3,.4,.5):y,z=arch(v,1.09);rivet((x,y,z),.024,hinge,BR)
 # corner guards: layered broken blades
 def blade(base,tip,w,th,parent,mat=IR,side=(1,0,0)):
     base,tip=Vector(base),Vector(tip);d=tip-base;s=Vector(side).normalized();n=d.cross(s).normalized();V=[base-s*w,base-n*th,base+s*w,base+n*th];m1=base+d*.38;V+=[m1-s*w*1.25,m1-n*th*1.1,m1+s*w*1.25,m1+n*th*1.1,tip];F=[(3,2,1,0)]+[(j,(j+1)%4,4+(j+1)%4,4+j) for j in range(4)]+[(4+j,4+(j+1)%4,8) for j in range(4)];return mesh('blade',V,F,mat,parent,.008)
-def leaf(base,ang,L_,w,lift,parent,face,mat,edge=True):
-    # a pointed plate lying on a face: base point, direction in the face, length, half width, height off the face
-    o,ux,uz,nn=face;d=ux*cos(ang)+uz*sin(ang);p=-ux*sin(ang)+uz*cos(ang)
-    def ring(k,off):
-        P=[]
-        for i in range(15):t=i/14;ww=w*k*(1-t)**.62*(1+.30*sin(pi*min(1,t*1.5)));P.append((t,ww))
-        L1=[base+d*L_*(t*(k+.0)-.0)+p*ww+nn*(lift+off+.05*sin(pi*t*.9)) for t,ww in P];L2=[base+d*L_*(t*k)-p*ww+nn*(lift+off+.05*sin(pi*t*.9)) for t,ww in P];M=[base+d*L_*(t*k)+nn*(lift+off+.032*(1-t)+.05*sin(pi*t*.9)) for t,ww in P];return L1,M,L2
-    def sheet(k,off,m,nm):
-        a_,b_,c_=ring(k,off);V=a_+b_+c_;n=len(a_);F=[(i,i+1,n+i+1,n+i) for i in range(n-1)]+[(n+i,n+i+1,2*n+i+1,2*n+i) for i in range(n-1)];o_=mesh(nm,V,F,m,parent);so=o_.modifiers.new('s','SOLIDIFY');so.thickness=.03;so.offset=0
-    if edge:sheet(1.0,0,BR,'leafedge');sheet(.86,.022,mat,'leaf')
-    else:sheet(1,0,mat,'leaf')
-def guard(C,sx,sy,up,parent,tall):
+def wrap(C,sx,sy,up,w,h,off,mat,parent,grow=0,chip=0):
+    # one armour plate folded round a corner: the same outline on both faces, meeting on the edge
+    pts=[(0,0),(1,0),(1,.34),(.84,.40),(.90,.50) if chip else (.80,.50),(.42,.72),(0,1)]
+    c=Vector(C);V=[];n=len(pts)
+    for fx in(0,1):
+        for u,v in pts:
+            u_=u*w+(grow if u>.5 else 0)*1.0;v_=v*h+(grow*1.5 if v==1 else grow if v>.3 else -grow if v==0 else 0);belly=.02*sin(pi*min(1,u))*(1-v)
+            d=Vector((-sx*u_,sy*(off+belly) if u else sy*off,0)) if fx==0 else Vector((sx*(off+belly) if u else sx*off,-sy*u_,0))
+            if u==0:d=Vector((sx*off,sy*off,0))
+            V.append(c+d+Vector((0,0,up*v_)))
+    F=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))];o=mesh('wrap',V,F,mat,parent);bm=o.modifiers.new('w','WELD');so=o.modifiers.new('s','SOLIDIFY');so.thickness=.024;so.offset=0;b=o.modifiers.new('b','BEVEL');b.width=.006;b.segments=2;b.limit_method='ANGLE'
+def guard(C,sx,sy,up,parent,w,h):
     C=Vector(C)
-    for ux,nn in((Vector((-sx,0,0)),Vector((0,sy,0))),(Vector((0,-sy,0)),Vector((sx,0,0)))):
-        fc=(C,ux,Vector((0,0,up)),nn);b=C+nn*.085-ux*.075-Vector((0,0,.06*up))
-        for k,(an,ln,wd) in enumerate(((.10,.50,.052),(1.45,tall*1.0,.052),(.76,tall*.72,.075))):leaf(b,an,ln,wd,.012+.026*k,parent,fc,IR)
-        rivet(tuple(b+ux*.09+Vector((0,0,.085*up))+nn*.105),.036,parent,BR)
+    for k,(a_,b_) in enumerate(((1,1),(.72,.70),(.46,.42))):
+        wrap(C,sx,sy,up,w*a_,h*b_,.082+.026*k,BR,parent,.016,k==0);wrap(C,sx,sy,up,w*a_,h*b_,.094+.026*k,IR,parent,0,k==0)
+    for ux,nn in((Vector((-sx,0,0)),Vector((0,sy,0))),(Vector((0,-sy,0)),Vector((sx,0,0)))):rivet(tuple(C+ux*w*.24+Vector((0,0,up*h*.17))+nn*.165),.026,parent,BR)
 for sx in(-1,1):
     for sy in(-1,1):
-        guard((sx*X*t0,sy*Y*t0,.05),sx,sy,1,root,.5);guard((sx*X,sy*Y,Z-.06),sx,sy,-1,root,.3);guard((sx*X,0 if sy>0 else -2*Y,.05),sx,sy,1,hinge,.34)
+        guard((sx*X*t0,sy*Y*t0,-.03),sx,sy,1,root,.36,.44);guard((sx*X,sy*Y,Z-.015),sx,sy,-1,root,.30,.27);guard((sx*X,0 if sy>0 else -2*Y,.002),sx,sy,1,hinge,.30,.27)
 # lock: stacked pointed plates with a molten heart
 def plate(z0,pts,y,th,mat,parent,bev=.012):
     n=len(pts);V=[(x,y,z+z0) for x,z in pts]+[(x*.86,y-th,z*.9+z0) for x,z in pts];F=[tuple(range(n)),tuple(range(2*n-1,n-1,-1))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)];return mesh('plate',V,F,mat,parent,bev)
 star=lambda R,r,n,sy,off=0:[((R if i%2==0 else r)*sin(pi*i/n+off),(R if i%2==0 else r)*cos(pi*i/n+off)*sy) for i in range(2*n)]
-Lk=Z-.09;plate(Lk,[(0,.3),(.09,.17),(.26,.15),(.17,.02),(.2,-.16),(.09,-.2),(0,-.62),(-.09,-.2),(-.2,-.16),(-.17,.02),(-.26,.15),(-.09,.17)],-Y-.1,.05,IR,root)
-plate(Lk,[(0,.2),(.11,.09),(.13,-.07),(0,-.4),(-.13,-.07),(-.11,.09)],-Y-.15,.045,BR,root);plate(Lk-.02,[(0,.125),(.075,0),(0,-.17),(-.075,0)],-Y-.19,.035,IR,root)
-bpy.ops.mesh.primitive_ico_sphere_add(radius=.062,subdivisions=2);gem=bpy.context.object;gem.data.materials.append(glow('gem',(1,.3,.03),3));gem.parent=root;gem.location=(0,-Y-.235,Lk-.02);gem.scale=(.72,.55,1.15)
+Lk=Z-.12
+def shield(k,n=9):
+    R=[(0,.27*k),(.10*k,.235*k),(.225*k,.25*k)]
+    for i in range(n+1):t=i/n;R.append((.225*k*(1-t**2.1),(.17-.55*t)*k))
+    return R[:-1]+[(0,-.40*k)]+[(-x,z_) for x,z_ in R[:-1][::-1] if x>0]
+plate(Lk,shield(1.09),-Y-.085,.045,BR,root);plate(Lk,shield(1),-Y-.115,.04,IR,root);plate(Lk,shield(.60),-Y-.150,.018,BR,root,.006);plate(Lk,shield(.52),-Y-.163,.014,IR,root,.005)
+def disc(r0,r1,y,mat,nm,th):
+    V=[];F=[];n=40
+    for i in range(n):a_=2*pi*i/n;V+=[(r1*cos(a_),y,Lk+.03+r1*sin(a_)),(r1*cos(a_)*.97,y-th,Lk+.03+r1*sin(a_)*.97),(r0*cos(a_),y-th,Lk+.03+r0*sin(a_)),(r0*cos(a_),y+.02,Lk+.03+r0*sin(a_))]
+    for i in range(n):
+        for j in range(3):F.append((i*4+j,((i+1)%n)*4+j,((i+1)%n)*4+j+1,i*4+j+1))
+    mesh(nm,V,F,mat,root,0,True)
+disc(.062,.092,-Y-.172,BR,'collar',.032)
+bpy.ops.mesh.primitive_uv_sphere_add(radius=.063,segments=32,ring_count=16);gem=bpy.context.object;GEM=glow('gem',(1,.3,.03),3);gem.data.materials.append(GEM);gem.parent=root;gem.location=(0,-Y-.178,Lk+.03);gem.scale=(1,.35,1);bpy.ops.object.shade_smooth()
 # chains: real links along hanging curves
 def chain(P,parent,r=.05,mat=IR):
     pts=[Vector(p) for p in P];C=[]
@@ -184,28 +180,29 @@ hinge.rotation_euler=(radians(-deg),0,0)
 def area(p,to,size,e,c):
     l=D.lights.new('a','AREA');l.size=size;l.energy=e;l.color=c;o=link(D.objects.new('a',l));o.location=p;o.rotation_euler=(Vector(to)-Vector(p)).to_track_quat('-Z','Y').to_euler();return o
 area((-3.2,-3.6,4.2),(0,0,.7),1.2,420,(1,.93,.84));area((3.8,1.6,3),(0,0,.8),1.4,620,(.42,.62,1));area((-3.6,2.4,1.6),(0,0,.8),1.2,230,(1,.45,.2));area((0,-4.5,.6),(0,0,.5),3,38,(.6,.7,1))
-if deg>2:area((0,-.05,Z*.6),(0,-.3,3),1.0,95*min(1,deg/40),(1,.42,.1))
+if deg>2 or PART=='box':area((0,-.05,Z*.80),(0,-.3,3),1.0,95*(1 if PART=='box' else min(1,deg/40)),(1,.42,.1))
 w=D.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.05,.065,.11,1);w.node_tree.nodes['Background'].inputs[1].default_value=.8
-CAM={'hero':((-2.9,-6.6,2.35),(0,-.02,.7),80,.84),'front':((0,-7.4,1.5),(0,0,.74),62,.9),'low':((-2.0,-4.4,.25),(0,0,.95),38,1.0),'lock':((-.55,-2.55,1.15),(0,-Y,Lk-.08),62,1.0),'open':((-2.9,-6.6,2.35),(0,-.02,1.08),80,1.18)}[cam_name]
+CAM={'hero':((-2.9,-6.6,2.35),(0,-.02,1.05),70,1.02),'low':((-2.2,-4.6,.18),(0,0,.95),42,1.0),'front':((0,-7.4,1.5),(0,0,1.0),66,1.0),'lock':((-.5,-2.6,1.05),(0,-Y,Lk-.02),58,1.0)}[cam_name]
 c=D.cameras.new('c');c.lens=CAM[2];co=link(D.objects.new('c',c));co.location=CAM[0];co.rotation_euler=(Vector(CAM[1])-Vector(CAM[0])).to_track_quat('-Z','Y').to_euler();sc.camera=co
 r=sc.render;r.engine='CYCLES';r.resolution_x=W;r.resolution_y=int(W*CAM[3]);r.film_transparent=True;r.image_settings.file_format='PNG';r.image_settings.color_mode='RGBA';r.threads_mode='FIXED';r.threads=4;sc.view_settings.view_transform='AgX' if False else 'Standard'
 cy=sc.cycles;cy.device='CPU';cy.samples=SPP;cy.use_denoising=True;cy.max_bounces=5;cy.sample_clamp_indirect=4
 def shoot(tag):r.filepath=out+tag+'.png';bpy.ops.render.render(write_still=True)
-shoot('-lit')
+r.resolution_percentage=50;[setattr(o_,'hide_render',True) for o_ in sc.objects if o_.type=='MESH' and PART and (o_.parent is hinge)!=(PART=='lid')];shoot('-lit');r.resolution_percentage=100
 # helper pictures for the ink pass: normals and material/part ids
-cy.samples=6;cy.use_denoising=False;sc.view_settings.view_transform='Raw'
+cy.samples=4;cy.use_denoising=False;sc.view_settings.view_transform='Raw'
 m,t,N,L=nodes('nrm');o=N('ShaderNodeOutputMaterial');e=N('ShaderNodeEmission');g=N('ShaderNodeNewGeometry');v=N('ShaderNodeVectorMath',operation='MULTIPLY_ADD');v.inputs[1].default_value=(.5,.5,.5);v.inputs[2].default_value=(.5,.5,.5);L(g.outputs['Normal'],v.inputs[0]);L(v.outputs[0],e.inputs[0]);L(e.outputs[0],o.inputs['Surface'])
 for ob in list(sc.objects):
     if ob.type!='MESH':continue
     base=ob.data.materials[0]
     if base is ST: # keep the real relief of the stone, show its normal
         pass
-for mt in(ST,IR,BR,DARK):
+for mt in(ST,IR,BR,DARK,LAVA,GEM):
     tt=mt.node_tree;ou=[n for n in tt.nodes if n.type=='OUTPUT_MATERIAL'][0];e=tt.nodes.new('ShaderNodeEmission');g=tt.nodes.new('ShaderNodeNewGeometry');v=tt.nodes.new('ShaderNodeVectorMath');v.operation='MULTIPLY_ADD';v.inputs[1].default_value=(.5,.5,.5);v.inputs[2].default_value=(.5,.5,.5);tt.links.new(g.outputs['Normal'],v.inputs[0]);tt.links.new(v.outputs[0],e.inputs[0]);tt.links.new(e.outputs[0],ou.inputs['Surface'])
 shoot('-nrm')
-flat={ST:(.31,.275,.285),IR:(.40,.335,.32),BR:(.70,.47,.27),DARK:(.13,.09,.09)}
+flat={ST:(.31,.275,.285),IR:(.40,.335,.32),BR:(.56,.44,.27),DARK:(.0,.0,.30),LAVA:(1,1,.24),GEM:(1,.9,.09)}
 for mt,cn in flat.items():
     tt=mt.node_tree;ou=[n for n in tt.nodes if n.type=='OUTPUT_MATERIAL'][0];e=tt.nodes.new('ShaderNodeEmission');e.inputs[0].default_value=(*cn,1);tt.links.new(e.outputs[0],ou.inputs['Surface'])
+    if mt is ST:mi=tt.nodes.new('ShaderNodeMixRGB');mi.inputs[1].default_value=(*cn,1);mi.inputs[2].default_value=(.31,0,.86,1);tt.links.new(tt.nodes['HOT'].outputs[0],mi.inputs[0]);tt.links.new(mi.outputs[0],e.inputs[0])
 shoot('-mat')
 for mt,cn in((ST,None),(IR,None),(BR,None),(DARK,None)):
     tt=mt.node_tree;ou=[n for n in tt.nodes if n.type=='OUTPUT_MATERIAL'][0];e=tt.nodes.new('ShaderNodeEmission');oi=tt.nodes.new('ShaderNodeObjectInfo');wn=tt.nodes.new('ShaderNodeTexWhiteNoise');wn.noise_dimensions='1D';tt.links.new(oi.outputs['Random'],wn.inputs['W']);tt.links.new(wn.outputs['Color'],e.inputs[0]);tt.links.new(e.outputs[0],ou.inputs['Surface'])
