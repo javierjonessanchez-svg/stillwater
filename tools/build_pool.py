@@ -40,6 +40,7 @@ for b in books:
         for v,t in enumerate(ch,1):
             r=f'{b}.{c}.{v}'
             if b=='PSA' and v==1: t=TITLE.sub('',t)
+            if b=='JOB' and re.match(r'(4|5|8|11|15|18|20|22|25)$',str(c)): continue  # Job's friends: God says they did not speak rightly about Him (Job 42:7)
             if t and alone(t,r in seeds): cand.append((deg[r],r,t))
 cand.sort(reverse=True);quota={0:60,1:70,2:480,3:260,4:330,5:35,6:560,7:50};used=C.Counter();keep=[]
 for d,r,t in cand:

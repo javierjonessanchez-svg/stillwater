@@ -57,7 +57,7 @@ From github.com/heydamir/unslop by Damir Sokolovsky (@heydamir), CC BY 4.0. Read
 - **One colour leads.** Progress is `--accent`, solid. No teal or mint bars, no gradient from one hue to another on buttons, bars or cards. Metal on badges, frames and painted scenes are the exception: that is where colour belongs.
 - **Numbers are text colour.** No different colour for each one.
 - **Text sizes:** .8125, .875, .9375, 1, 1.0625, 1.125, 1.1875 (Scripture and h3) rem, then titles. Don't add one in between. Weights 400, 500, 600, and 700 for titles.
-- **Saga is square everywhere.** A new card or picture goes in the Saga radius list in `app.css`.
+- **Saga's shapes are open.** The owner doesn't want the square look, and doesn't want Cozy's round boxes there either (24 December 2026). Don't add to Saga's shapes until one is picked. Then one list in `app.css` holds it for every card and picture.
 - **Words:** say it once. No exclamation marks, no hype, no emoji, no capitals for labels.
 - **Where we differ on purpose:** round shapes and a small spring on small things in Cozy, the greeting on Home, Christmas lights. The owner chose these.
 - **Test:** swap the name for another app's. If the screen still fits, it needs something only Stillwater has.

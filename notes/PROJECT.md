@@ -30,7 +30,7 @@ Read `notes/interface.md` first, on either track. It has the rules, the ready-ma
 
 ## Checks
 `export NODE_PATH=$(npm root -g)`; serve `app/` on 4511 (`cd app && python3 -m http.server 4511`).
-- `node --test test/*.test.mjs`, `node test/smoke.cjs`, `node test/features.cjs`, `node test/hero.cjs`, `node test/ui.cjs`
+- `node --test test/*.test.mjs`, `node test/smoke.cjs`, `node test/features.cjs`, `node test/hero.cjs`, `node test/ui.cjs`, `node test/rest.cjs`
 - `node test/regressions.cjs`: run it alone, it is timing-sensitive under load.
 - `test/accounts.cjs` and the friends part of `hero.cjs` need a local Supabase-style stack on port 4400: Postgres 16, supabase/auth (Go build) and PostgREST behind one small gateway. `test/local-stack.sh` starts it once the two binaries are beside it.
 - Look at real screenshots at phone size before publishing. Nothing here has been tried on a real iPhone or Android phone yet, so say so.

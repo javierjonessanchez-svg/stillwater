@@ -100,8 +100,11 @@ function themeList(t){const a=[...(needOf(t)?.refs||THEMES[t]||[])].filter(valid
 const PRAYREF={Peace:'PHP.4.6',Hope:'ROM.15.13',Strength:'ISA.40.31',Love:'1JN.4.19',Forgiveness:'1JN.1.9',Wisdom:'JAS.1.5',Prayer:'PSA.145.18',Grief:'PSA.34.18',Gratitude:'1TH.5.18','Words of Jesus':'JHN.15.5'};
 /* something you liked more than a week ago comes back now and then: that's how it sticks */
 function again(c){if(c.length<6||c.length%14!==9)return;const d=today(),near=new Set(c.slice(-40).map(x=>x.ref)),l=liked().filter(k=>{const age=(Date.now()-S.likes[k][1])/864e5;return age>7&&!near.has(k)&&!(d-S.fy.seen['l:'+k]<21)}).slice(-40),k=l[Math.floor(Math.random()*l.length)],b=k&&deck.find(x=>x.key===k);return b&&{...b,key:'l:'+k,kind:'again',f:b.f.filter(f=>!f[0].startsWith('kind:')),ago:Math.round((Date.now()-S.likes[k][1])/864e5)}}
-/* once you've done your minutes, one card says so. You can carry on, or stop there. */
-function rest(c){if(!met(dayKey())||S.rested===dayKey()||c.length<2||c.at(-1).kind==='rest')return;S.rested=dayKey();save(false);return{ref:'MRK.6.31',key:'r:rest',kind:'rest',t:'And He said to them, “Come with Me privately to a solitary place, and let us rest for a while.”',topics:['Peace'],f:[],pop:0}}
+/* once you've done your minutes, one card says so. You can carry on, or stop there. It counts as shown when it is seen, not when it is queued. */
+const RESTED='stillwater-rested',restDue=()=>met(dayKey())&&localStorage.getItem(RESTED)!==dayKey();
+function nearRest(x){if(x.card?.kind==='rest')return localStorage.setItem(RESTED,dayKey());const l=fyList;if(S.mode!=='foryou'||!l||x.n<1||!restDue()||l.cards.slice(x.n+1,x.n+3).some(c=>c.kind==='rest'))return;
+  setTimeout(()=>{if(busy||cur!==x||S.mode!=='foryou'||!restDue())return;l.cards.length=Math.min(l.cards.length,x.n+2);build(x.n,true)},160)}
+function rest(c){if(!restDue()||c.length<2||c.some(x=>x.day===dayKey()))return;return{day:dayKey(),ref:'MRK.6.31',key:'r:rest',kind:'rest',t:'And He said to them, “Come with Me privately to a solitary place, and let us rest for a while.”',topics:['Peace'],f:[],pop:0}}
 let mood=rank.newMood();
 function makeList(){
   if(S.mode==='foryou')return fyList||={len:1e6,back:8,ahead:8,cards:[],at(i){while(this.cards.length<=i)this.cards.push(rest(this.cards)||again(this.cards)||rank.next(S.fy,deck,this.cards,today(),Math.random,mood));return this.cards[i]}};
@@ -233,14 +236,14 @@ function focus(x){ // the verse on screen right now: buttons act on this one
   {const l=!!S.likes[x.id]?.[0],b=$('[data-act=like]');b.setAttribute('aria-pressed',l);b.lastElementChild.textContent=l?'Liked':'Like'}
   const on=!!S.saved[x.id],b=$('[data-act=save]');b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'Saved':'Save'}
 /* A verse counts for the growth tree once it has been on screen long enough to read. Each verse counts once, and the list of them never leaves this phone.
-   Nothing counts while a private need is open. */
+   Nothing counts while a private need is open, and prayer cards and cards for a private need never count. */
 let counted=null,topicsAt=null,tallyT=0;
 const topicMap=()=>topicsAt??=get('pool.json').then(p=>{const m=new Map,add=(r,t)=>m.set(r,[...(m.get(r)||[]),t]);for(const v of p.v)for(const i of v[3])add(v[0],p.t[i]);for(const t in THEMES)for(const r of THEMES[t])add(r,t);return m}).catch(e=>{topicsAt=null;throw e});
-function tally(x){clearTimeout(tallyT);if(!x?.id||S.rpg==='off'||S.mode==='theme'&&needOf(S.theme))return;
+function tally(x){clearTimeout(tallyT);if(!x?.id||S.rpg==='off'||x.card&&(['pray','need','rest'].includes(x.card.kind)||x.card.nd)||S.mode==='theme'&&needOf(S.theme))return;
   tallyT=setTimeout(async()=>{try{const m=await topicMap();if(cur?.id!==x.id||document.hidden||!sheet.hidden)return;counted??=new Set(JSON.parse(localStorage.getItem('stillwater-counted')||'[]'));if(counted.has(x.id)||!grow1(S,x.id,m.get(x.id)||[]))return;
     counted.add(x.id);localStorage.setItem('stillwater-counted',JSON.stringify([...counted]));planCoins(S,her.today());save()}catch{}},Math.max(2500,Math.min(8000,(x.t||'').split(' ').length*170)))}
 function settle(first){
-  if(!win.length)return;const i=Math.max(0,Math.min(win.length-1,Math.round(feed.scrollTop/H))),x=win[i],moved=rested!==x.n+x.id;rested=x.n+x.id;focus(x);if(moved||first)tally(x);
+  if(!win.length)return;const i=Math.max(0,Math.min(win.length-1,Math.round(feed.scrollTop/H))),x=win[i],moved=rested!==x.n+x.id;rested=x.n+x.id;focus(x);if(moved||first){tally(x);nearRest(x)}
   win.slice(Math.max(0,i-1),i+3).forEach(addKey);
   if(moved||first){
     const last=B[x.b].ch[x.c-1];hue=x.mood?toneOf(x.mood)[0]:mix(tone(x.b)[0],[0,0,0],0);edge();
