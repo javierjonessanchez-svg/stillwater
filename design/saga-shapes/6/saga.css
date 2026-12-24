@@ -1,0 +1,81 @@
+/* Saga, "Magic hour": every page is one sky (Psalm 19:1-6). saga.js paints it, this file sets words and flat shapes in front.
+   One light on every page, the sun, and it is the main button. No boxes: a door is a bank of cloud. The tab bar is the ground. */
+@font-face{font-family:Sora;font-weight:400;font-display:swap;src:url(saga/sora-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Sora;font-weight:600;font-display:swap;src:url(saga/sora-latin-600-normal.woff2) format('woff2')}
+html[data-style=saga]{--wide:Sora,var(--sans)}
+html[data-style=saga][data-shade=dark]{--paper:#07474d;--card:#105b61;--fill:#1c6b70;--line:#2f7f82;--text:#fffaf0;--mute:#d9efe9;--accent:#ffc27a;--btn:#ffe6b5;--on:#5b1c3a;--sunny:radial-gradient(circle at 50% 42%,#fffbe9,#ffe9b4 58%,#ffcf86);--halo:255,164,98;--ground:#063c42;--seat:#ffd98f;--veil:rgba(6,60,66,.55);--edge:#07474d!important;--foot:#063c42!important}
+html[data-style=saga][data-shade=light]{--paper:#4fc3c6;--card:#a5e2de;--fill:#8ad7d4;--line:#2f9fa4;--text:#4d1030;--mute:#5f1c3e;--accent:#a81f48;--btn:#4d1030;--on:#fff;--sunny:radial-gradient(circle at 50% 42%,#fff0b0,#ffcb5c 60%,#ffa545);--halo:255,132,66;--ground:#fff8ee;--seat:#ffc95e;--veil:rgba(255,255,255,.55);--edge:#4fc3c6!important;--foot:#fff8ee!important}
+html[data-style=saga] #sheet.page:not([data-kind=day]){background:var(--paper)}
+html[data-style=saga] #sheet.page #sheetTitle{font:600 1.75rem/1.2 var(--wide);letter-spacing:-.02em}
+
+/* the page that is a sky */
+html[data-style=saga] #sheet.air{padding-top:0}
+html[data-style=saga] #sheet.air:before,html[data-style=saga] #sheet.air:after{display:none!important}
+html[data-style=saga] #sheet.air #body{position:relative;isolation:isolate;padding:calc(var(--st) + 1rem) 1.5rem calc(var(--tb) + 1.6rem);scrollbar-width:none;overflow-x:hidden}
+html[data-style=saga] .sky{position:absolute;left:0;top:0;z-index:-1;pointer-events:none}
+html[data-style=saga] #sheet.air .sheetHead{position:absolute;z-index:2;left:0;right:0;top:calc(var(--st) + .5rem);transition:opacity .16s;pointer-events:none}
+html[data-style=saga][data-shade] #sheet.air.far .sheetHead{opacity:0}
+html[data-style=saga] #sheet.air .lights,html[data-style=saga] #tabbar .hat,html[data-style=saga] #sheet.air :is(.bauble,.rime,.holly){display:none}
+
+/* Home: the verse stands on the open sky */
+html[data-style=saga] .hi{margin:0 0 1.9rem}
+html[data-style=saga] .hi h1{font:600 1.125rem/1.3 var(--wide);letter-spacing:-.01em}
+html[data-style=saga] #lamp b{font-family:var(--wide);font-weight:600}html[data-style=saga][data-shade=dark] #lamp .lp{fill:#ffd29a}html[data-style=saga][data-shade=light] #lamp .lp{fill:#7d1f45}
+html[data-style=saga] .today{height:auto;min-height:0;padding:0;margin:0 0 5.6rem;overflow:visible;border-radius:0;background:none;box-shadow:none;color:var(--text)}
+html[data-style=saga] .today>canvas{display:none}
+html[data-style=saga] .lab{font:600 .9375rem/1.4 var(--wide);opacity:1}
+html[data-style=saga] .tv{font-size:var(--tv,1.7rem)!important;font-weight:500;line-height:1.2;margin:.7rem 0 0;-webkit-line-clamp:10;text-shadow:none;letter-spacing:-.008em;text-wrap:pretty}
+html[data-style=saga] .tb{margin-top:1.1rem;text-shadow:none;align-items:center}html[data-style=saga] .tb b{font:600 1.0625rem/1.3 var(--wide)}
+/* the sun is the main button */
+html[data-style=saga] .today .go,html[data-style=saga] #jgo{display:grid;place-items:center;text-align:center;width:7.25rem;height:7.25rem;padding:0;border-radius:50%!important;background:var(--sunny);color:#5b1c3a;font:600 1.1875rem/1.2 var(--wide);letter-spacing:-.01em;box-shadow:0 0 1.6rem .3rem rgba(var(--halo),.55),0 0 5rem 1rem rgba(var(--halo),.35)}
+html[data-style=saga] .today:focus-visible{outline:none}html[data-style=saga] .today:focus-visible .go,html[data-style=saga] #jgo:focus-visible{outline:3px solid var(--text);outline-offset:4px}
+
+/* a door is a bank of cloud, edge to edge: one mark, one short label. The longer line stays for screen readers */
+html[data-style=saga] :is(.air .pane b,.air .jdoor span:not(.bdgs):not(:has(b)),.who1 span,.lvl>span:last-child,.mis>div>span:last-child,.mis+p,.jev .mute+.mute){position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-style=saga] #sheet.air .pane{background:none;box-shadow:none;border-radius:0;margin:0;padding:.5rem 0 1.5rem;min-height:6.6rem;align-items:center;gap:1.1rem}
+html[data-style=saga] .pane .pic{display:none}
+html[data-style=saga] .air .mk{flex:none;order:-1;width:2.1rem;height:2.1rem;fill:currentColor;fill-opacity:.22;stroke-width:1.6}
+html[data-style=saga] .air .pane small{font:600 1.5rem/1.25 var(--wide);letter-spacing:-.03em;color:var(--text)}
+html[data-style=saga] :is(.mtr,.xb){height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 26%,transparent)}html[data-style=saga] :is(.mtr:before,.xb i){background:var(--accent);border-radius:2px}
+html[data-style=saga] #sheet.air #body h3{font:600 1.1875rem/1.35 var(--wide);letter-spacing:-.02em}
+/* what do you need today: marks along the horizon */
+html[data-style=saga] #sheet.air #body .pane~h3{margin:6.5rem 0 1rem}
+html[data-style=saga] .air .topics{margin:0 -1.5rem 4.6rem;padding:0 1.2rem;gap:.4rem}
+html[data-style=saga] .air .topic{width:auto;min-width:5.6rem;height:5.4rem;padding:0 .3rem;background:none;border-radius:0;overflow:visible;color:var(--text);text-shadow:none;font:600 .9375rem/1.2 var(--wide);letter-spacing:-.01em;flex-direction:column;align-items:center;justify-content:flex-start;gap:.7rem;white-space:nowrap}
+html[data-style=saga] .topic canvas{display:none}
+
+/* Journey: the sun on its course */
+html[data-style=saga] .stage{height:23.6rem;min-height:0;background:none;border-radius:0;overflow:visible;isolation:auto;position:static}
+html[data-style=saga] .stage:after,html[data-style=saga] .stage>canvas,html[data-style=saga] .stand{display:none}
+html[data-style=saga] #jgo{position:absolute;left:var(--x,1.5rem);top:var(--y,10rem);margin:0;padding:0 .8rem;min-height:0}
+html[data-style=saga] .cst{right:auto;bottom:auto;width:48px;height:52px}html[data-style=saga] .cst svg:not(.mk){display:none}html[data-style=saga] .cst .mk{width:44px;height:44px;fill:var(--text);fill-opacity:1;stroke:none;animation:none}html[data-style=saga] .cst b{right:-.5rem;top:-.4rem;background:var(--seat);color:#5b1c3a}html[data-style=saga] .who1{margin:0 0 .2rem;text-align:center}html[data-style=saga] .who1 b{font:600 2.25rem/1.1 var(--wide);letter-spacing:-.04em}html[data-style=saga] .who1 span{color:var(--text);margin-top:.3rem}
+html[data-style=saga] .lvl{width:100%;justify-content:center;min-height:44px}html[data-style=saga] .lvl .xb{display:none}html[data-style=saga] .lvl b{font:600 1.0625rem/1.3 var(--wide)}html[data-style=saga] .lvl>span:last-child{color:var(--text)}
+html[data-style=saga] .jgrid{grid-template-columns:repeat(4,1fr);gap:0;margin:1.6rem -.4rem 0}
+html[data-style=saga] .jdoor{position:relative;background:none!important;border-radius:0;padding:1.2rem 0 2.6rem;min-height:7rem;text-align:center}html[data-style=saga] .jdoor>svg{width:2.1rem;height:2.1rem;margin:0 auto;color:var(--text);fill:currentColor;fill-opacity:.22;stroke-width:1.6}
+html[data-style=saga] .jdoor b{font:600 .9375rem/1.3 var(--wide);letter-spacing:-.01em;margin:.7rem 0 0}html[data-style=saga] .jdoor.jpro b{color:var(--text);font-size:1.5rem;letter-spacing:-.03em;margin:0}
+html[data-style=saga] .jdoor.jpro{min-height:6.4rem;padding:.6rem .4rem 2.4rem;text-align:left}
+html[data-style=saga] #sheet.air #body .jgrid~h3{margin-top:1rem;padding-top:1rem}
+html[data-style=saga] .mis>div{background:none;padding:.8rem 0;border-radius:0!important}
+html[data-style=saga] #sheet.air #body .row{background:none;border:0;padding-inline:0;border-radius:0}
+
+/* the ground, with the sun behind the page you are on */
+html[data-style=saga] #tabbar,html[data-style=saga][data-shade] body.paged #tabbar{left:0;right:0;bottom:0;height:calc(var(--tb) + .1rem);padding:.6rem max(.5rem,calc(50% - 14rem)) calc(var(--gap) - .1rem);border:0;border-radius:50% 50% 0 0/1.1rem 1.1rem 0 0;background:var(--ground);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style=saga][data-shade] #tabbar button{color:var(--mute);opacity:1;border-radius:14px;font-size:.6875rem}html[data-style=saga][data-shade] #tabbar button[aria-current]{color:var(--text)}
+html[data-style=saga][data-shade] #tabbar .tpill{background:none;top:.6rem;bottom:calc(var(--gap) - .1rem);left:0}
+html[data-style=saga] .tpill:before{content:'';position:absolute;left:50%;top:-.1rem;width:2rem;height:2rem;margin-left:-1rem;border-radius:50%;background:var(--seat);opacity:.95}
+html[data-style=saga] #tabbar button{gap:.3rem}html[data-style=saga] #tabbar .i{width:1.3rem;height:1.3rem}html[data-style=saga] #tabbar [aria-current] .i{color:#5b1c3a;fill-opacity:.15}
+
+/* a verse: the words have the whole upper sky */
+html[data-style=saga] .v{background:var(--sky0) 50% 100%/cover,var(--paper)!important;color:var(--text);align-items:start;padding:calc(var(--st) + 5.6rem) 1.6rem 0}
+html[data-style=saga] .v:nth-child(3n+2){background-image:var(--sky1)!important}html[data-style=saga] .v:nth-child(3n){background-image:var(--sky2)!important}
+html[data-style=saga] .v>canvas{display:none}
+html[data-style=saga] .s .in{text-align:left;text-shadow:none}html[data-style=saga] :is(.s .in,.cap):before{display:none}
+html[data-style=saga] .s .t{font-weight:500;line-height:1.2;text-wrap:pretty;font-size:calc(var(--fs)*1.1*var(--size))}
+html[data-style=saga] #top{color:var(--text);text-shadow:none;filter:none}html[data-style=saga] #top *{text-shadow:none;filter:none}html[data-style=saga] #where{font-family:var(--wide);font-weight:600;font-size:1rem}
+html[data-style=saga] .cap :is(.k span,.under){-webkit-line-clamp:2}html[data-style=saga] .cap{left:1.6rem;right:1.6rem;bottom:calc(var(--tb) + 4.1rem);text-shadow:none}html[data-style=saga] .ref{font:600 1.1875rem/1.3 var(--wide)}
+html[data-style=saga] :is(.cap .k,.cap .k b){color:var(--text);opacity:1}
+html[data-style=saga] body.fy #bar{left:.9rem;right:.9rem;bottom:calc(var(--tb) + .5rem);flex-direction:row;justify-content:space-between;filter:none}
+html[data-style=saga] body.fy #bar button{color:var(--text);min-height:48px}
+html[data-style=saga] .qz button{background:var(--veil);border:0;border-radius:16px;color:var(--text);min-height:54px;text-align:left;padding-inline:1.2rem}
+html[data-style=saga] [data-tab=journey].news:after{background:var(--accent)!important;box-shadow:0 0 0 2px var(--ground)!important}
+@media (max-width:350px){html[data-style=saga] :is(.air .topic,.jdoor b){font-size:.875rem}}

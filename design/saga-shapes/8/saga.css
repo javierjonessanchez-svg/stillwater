@@ -1,0 +1,142 @@
+/* Saga look 8: paint and poster. Loaded last.
+   One clear colour for each place. A pass of thick paint carries each word, a clean slanted cut holds each picture, big lettering lies over both.
+   Paint sits on :before, so outlines and focus rings are never cut. Masks in saga/ are plain noise. Isaiah 64:8, Psalm 96:1.
+   Lettering: Kanit, SIL Open Font License, saga/poster-OFL.txt */
+@font-face{font-family:Poster;src:url(saga/poster.woff2) format('woff2');font-weight:800;font-style:italic;font-display:swap}
+html[data-style=saga]{--bone:#fff6e8;--blk:#210a1c;--verm:#d9341a;--teal:#00808c;--sun:#ffc51f;--leaf:#1c8040;
+  --c:var(--verm);--on-c:var(--bone);--ground:#97130f;--night:#3c0508;--slab:#4a070a;--slab-t:var(--bone);
+  --grain:url(saga/paint.webp) 0 0/300px 150px;--pale:linear-gradient(#fff6e8a6 0 0),var(--grain);--stroke:url(saga/stroke.webp) 50%/100% 100% no-repeat}
+html[data-style=saga][data-place=foryou]{--c:var(--teal);--ground:#00566a;--night:#002d3a;--slab:#003643}
+html[data-style=saga][data-place=journey]{--c:var(--sun);--on-c:var(--blk);--ground:#5a1259;--night:#2c0530;--slab:#3b0a3e}
+html[data-style=saga][data-place=bible]{--c:var(--bone);--on-c:var(--blk);--ground:#0c4a63;--night:#052736;--slab:#073346}
+html[data-style=saga][data-place=friends]{--c:var(--leaf);--ground:#0a5530;--night:#042d18;--slab:#063a20}
+html[data-style=saga][data-shade=light]{--slab:#fffaf0;--slab-t:var(--blk)}
+html[data-style=saga][data-shade=light][data-place=bible]{--c:var(--teal);--on-c:var(--bone)}
+
+html[data-style=saga][data-shade=dark]{--paper:var(--ground);--card:var(--slab);--fill:color-mix(in srgb,var(--ground) 80%,#fff);--line:color-mix(in srgb,var(--ground) 72%,#fff);--text:var(--bone);--mute:#ffe3d6;--accent:var(--sun);--btn:var(--sun);--on:var(--blk)}
+html[data-style=saga][data-shade=light]{--paper:#fff6e8;--card:#fff;--fill:#f6dfcd;--line:#eccdb8;--text:var(--blk);--mute:#6a4159;--accent:#b32210;--btn:var(--c);--on:var(--on-c)}
+html[data-style=saga][data-shade=light] #sheet:is([data-kind=home],[data-kind=journey]){--paper:var(--c);--text:var(--on-c);--mute:var(--on-c)}
+html[data-style=saga] #sheet.page:after{display:none!important}
+html[data-style=saga] :is(#sheet.page,#body){overflow-x:clip}
+html[data-style=saga] #sheet.page[data-kind=home]:before{display:none}
+html[data-style=saga] #sheet:is([data-kind=home],[data-kind=journey]) #body{overflow-x:hidden}
+
+/* lettering */
+html[data-style=saga] :is(.hi h1,.bigt,.who1 b,.s .ref,.pane small,.topic span,.today .lab,.jdoor b,#jgo,.lvl b,#lamp b,#where,#sheet.page #sheetTitle,#body h3,.today .go){font-family:Poster,'Arial Black',sans-serif;font-weight:800;font-style:italic;letter-spacing:-.02em}
+html[data-style=saga] #body h3{font-size:1.9rem;line-height:1;rotate:-3deg;margin:2.4rem 0 1rem;transform-origin:0 50%}
+html[data-style=saga] #sheet.page #sheetTitle{font-size:2.6rem;line-height:1.1}
+/* said by the picture, the icon or the bar: kept for screen readers */
+html[data-style=saga] :is(.pane>div>b,.jdoor>span:not(:has(b)):not(.bdgs),.who1 span,.lvl>span:last-child,.jpro span span){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* paint */
+html[data-style=saga] :is(.pane,.today .go,.jdoor,#jgo,.today .lab,.s .ref){background:none;box-shadow:none;border-radius:4px;position:relative;isolation:isolate}
+html[data-style=saga] :is(.pane,.today .go,.jdoor,#jgo,.today .lab,.s .ref,.hi,.stage,.tpill):before,html[data-style=saga] .s .in:after{content:'';position:absolute;z-index:-1;background:var(--grain) var(--p,var(--c));-webkit-mask:var(--stroke);mask:var(--stroke);pointer-events:none}
+html[data-style=saga] :is(#gb,.jdoor):before{background:var(--pale) var(--bone)}
+/* a quiet slab: brushed above and below, still in the middle */
+html[data-style=saga] :is(.today,.s .in,.mis):before{content:'';position:absolute;z-index:-1;pointer-events:none;background:var(--slab);opacity:1;border-radius:0;--m:url(saga/top.webp) 0 0/100% 64px no-repeat,linear-gradient(#000 0 0) 0 50%/100% calc(100% - 126px) no-repeat,url(saga/end.webp) 0 100%/100% 64px no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+
+/* ---- Home ---- */
+html[data-style=saga] .hi{position:relative;isolation:isolate;z-index:2;display:block;margin:.6rem 0 -4rem;pointer-events:none}
+html[data-style=saga][data-shade=dark] .hi:before{inset:-1.4rem -7rem auto -5rem;height:8.4rem;rotate:-7deg}
+html[data-style=saga][data-shade=light] .hi:before{display:none}
+html[data-style=saga] .hi h1{display:block;line-height:.9;rotate:-5deg;transform-origin:0 100%;color:var(--bone);text-shadow:3px 4px 0 var(--night)}
+html[data-style=saga] .hi h1 span{display:block;width:max-content;white-space:pre;line-height:.92;margin-left:-.04em}
+html[data-style=saga] .hi button{pointer-events:auto}
+html[data-style=saga] #lamp{position:absolute;right:3.2rem;bottom:.6rem;color:var(--bone);text-shadow:2px 2px 0 var(--night)}
+html[data-style=saga] #lamp b{font-size:1.5rem}
+html[data-style=saga] #lamp svg *{fill:var(--sun)}html[data-style=saga] #lamp .fl{opacity:.75}
+html[data-style=saga] #me{position:absolute;right:0;bottom:.6rem}
+html[data-style=saga] :is(.rime,.bauble,.holly.orn){display:none}
+html[data-style=saga] .today{overflow:visible;height:auto;min-height:0;margin:0 -1.25rem;width:calc(100% + 2.5rem);padding:17.4rem 1.6rem 2.8rem;border-radius:0;background:none;box-shadow:none;color:var(--slab-t)}
+html[data-style=saga] .today>canvas{inset:0 0 auto;width:100%;height:20rem;object-fit:cover;object-position:50% 85%;z-index:-2;border-radius:0;clip-path:polygon(0 9%,100% 0,100% 100%,0 100%);filter:sepia(1) saturate(4) hue-rotate(-24deg) contrast(1.3) brightness(1.3)}
+html[data-style=saga] .today:before{inset:16.2rem 0 0}
+html[data-style=saga] .today .lab{--p:var(--verm);align-self:flex-start;font-size:1.75rem;line-height:1;color:var(--bone);opacity:1;rotate:-5deg;margin:-1.2rem 0 0 -.2rem;padding:.5rem .4rem}
+html[data-style=saga] .today .lab:before{inset:-.4rem -4rem -.45rem -3.4rem}
+html[data-style=saga] .tv{margin:1.2rem 0 0;text-shadow:none}
+html[data-style=saga] .tb{text-shadow:none;margin-top:1.2rem}
+html[data-style=saga] .today .go{--p:var(--sun);color:var(--blk);font-size:2rem;line-height:1;padding:.7rem 1.4rem .75rem .8rem;rotate:-3deg}
+html[data-style=saga] .today .go:before{inset:-.45rem -2.2rem -.45rem -1rem}
+html[data-style=saga][data-shade=light] .today .go{--p:var(--verm);color:var(--bone)}
+
+html[data-style=saga] .pane{min-height:8.2rem;margin:.5rem -1.25rem;width:calc(100% + 2.5rem);padding:0 1.4rem;color:var(--t);--t:var(--bone)}
+html[data-style=saga] .pane:before{inset:1.1rem 27% 1.1rem -2.4rem;rotate:-3deg}
+html[data-style=saga] .pane small{color:inherit;font-size:2.35rem;line-height:.95;rotate:-3deg;max-width:12rem}
+html[data-style=saga] #gf{--p:var(--teal)}html[data-style=saga] #gb{--p:var(--bone);--t:var(--blk)}html[data-style=saga] #gs{--p:var(--sun);--t:var(--blk)}html[data-style=saga] #gx{--p:var(--leaf)}
+html[data-style=saga] .pane .pic{position:absolute;z-index:-2;right:0;top:0;width:62%;height:100%;border-radius:0;background:none;clip-path:polygon(16% 7%,100% 0,100% 100%,0 93%)}
+html[data-style=saga] :is(.pane,.topic) canvas{border-radius:0;object-position:50% 70%;filter:contrast(1.15) saturate(1.45) brightness(1.15)}
+html[data-style=saga] :is(#gb,#gx)>div{text-align:right;display:grid;justify-items:end}
+html[data-style=saga] :is(#gb,#gx):before{inset-inline:27% -2.4rem;scale:-1 1;rotate:-3deg}
+html[data-style=saga] #gx:before{inset-block:.55rem}
+html[data-style=saga] :is(#gb,#gx) .pic{right:auto;left:0;clip-path:polygon(0 7%,100% 0,84% 100%,0 93%)}
+html[data-style=saga] .mtr{height:8px;border-radius:0;background:rgba(33,10,28,.2);rotate:-3deg;margin-top:.4rem}html[data-style=saga] .mtr:before{border-radius:0;background:var(--verm)}
+html[data-style=saga] .topics{gap:.1rem;padding-block:.3rem 1rem}
+html[data-style=saga] .topic{width:9.6rem;height:11rem;border-radius:4px;overflow:visible;background:none;isolation:isolate}
+html[data-style=saga] .topic canvas{clip-path:polygon(14% 0,100% 0,86% 100%,0 100%)}
+html[data-style=saga] .topic span{font-size:1.5rem;line-height:1;color:var(--bone);rotate:-4deg;text-shadow:2px 3px 0 var(--night)}
+
+/* ---- A verse ---- */
+html[data-style=saga] .s{align-items:start;padding-top:calc(var(--st) + 6rem);padding-bottom:calc(var(--tb) + 9.5rem)}
+html[data-style=saga] .s>canvas{filter:contrast(1.12) saturate(1.3)}
+html[data-style=saga] .s .in{text-align:left;text-shadow:none;color:var(--slab-t)}
+html[data-style=saga] .s .in:before{inset:1.8rem -7rem -4rem}
+html[data-style=saga] .s .in:after{z-index:-2;inset:auto -7rem -6.8rem -5rem;height:8.5rem;rotate:-5deg}
+html[data-style=saga] .s:not([data-pt]) .in:before{top:-3.9rem}
+html[data-style=saga][data-shade=light] .pips i{background:#210a1c55}html[data-style=saga][data-shade=light] .pips .on{background:var(--blk)}
+html[data-style=saga] .tall .t{padding-right:2.9rem}
+@media (max-height:700px){html[data-style=saga] .s{padding-top:calc(var(--st) + 4rem);padding-bottom:calc(var(--tb) + 11.6rem)}}
+html[data-style=saga] .cap .ref{font-size:1.6rem}
+html[data-style=saga] :is(.qz button,.nx){border-radius:0;clip-path:polygon(.8rem 0,100% 0,calc(100% - .8rem) 100%,0 100%);background:var(--teal);color:var(--bone);font-weight:700}
+html[data-style=saga] :is(.qz button,.nx):focus-visible{outline-offset:-5px;outline-color:var(--bone)}
+html[data-style=saga] .qz .yes{background:var(--sun);color:var(--blk)}
+html[data-style=saga] body:not(.fy) #bar{bottom:calc(var(--tb) + 1.4rem)}
+html[data-style=saga] .s .t{text-wrap:pretty}
+html[data-style=saga] .s .ref{display:flex;width:max-content;white-space:nowrap;line-height:1;color:var(--bone);rotate:-5deg;transform-origin:0 100%;margin:0 0 1.5rem -.3rem;padding:.12em 0;text-shadow:3px 4px 0 var(--night)}
+html[data-style=saga] .s .ref:before{inset:-.12em -1.3em -.14em -1.2em}
+html[data-style=saga][data-shade=light][data-place=bible] .s .ref{--p:var(--teal)}
+html[data-style=saga] .ref .i{width:.42em;height:.42em;margin-left:.1em;stroke-width:4;opacity:1}
+html[data-style=saga] #where{font-size:1.35rem}
+html[data-style=saga] .s .cap{bottom:calc(var(--tb) + 1.7rem)}html[data-style=saga] .s .cap:before{opacity:.9}
+html[data-style=saga] body.fy #bar{filter:drop-shadow(0 1px 3px var(--night)) drop-shadow(0 0 7px var(--night))}
+
+/* ---- Tabs: one wide pass of paint along the foot, a dab of the place's own colour under the tab you are on ---- */
+html[data-style=saga] body #tabbar{left:0;right:0;bottom:0;height:calc(var(--tb) + .1rem);padding:.25rem max(.6rem,calc(50% - 15rem)) var(--gap);border-radius:0;background:none!important;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate}
+html[data-style=saga] #tabbar:before{content:'';position:absolute;z-index:-1;inset:-1.9rem 0 0;background:var(--night);--m:url(saga/top.webp) 0 0/100% 46px no-repeat,linear-gradient(#000 0 0) 0 100%/100% calc(100% - 45px) no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+html[data-style=saga] body #tabbar button{color:var(--bone)!important;opacity:1;border-radius:4px;font-size:.75rem;font-weight:500}
+html[data-style=saga] body #tabbar button[aria-current]{color:var(--on-c)!important;font-weight:700}
+html[data-style=saga] body .tpill{border-radius:0;background:none!important;top:.1rem;bottom:calc(var(--gap) - .2rem)}
+html[data-style=saga] .tpill:before{inset:-.2rem -1.1rem -.2rem -.8rem;rotate:-4deg}
+html[data-style=saga] #tabbar .hat{transform:translate(var(--hx),0)!important}
+
+/* ---- Journey ---- */
+html[data-style=saga] #sheet[data-kind=journey] .sheetHead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+html[data-style=saga] #hpg{position:relative}
+html[data-style=saga] .bigt{position:relative;z-index:2;display:block;width:max-content;line-height:.95;rotate:-6deg;transform-origin:0 100%;margin:1.6rem 0 -3.4rem -.4rem;color:var(--blk);pointer-events:none}
+html[data-style=saga] .stage{height:27rem;margin:0 -1.25rem;overflow:visible;border-radius:0;background:none}
+html[data-style=saga] .stage canvas{z-index:-2;object-position:50% 100%;clip-path:polygon(0 11%,100% 0,100% 89%,0 100%);filter:contrast(1.15) saturate(1.3) brightness(1.1)}
+html[data-style=saga] .stage:before{inset:-6rem -5rem auto -5rem;height:11.4rem;rotate:-7deg}
+html[data-style=saga] .stage:after{inset:0;z-index:-1;clip-path:polygon(0 11%,100% 0,100% 89%,0 100%);background:linear-gradient(#5b1fa8,#e0356a 75%,#7a1070);mix-blend-mode:soft-light;opacity:.85}
+html[data-style=saga] .stand{display:none}
+html[data-style=saga][data-shade=light] .stage:before{background:var(--pale) var(--bone)}
+html[data-style=saga] .cst{bottom:17%}
+html[data-style=saga] .who1{position:relative;z-index:2;text-align:left;margin:-4.4rem 0 1rem;rotate:-5deg;transform-origin:0 100%}
+html[data-style=saga] .who1 b{width:max-content;line-height:.95;color:var(--bone);text-shadow:4px 5px 0 var(--night)}
+html[data-style=saga] .lvl{width:100%}html[data-style=saga] .lvl b{font-size:1.8rem;line-height:1}
+html[data-style=saga] .xb{height:28px;border-radius:0;background:var(--night);--m:url(saga/dry.webp) 50%/108% 130%;-webkit-mask:var(--m);mask:var(--m)}
+html[data-style=saga] .xb i{border-radius:0;background:var(--sun)}
+html[data-style=saga][data-shade=light] .stage~* .xb i,html[data-style=saga][data-shade=light] .mis .xb i{background:var(--verm)}html[data-style=saga][data-shade=light] .xb{background:#ffe9a8}
+html[data-style=saga] #jgo{color:var(--blk);font-size:2.3rem;line-height:1;min-height:5.6rem;margin:1rem 0 0;rotate:-3deg}
+html[data-style=saga] #jgo:before{inset:-.3rem -4rem -.3rem -2.8rem}
+html[data-style=saga][data-shade=light] #jgo{--p:var(--verm);color:var(--bone)}
+html[data-style=saga] .jgrid{display:block;margin:1.6rem 0 0}
+html[data-style=saga] .jdoor:not(.jpro){--p:var(--bone);display:flex;align-items:center;gap:.7rem;width:max-content;min-height:5.3rem;padding:0 1.2rem 0 .3rem;color:var(--blk);rotate:-4deg}
+html[data-style=saga] .jdoor svg.i{width:2.7rem;height:2.7rem;stroke-width:2.2;color:var(--blk)}
+html[data-style=saga] .jdoor:not(.jpro) b{font-size:3.3rem;line-height:1;margin:0}
+html[data-style=saga] .jdoor:not(.jpro):before{inset:.1rem -3.6rem .1rem -2.6rem}
+html[data-style=saga] .jdoor:nth-child(even):not(.jpro){flex-direction:row-reverse;margin-left:auto;padding:0 .3rem 0 1.2rem}
+html[data-style=saga] .jdoor:nth-child(even):not(.jpro):before{scale:-1 1}
+html[data-style=saga] .jpro:before{display:none}
+html[data-style=saga] .jpro b{font-size:2.2rem;color:var(--text)}html[data-style=saga] .jpro{margin-top:.6rem}
+html[data-style=saga] .mis{position:relative;isolation:isolate;margin:0 -1.25rem;padding:2rem 1.25rem 1.6rem;color:var(--slab-t)}
+html[data-style=saga] .mis:before{inset:-1rem 0}
+html[data-style=saga] .mis>div,html[data-style=saga] .mis>div:is(:first-child,:last-child){background:none;border-radius:0;padding:.6rem 0}
+html[data-style=saga] .mis .xb{height:20px}html[data-style=saga] .mis span:last-child{color:inherit}

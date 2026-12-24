@@ -1,0 +1,85 @@
+/* Saga look 10: the world is the menu. Psalm 119:105. Loaded last. */
+@font-face{font-family:'Place';src:url(saga/names.woff2) format('woff2');font-weight:800;font-display:swap}
+html[data-style=saga]{--name:'Place',var(--sans)}
+html[data-style=saga][data-shade=dark]{--paper:#073b34;--card:#0d4c42;--text:#fffdf0;--mute:#bfe3cc;--line:#1a6555;--fill:#125a4d;--accent:#ffd64f;--btn:#ffd64f;--on:#06342d;--leaf:#02201d}
+html[data-style=saga][data-shade=light]{--paper:#e6f6dc;--card:#fbfff2;--text:#063f35;--mute:#24614f;--line:#b9dfb8;--fill:#cdeac6;--accent:#0b6b55;--btn:#ffcf3d;--on:#063f35;--leaf:#0b5a49}
+/* the world */
+html[data-style=saga] #sheet:is([data-kind=home],[data-tab=journey]) #body:is(:has(#today),:has(.jgrid)){padding-inline:0;isolation:isolate;overflow-x:hidden}
+html[data-style=saga] #body:is(:has(#today),:has(.jgrid))>:is(.hi,h3,p,.row,.plan),html[data-style=saga] #body .mis,html[data-style=saga] #body:has(.jgrid) :is(.who1,.lvl,h3,#jgo,.row,p){margin-inline:1.35rem}
+html[data-style=saga] .scn{position:absolute;z-index:-3;pointer-events:none;opacity:0;transition:opacity .28s}html[data-style=saga] .scn.on{opacity:1}
+html[data-style=saga] .way{position:absolute;z-index:-2;left:0;top:0;pointer-events:none;overflow:hidden}
+.way g path{fill:#ffd64f;opacity:.055}.way g .w4{opacity:.12}.way g .w5{fill:#ffe38c;opacity:.6}.way g .w6{fill:#fffbe2;opacity:.85}
+html[data-shade=light] .way g path{fill:#fffbe0;opacity:.13}html[data-shade=light] .way g .w4{fill:#fff0a0;opacity:.5}html[data-shade=light] .way g .w5{fill:#ffdf6a;opacity:1}html[data-shade=light] .way g .w6{fill:#fffdf0;opacity:1}
+html[data-style=saga] .near{position:absolute;pointer-events:none;fill:var(--leaf);overflow:visible;z-index:-1;stroke:color-mix(in srgb,var(--leaf) 65%,#5fd0a0);stroke-width:.8}.near .st{fill:none;stroke:var(--leaf);stroke-width:3}
+html:not([data-style=saga]) :is(.way,.near,.scn,#lookout){display:none}
+html[data-style=saga] :is(.bauble,.rime,.holly){display:none}
+html[data-style=saga] .lights canvas{filter:sepia(1) saturate(4) hue-rotate(4deg) brightness(1.15)}
+
+/* Home: the verse is the sky, and the path starts under it */
+html[data-style=saga] .hi h1{font:800 1.5rem/1.1 var(--name);letter-spacing:-.03em}
+html[data-style=saga] .today{height:auto;min-height:0;margin:0;padding:.4rem 1.35rem 226px;border-radius:0;background:none;box-shadow:none;overflow:visible;isolation:auto;color:var(--text);justify-content:flex-start;outline-offset:-4px}
+html[data-style=saga] .today:active{scale:none}
+html[data-style=saga] .today>canvas:not(.scn){display:none}
+html[data-style=saga] .today>.scn{inset:auto;left:-6%;width:112%;height:590px;bottom:-96px}
+html[data-style=saga] .lab{font-size:1rem;opacity:1;color:var(--accent)}
+html[data-style=saga] .tv{margin:.5rem 0 0;font-size:1.65rem!important;line-height:1.24;text-shadow:none}
+html[data-style=saga] .tb{margin-top:1rem;text-shadow:none}
+/* a stop on the path: a light with its sign in it, and one name. The path runs from light to light */
+html[data-style=saga] :is(.pane,.jdoor)>svg.i,html[data-style=saga] .today .go:after,html[data-style=saga] #jgo:before,html[data-style=saga] .cst{box-sizing:border-box;flex:none;width:60px;height:60px;padding:16px;border-radius:50%;background-color:#ffd64f;color:#06342d;stroke-width:2.1}
+html[data-style=saga] .today .go{display:flex;align-items:center;gap:.8rem;padding:0;border-radius:0;background:none;color:var(--text);font:800 1.6rem/1 var(--name);letter-spacing:-.02em}
+html[data-style=saga] .today .go:after,html[data-style=saga] #jgo:before{content:'';background:#ffd64f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306342d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6'/%3E%3C/svg%3E") 50%/28px no-repeat}
+html[data-style=saga] #jgo{display:flex;align-items:center;gap:.9rem;width:max-content;min-height:60px;margin:1.2rem 1.35rem 0;padding:0 .6rem 0 0;border-radius:30px;background:none;color:var(--text);font:800 1.6rem/1.05 var(--name);letter-spacing:-.02em;text-align:left;box-shadow:none}
+/* a place: name and light in the mist, the scene under it. The whole scene is the button */
+html[data-style=saga] :is(.pane,.jdoor){display:flex;align-items:center;justify-content:flex-start;gap:.9rem;align-content:flex-start;width:100%;height:330px;min-height:0;margin:0;padding:20px 1.35rem 250px;border-radius:0;background:none!important;box-shadow:none;position:relative;text-align:left;color:var(--text);outline-offset:-6px}
+html[data-style=saga] .rt:is(.pane,.jdoor){flex-direction:row-reverse}
+html[data-style=saga] .pane:active{scale:none}html[data-style=saga] :is(.pane,.jdoor)>:is(svg.i,div,b,span){transition:scale .32s var(--back)}html[data-style=saga] .pane:active>:is(svg.i,div){scale:.94}
+html[data-style=saga] .pic,html[data-style=saga] .pane .mtr{display:none}
+html[data-style=saga] .pane>div{flex:none;max-width:calc(100% - 74px)}html[data-style=saga] #body #gx small{font-size:2rem}
+html[data-style=saga] .pane small,html[data-style=saga] .jdoor b{display:block;margin:0;font:800 2.3rem/1.02 var(--name);letter-spacing:-.035em;color:var(--text)}html[data-style=saga] .rt small{text-align:right}
+html[data-style=saga] :is(.pane b,.jdoor>span:not(.jpro>*),.jpro>span>span,.jpro .bdgs,.who1>span,#body .lvl>span:last-child,#body .stage~p.mute,#body .mis+p,#body .jev .mute+.mute,.s .cap .k b){position:absolute!important;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-style=saga] :is(.pane,.jdoor)>.scn{left:-10%;width:120%;top:26px;height:400px}
+html[data-style=saga] :is(.pane,.jdoor)>.near{width:215px;bottom:-74px}
+html[data-style=saga] .lf>.near{right:-46px;transform:rotate(196deg)}html[data-style=saga] .rt>.near{left:-46px;transform:rotate(-18deg)}
+
+/* Journey */
+html[data-style=saga] #body .jgrid{display:block;margin:0}
+html[data-style=saga] #sheet[data-tab=journey] .sheetHead{position:relative;z-index:3}
+html[data-style=saga] #sheet[data-tab=journey] .sheetHead:after{content:'';position:absolute;left:0;right:0;top:100%;height:1.8rem;background:linear-gradient(var(--paper),transparent);pointer-events:none}
+html[data-style=saga] #sheet.page #sheetTitle{font:800 1.9rem/1.1 var(--name);letter-spacing:-.035em}
+html[data-style=saga] #body:has(.stage){position:relative}
+html[data-style=saga] #body .stage{position:absolute;left:0;right:0;top:0;height:560px;min-height:0;border-radius:0;overflow:visible;background:none;isolation:auto}html[data-style=saga] .stage:after,html[data-style=saga] .stage>canvas:not(.scn),html[data-style=saga] .stand{display:none}
+html[data-style=saga] .stage>.scn{inset:auto;left:-10%;width:120%;bottom:-70px;height:650px}
+html[data-style=saga] #body .stage~.jgrid{margin-top:280px}
+html[data-style=saga] .who1{text-align:left;padding-top:1rem}html[data-style=saga] .who1 b{font:800 2.3rem/1.02 var(--name);letter-spacing:-.035em}
+html[data-style=saga] #body button.lvl{width:min(15rem,calc(100% - 2.7rem))}
+html[data-style=saga] .cst{position:absolute;z-index:1;left:auto;right:auto;left:58%;bottom:150px;background:#fffdf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306342d' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11V9c0-2.500 1.500-4 4-4h8c2.500 0 4 1.500 4 4v2M4 11h16v8H4ZM12 10v4'/%3E%3C/svg%3E") 50%/28px no-repeat}html[data-style=saga] .cst>svg{display:none}html[data-style=saga] .cst>b{right:-6px;top:-6px;background:#ff5d5d;color:#2a0505}
+html[data-style=saga] .mis,html[data-style=saga] .mis>div{background:none!important;border-radius:0!important}html[data-style=saga] .mis>div{padding:.8rem 0;border-bottom:1px solid var(--line)}
+html[data-style=saga] .xb{height:6px!important;border-radius:0;clip-path:polygon(0 0,100% 35%,100% 65%,0 100%)}html[data-style=saga] .xb i{border-radius:0}
+html[data-style=saga] #body h3{font:800 1.6rem/1.1 var(--name)}
+
+/* the last stretch: one long view, walked sideways */
+html[data-style=saga] #body .topics{gap:0;margin:0;padding:0 .6rem .4rem;scroll-padding:.6rem}
+html[data-style=saga] #body .topic{width:10.5rem;height:12.4rem;margin-right:-1.2rem;padding:0 1.6rem;border-radius:0;background:none;overflow:visible;isolation:auto;color:var(--text);text-shadow:none;font:800 1.2rem/1.1 var(--name);letter-spacing:-.02em;justify-content:center;text-align:center;align-items:flex-start;padding-top:10.4rem}
+html[data-style=saga] #body .topic canvas:not(.scn){display:none}
+html[data-style=saga] #body .topic .scn{inset:0 0 auto;width:100%;height:11.4rem;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+html[data-style=saga] #body :is(.pane,.jgrid)+h3,html[data-style=saga] #body .pane+.row+h3{margin-top:5.6rem}
+html[data-style=saga] #body:has(.jgrid) .row{width:auto}
+
+/* verses */
+html[data-style=saga] .s:before{content:'';position:absolute;z-index:1;inset:0;pointer-events:none;background:#12907a;mix-blend-mode:color;opacity:.2}
+html[data-style=saga] .s{--near:#02211e!important}html[data-style=saga] .s:after{content:'';position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(#063c34cc,#0a5a4a26 34%,#0a4a3e00 60%,#02211ed9)}
+html[data-style=saga][data-shade=light] .s:after{background:linear-gradient(#063c3499,#0a5a4a1a 40%,#0a4a3e0d 60%,#02211ed9)}
+html[data-style=saga] .s>:is(.in,.cap){z-index:2}html[data-style=saga] .s .in{text-align:left}html[data-style=saga] .s .t{text-wrap:pretty}
+html[data-style=saga] .cap .ref{min-height:44px;font:800 1.3rem/1.1 var(--name);letter-spacing:-.02em}html[data-style=saga] .cap .k{display:none}
+#lookout{position:fixed;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .2s}html[data-style=saga] body.fy:not(.paged) #lookout:not(.off){opacity:1}
+#lookout .near{z-index:0;fill:#021d1a;stroke:#1f7d63}#lookout .near .st{stroke:#021d1a}
+#lookout .near:nth-child(1){width:215px;left:-62px;top:22px;transform:rotate(26deg)}#lookout .near:nth-child(2){width:180px;right:-70px;top:52px;transform:rotate(166deg)}#lookout .near:nth-child(3){width:150px;left:-66px;top:-26px;transform:rotate(12deg)}
+
+/* the tab bar is the ground you stand on */
+html[data-style=saga] #tabbar{left:0;right:0;bottom:0;height:calc(var(--tb) + .5rem);padding:16px max(.6rem,calc(50% - 14rem)) calc(var(--gap) - .1rem);border-radius:0!important;border:0;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;color:#d5f2dd!important}
+html[data-style=saga] #tabbar:before{content:'';position:absolute;z-index:-1;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 84' preserveAspectRatio='none'%3E%3Cpath d='M0 9C60-2 120 16 200 15S330-3 390 7V84H0Z' fill='%2302211e'/%3E%3C/svg%3E") 0 0/100% 100%}
+html[data-style=saga] #tabbar button{border-radius:0;opacity:1;color:#d5f2dd!important}html[data-style=saga] #tabbar button[aria-current]{color:#ffd64f!important}
+html[data-style=saga] .tpill{display:block;top:14px;bottom:6px;border-radius:0;background:radial-gradient(closest-side,#ffd64f55,transparent)!important}
+html[data-style=saga] #lamp .lp{fill:#ffd64f}html[data-style=saga][data-shade=light] #lamp .lp{fill:#0b6b55}
+html[data-style=saga] #body .stage{pointer-events:none}html[data-style=saga] .cst{pointer-events:auto}
+html[data-style=saga] #body :is(.today,.pane,.jdoor,.stage){overflow-x:clip;overflow-y:visible}

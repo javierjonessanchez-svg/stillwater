@@ -1,0 +1,98 @@
+/* Saga look 13, The Quiet Master. "Whatever is true, noble, lovely" (Philippians 4:8). Loaded last. Colours come from saga.js, by the day. */
+@font-face{font-family:Mona;src:url(saga/mona-sans.woff2) format('woff2');font-weight:200 900;font-display:swap}
+html[data-style=saga]{--sans:Mona,-apple-system,system-ui,sans-serif;--sun:#ffe9c0;--rimc:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.1) 34%,rgba(255,255,255,.05));--far:0 1px 2px rgba(0,0,0,.22),0 14px 26px -10px color-mix(in srgb,var(--shade,#111) 80%,transparent);--high:0 2px 4px rgba(0,0,0,.25),0 26px 44px -14px var(--shade,#111)}
+html[data-style=saga][data-shade=light]{--rimc:linear-gradient(#fff,rgba(255,255,255,.5) 40%,rgba(0,0,0,.05));--far:0 1px 2px rgba(60,30,30,.1),0 14px 26px -12px color-mix(in srgb,var(--shade,#555) 50%,transparent);--high:0 1px 3px rgba(60,30,30,.14),0 26px 44px -16px color-mix(in srgb,var(--shade,#555) 75%,transparent)}
+html[data-style=saga] :is(.lights,.bauble,.rime,.holly,.hat){display:none}
+
+/* one surface, any size: ::before is the body, ::after the hair of light. Both follow the continuous curve; the shadow stays outside the cut */
+html[data-style=saga] :is(.pane,.jdoor,.slab,.mis,.jev,.topic,.go,.btn.main,.nx,#bar button){position:relative}html[data-style=saga] :is(.pane,.jdoor,.slab,.mis,.jev,.topic,.go,.btn.main,.cst,.nx,#tabbar,#bar button){isolation:isolate;background:none;border:0}
+html[data-style=saga] :is(.pane,.jdoor,.slab,.mis,.jev,.topic,.go,.btn.main,.cst,.nx,#tabbar,#bar button):is(*,#a):before{content:'';display:block;position:absolute;inset:0;z-index:-2;margin:0;width:auto;height:auto;border-radius:0;background:var(--sf,linear-gradient(var(--lift),var(--card) 60%));clip-path:var(--sq)}
+html[data-style=saga] :is(.pane,.jdoor,.slab,.mis,.jev,.topic,.go,.btn.main,.cst,.nx,#tabbar,#bar button):is(*,#a):after{content:'';position:absolute;inset:0;z-index:2;background:var(--rimc);clip-path:var(--rim,inset(50%));pointer-events:none}
+/* sizes of corner: the bigger the surface, the longer the curve */
+html[data-style=saga] :is(.mis,.slab):is(*,#a#b){border-radius:26px}html[data-style=saga] :is(.jdoor,.jev):is(*,#a#b){border-radius:22px}html[data-style=saga] .jdoor.jdoor[data-j=tree]:is(*,#a#b){border-radius:30px}html[data-style=saga] .btn.main:is(*,#a#b){border-radius:18px}html[data-style=saga] :is(.go,.nx):is(*,#a#b){border-radius:16px}html[data-style=saga] .tpill:is(*,#a#b){border-radius:18px}
+html[data-style=saga] :focus-visible{outline-offset:3px}
+
+/* Home: a tall picture, then an uneven mosaic that rides over its lower edge */
+html[data-style=saga] #sheet.page:is([data-kind=home],[data-kind=journey]){padding-top:0}
+html[data-style=saga] #sheet.page[data-kind=home] #body{position:relative;padding-top:0;display:grid;grid-template-columns:repeat(12,1fr);gap:.8rem;align-content:start;max-width:34rem}
+html[data-style=saga] #sheet[data-kind=home] #body>*{grid-column:1/-1;margin:0;min-width:0}html[data-style=saga] #hst:empty{display:none}
+html[data-style=saga] #sheet[data-kind=home] #body>.hi{position:absolute;z-index:4;left:0;right:-.2rem;top:calc(var(--st) + .8rem);margin:0;color:#fff;gap:.4rem;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+html[data-style=saga] .hi h1{font:650 1.1875rem/1.2 var(--sans);letter-spacing:-.015em}html[data-style=saga] #lamp{font-weight:700}html[data-style=saga] #lamp .fl{fill:#fff}html[data-style=saga] #me circle{stroke:rgba(255,255,255,.4)}html[data-style=saga] #me #goalArc{stroke:var(--sun)}
+html[data-style=saga] #sheet[data-kind=home] #body>.today{margin:0 -1.25rem;width:auto;height:max(84vh,38rem);max-height:46rem;padding:0 1.25rem 3.4rem;border-radius:0;box-shadow:none;background:var(--dusk);overflow:hidden}
+html[data-style=saga] #sheet.page[data-kind=home]:before{display:none}
+html[data-style=saga] .today>canvas:is(*,.live){border-radius:0;inset:auto;left:0;top:var(--cy,0);height:var(--ch,100%)}html[data-style=saga] .today>canvas:not(.fg){-webkit-mask:linear-gradient(#000 66%,transparent 92%);mask:linear-gradient(#000 66%,transparent 92%)}html[data-style=saga] .today>canvas.fg{z-index:1;opacity:1;transition:none}
+html[data-style=saga] .today:not([data-set]) .lab{opacity:0}
+html[data-style=saga] .today .lab{position:absolute;z-index:0;left:1.15rem;width:min-content;font:800 4rem/.86 var(--sans);letter-spacing:-.055em;color:#fff;opacity:1;text-shadow:0 6px 30px rgba(0,0,0,.28)}
+html[data-style=saga] .today .tv{position:relative;z-index:2;margin:auto 0 0;line-height:1.25;text-shadow:0 1px 12px rgba(0,0,0,.5);text-wrap:pretty}
+html[data-style=saga] .today .tb{position:relative;z-index:2;margin-top:1.1rem}html[data-style=saga] .tb b{font:700 1.0625rem/1.2 var(--sans);letter-spacing:-.015em}
+html[data-style=saga] :is(.go,.nx){--sf:linear-gradient(#fff,var(--sun) 70%);border-radius:15px;padding:.85rem 1.7rem;font:750 1.0625rem/1.2 var(--sans);letter-spacing:-.015em;color:var(--dusk);box-shadow:0 14px 26px -10px rgba(0,0,0,.65)}
+
+html[data-style=saga] #sheet[data-kind=home] .pane{min-height:0;height:auto;padding:1rem;box-shadow:var(--far);align-items:flex-end;z-index:1}
+html[data-style=saga] .pane small{font-size:.9375rem;font-weight:500}html[data-style=saga] .pane b{font:750 1.1875rem/1.16 var(--sans);letter-spacing:-.03em;margin:.15rem 0 0}
+html[data-style=saga] #body .pane .pic,html[data-style=saga] .jdoor .pic{position:absolute;inset:0;z-index:-1;width:auto;height:auto;border-radius:0;background:none;clip-path:var(--sq)}
+html[data-style=saga] :is(.pane,.jdoor) .pic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* words on a picture stand in its own dusk */
+html[data-style=saga] :is(#gf,#gx,.jdoor.seen){color:#fff;--mute:#fff}html[data-style=saga] :is(#gf,#gx,.jdoor.seen) .pic:after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--dusk) 72%,transparent) 80%)}
+html[data-style=saga] #body>#gf.pane{grid-column:1/8;grid-row:2/4;min-height:20.5rem;border-radius:30px;margin-top:-2.2rem;box-shadow:var(--high)}html[data-style=saga] #gf b{font-size:1.75rem;line-height:1.02;letter-spacing:-.045em;font-weight:800;margin-top:.3rem}
+html[data-style=saga] #body>:is(#gb,#gs).pane{grid-column:8/-1;border-radius:22px;flex-direction:column;align-items:stretch;justify-content:flex-end;padding:5.6rem .9rem .95rem}
+html[data-style=saga] #body>#gb.pane{grid-row:2;margin-top:-.7rem}
+html[data-style=saga] #body :is(#gb,#gs) .pic{bottom:auto;height:7.6rem;-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}
+html[data-style=saga] :is(#gb,#gs)>div{flex:none}html[data-style=saga] :is(#gb,#gs) b{font-size:1.0625rem}
+html[data-style=saga] #body>#gx.pane{border-radius:30px;min-height:11.5rem;padding:1.15rem 1.2rem;box-shadow:var(--high)}html[data-style=saga] #gx b{font-size:1.5rem;letter-spacing:-.04em;line-height:1.06}html[data-style=saga] #gx .pic canvas{object-position:50% 70%}
+html[data-style=saga] .mtr{width:100%;height:4px}
+html[data-style=saga] #sheet.page #body>h3,html[data-style=saga] #hpg>h3{font:800 1.75rem/1.05 var(--sans);letter-spacing:-.045em;margin:1.7rem 0 .3rem}
+html[data-style=saga] #sheet[data-kind=home] #body>.topics{margin:0 -1.25rem;padding-bottom:1.6rem;gap:.7rem}
+html[data-style=saga] .topic{width:7.4rem;height:9.6rem;border-radius:20px;padding:.85rem .9rem;font:750 1.0625rem/1.1 var(--sans);letter-spacing:-.025em;box-shadow:var(--far);overflow:visible}html[data-style=saga] .topic:nth-child(3n+1){width:10.2rem}
+html[data-style=saga] .topic canvas{border-radius:0;clip-path:var(--sq);object-fit:cover}
+
+/* Journey: the place itself, a name, and a raised slab */
+html[data-style=saga] #sheet[data-kind=journey]:has(#hpg)>.sheetHead{position:absolute;z-index:3;top:calc(var(--st) + .5rem);left:0;right:0;pointer-events:none;transition:opacity .2s}html[data-style=saga] #sheet[data-kind=journey].gone1>.sheetHead{opacity:0}
+html[data-style=saga] #sheet.page[data-kind=journey] #sheetTitle{font:650 1.1875rem/1.2 var(--sans);letter-spacing:-.015em;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.6)}
+html[data-style=saga] #sheet.page[data-kind=journey]:has(.stage) #body{padding-top:0}
+html[data-style=saga] #hpg>.stage{height:max(64vh,27rem);max-height:36rem;margin:0 -1.25rem;border-radius:0;background:var(--shade)}html[data-style=saga] .stage>.stand{display:none}
+html[data-style=saga] .stage canvas{object-position:50% 100%;filter:saturate(1.5) brightness(1.42);transform:scale(1.14);transform-origin:50% 100%}
+html[data-style=saga] .stage:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--lift),var(--accent));mix-blend-mode:soft-light;opacity:.75}
+html[data-style=saga] .stage:after{inset:45% 0 0;background:linear-gradient(transparent,color-mix(in srgb,var(--dusk) 92%,transparent) 88%)}
+html[data-style=saga] .who1{position:relative;z-index:1;text-align:left;margin:-9.4rem 0 0;height:7.6rem;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;pointer-events:none}
+html[data-style=saga] .who1 b{font:800 clamp(3.4rem,21vw,5.4rem)/.9 var(--sans);letter-spacing:-.06em;overflow-wrap:anywhere}html[data-style=saga] .who1 span{color:#fff;font:600 1.125rem/1.3 var(--sans);letter-spacing:-.01em;margin-top:.35rem}
+html[data-style=saga] .slab{z-index:2;margin:1.1rem -.45rem 0;padding:.6rem 1.05rem 1.05rem;border-radius:26px;box-shadow:var(--high)}html[data-style=saga] .slab>.btn{margin:.35rem 0 0}
+html[data-style=saga] .btn.main{--sf:linear-gradient(color-mix(in srgb,var(--btn) 82%,#fff),var(--btn) 70%);color:var(--on);min-height:54px;border-radius:17px;font:750 1.0625rem/1.2 var(--sans);letter-spacing:-.015em;box-shadow:var(--far)}
+html[data-style=saga] .xb{height:6px;border-radius:3px}html[data-style=saga] .xb i{border-radius:3px}html[data-style=saga] .lvl b{font-weight:750;letter-spacing:-.02em}
+html[data-style=saga] .cst{position:absolute;right:1.25rem;bottom:3.4rem;width:58px;height:58px;display:grid;place-items:center;border-radius:19px;color:var(--text);box-shadow:var(--high)}html[data-style=saga] .cst svg:not(.i){display:none}html[data-style=saga] .cst .i{width:1.75rem;height:1.75rem}
+html[data-style=saga] .cst b{right:-.4rem;top:-.45rem;z-index:3;background:var(--sun);color:var(--dusk);border-radius:9px;font-family:var(--sans)}
+html[data-style=saga] .jgrid{grid-template-columns:5fr 7fr;gap:.8rem;margin-top:.8rem}
+html[data-style=saga] .jdoor{border-radius:22px;padding:1rem;box-shadow:var(--far);display:flex;flex-direction:column;justify-content:flex-end;min-height:7.6rem}html[data-style=saga] .jdoor>.i{margin-bottom:auto}
+html[data-style=saga] .jdoor b{font:750 1.1875rem/1.15 var(--sans);letter-spacing:-.03em}
+html[data-style=saga] .jdoor[data-j=tree]{grid-column:1/-1;min-height:13rem;border-radius:30px;padding:1.2rem;box-shadow:var(--high)}html[data-style=saga] .jdoor[data-j=story]{grid-column:2;grid-row:2/4;border-radius:28px;padding:1.1rem}
+html[data-style=saga] .jdoor.seen>.i{display:none}html[data-style=saga] .jdoor.seen b{font-size:2rem;font-weight:800;letter-spacing:-.05em;line-height:1}html[data-style=saga] .jdoor.seen>span:not(.pic){font-weight:500;font-size:1rem}html[data-style=saga] .jdoor[data-j=tree] canvas{object-position:50% 62%}
+html[data-style=saga] .jdoor.jpro{flex-direction:row;align-items:center;justify-content:space-between;min-height:0}
+html[data-style=saga] .jdoor .bdg{background:var(--fill);color:var(--accent);box-shadow:none;border-radius:15px}
+html[data-style=saga] .mis{padding:.4rem 1.15rem;border-radius:26px;box-shadow:var(--far);margin-top:.8rem}html[data-style=saga] .mis>div:is(*,#a){background:none;padding:.9rem 0;border-radius:0}html[data-style=saga] .mis .xb{height:4px}html[data-style=saga] .mis b{font-weight:650;letter-spacing:-.015em}
+html[data-style=saga] #body .jev{border-radius:22px;margin:.8rem 0 0;padding:1rem 1.1rem;box-shadow:var(--far)}
+
+/* a verse: large, at the left, with its reference under it. The picture keeps the rest */
+html[data-style=saga] .fy #top{padding-left:1.35rem}html[data-style=saga] .fy #where{padding-left:0}html[data-style=saga] .fy #where{font:650 1.1875rem/1.2 var(--sans);letter-spacing:-.015em;position:static;transform:none;margin:0 auto 0 0}
+html[data-style=saga] .v.s{align-content:start;align-items:start;padding:calc(var(--st) + 5.6rem) 1.35rem calc(var(--tb) + 9.4rem)}
+html[data-style=saga] .s .in{text-align:left;margin:0}html[data-style=saga] .s .t{line-height:1.2;text-wrap:pretty}html[data-style=saga] .k-verse .t{font-size:calc(var(--fs)*1.1*var(--size));letter-spacing:-.012em}
+html[data-style=saga] .s .in:before{inset:-6rem -3rem -7rem;background:linear-gradient(100deg,var(--near),transparent 96%);-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent);opacity:.62}
+html[data-style=saga] .s .cap{position:relative;left:auto;right:auto;bottom:auto;margin-top:1rem}html[data-style=saga] .cap:before{display:none}
+html[data-style=saga] .ref{font:750 1.25rem/1.2 var(--sans);letter-spacing:-.03em}html[data-style=saga] .tale>div{justify-items:start;padding:0}html[data-style=saga] .pips{justify-content:flex-start}
+html[data-style=saga] .fy #bar{left:1rem;right:1rem;bottom:calc(var(--tb) + .7rem);flex-direction:row;gap:.55rem;max-width:26rem;margin:0 auto;filter:none}
+html[data-style=saga] .fy #bar button{--sf:color-mix(in srgb,var(--foot) 62%,rgba(255,255,255,.16));flex:none;width:56px;min-width:0;min-height:54px;height:54px;border-radius:18px;box-shadow:0 14px 24px -10px rgba(0,0,0,.55)}html[data-style=saga] .fy #bar .i{width:1.6rem;height:1.6rem}
+html[data-style=saga] .fy #bar [data-act=study]{--sf:linear-gradient(#fff,var(--sun) 80%);color:var(--dusk);flex:1;flex-direction:row;gap:.55rem}html[data-style=saga] .fy #bar [data-act=study] span{position:static;width:auto;height:auto;clip-path:none;font:750 1.0625rem/1.2 var(--sans);letter-spacing:-.015em}
+
+/* the tabs */
+html[data-style=saga] #tabbar{position:fixed;height:62px;border-radius:24px;box-shadow:0 18px 30px -10px rgba(0,0,0,.55);--sf:color-mix(in srgb,var(--foot) 86%,#fff 8%)}html[data-style=saga] body.paged #tabbar{--sf:linear-gradient(var(--lift),var(--card))}
+html[data-style=saga] #tabbar button{border-radius:18px;font-weight:600;font-size:.75rem;letter-spacing:-.01em}html[data-style=saga][data-shade] body.paged #tabbar button{color:var(--mute)}html[data-style=saga][data-shade] body.paged #tabbar button[aria-current]{color:var(--accent)}
+html[data-style=saga][data-shade] .tpill.tpill{z-index:-1;border-radius:19px;background:rgba(255,255,255,.14);clip-path:var(--sq)}html[data-style=saga][data-shade] body.paged .tpill{background:var(--fill)}
+html[data-style=saga] #sheet.page:not([data-kind=day]):after{height:calc(var(--tb)*.72)}
+html[data-style=saga] [data-tab=journey].news:not([aria-current]):after{background:var(--sun);box-shadow:none;top:8px;border-radius:4px}
+html[data-style=saga] .lvl{font-variant-numeric:normal}
+/* one short label each: the picture or icon says the rest. The longer line stays for screen readers */
+html[data-style=saga] :is(#sheet[data-kind=home] .pane b,.jdoor>span:not(.pic,.bdgs):not(:has(b)),.jpro>span:first-child>span,.who1 span,.lvl>span:last-child,.jev .mute+.mute,.mis~p.small):is(*,#a#b){position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-style=saga] #sheet[data-kind=home] .pane small{color:inherit;font:750 1.1875rem/1.1 var(--sans);letter-spacing:-.03em}html[data-style=saga] #sheet[data-kind=home] #gf small{font-size:2.35rem;font-weight:800;letter-spacing:-.055em;line-height:.95}html[data-style=saga] #sheet[data-kind=home] #gx small{font-size:1.75rem;font-weight:800;letter-spacing:-.05em}
+html[data-style=saga] .jdoor:not(.seen)>.i{width:2.5rem;height:2.5rem;stroke-width:1.6}
+html[data-style=saga] :is(.pane,.jdoor) .pic canvas,html[data-style=saga] .topic canvas{filter:saturate(1.45) brightness(1.24)}html[data-style=saga] .today>canvas:is(*,.live){filter:saturate(1.45) brightness(1.13)}html[data-style=saga] .s>canvas{filter:saturate(1.5)}html[data-style=saga] #gb .pic canvas{filter:saturate(1.6) brightness(1.6)}
+html[data-style=saga] .jpro b{color:var(--text)}
+html[data-style=saga] .today :is(.lab,.tv){transition:none!important}
+@media (max-width:350px){html[data-style=saga] .fy #bar{gap:.4rem}html[data-style=saga] .fy #bar button{width:48px}html[data-style=saga] .hi h1{font-size:1.0625rem}}
