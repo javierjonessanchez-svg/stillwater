@@ -30,7 +30,10 @@ Read `notes/interface.md` first, on either track. It has the rules, the ready-ma
 
 ## Checks
 `export NODE_PATH=$(npm root -g)`; serve `app/` on 4511 (`cd app && python3 -m http.server 4511`).
-- `node --test test/*.test.mjs`, `node test/smoke.cjs`, `node test/features.cjs`, `node test/hero.cjs`, `node test/ui.cjs`, `node test/rest.cjs`
+- `node --test test/*.test.mjs`, `node test/smoke.cjs`, `node test/features.cjs`, `node test/hero.cjs`, `node test/ui.cjs`, `node test/rest.cjs`, `node test/sitting.cjs`
 - `node test/regressions.cjs`: run it alone, it is timing-sensitive under load.
 - `test/accounts.cjs` and the friends part of `hero.cjs` need a local Supabase-style stack on port 4400: Postgres 16, supabase/auth (Go build) and PostgREST behind one small gateway. `test/local-stack.sh` starts it once the two binaries are beside it.
 - Look at real screenshots at phone size before publishing. Nothing here has been tried on a real iPhone or Android phone yet, so say so.
+
+## Passing work to the PC
+The owner works from the cloud until they can sit at their PC. **After every piece of work:** update `notes/for-the-pc.md`, run `python3 tools/handover.py <folder with private extras> <out.zip>`, and send the owner the zip. It fits over their `Stillwater-EVERYTHING` folder (made by the RPG chat) and only writes to `6-app-chat/` and `docs/app-main/`. The zip is private: never commit it.

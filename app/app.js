@@ -17,6 +17,7 @@ import {studies} from './studies.js';
 import {NEEDS,AGES,SEXES,HELP,suggest,readFor,linksOf} from './needs.js';
 import {social,enabled} from './social.js';
 import {heroes} from './hero/hero.js';
+import * as keep from './keep.js';
 import {add as grow1,plan as planCoins,cleanVir,cleanDue} from './hero/road.js';
 import {cleanGot,cleanLoot,cleanAv} from './hero/game.js';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -27,7 +28,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const VERS=[['bsb','Berean Standard','Modern and clear, 2022'],['web','World English','Modern, close to the wording'],['kjv','King James','1611, the classic'],['asv','American Standard','1901, formal'],['ylt','Young’s Literal','1898, word for word']];
 /* ---------- saved state (this device only) ---------- */
 const KEY='stillwater';
-const DEFAULTS={name:'',goal:15,tr:'bsb',size:1,look:'colour',style:'cozy',shade:'phone',keys:true,voice:true,mode:'foryou',theme:'Peace',pos:'JHN.1.1',tpos:0,saved:{},gone:{},notes:{},noteAt:{},hl:{},likes:{},fy:null,v:2,at:0,plan:null,read:{},days:{},day:{},done:{},ser:{},sound:false,music:'hymns',noise:'stream',deco:true,motion:true,about:{age:'',sex:'',needs:[],set:false},st:{},prac:{},got:{},loot:{},av:{},rpg:'',lvl:0,rate:1,friends:{},week:5,pact:'',started:false};
+const DEFAULTS={name:'',goal:15,tr:'bsb',size:1,look:'colour',style:'cozy',shade:'phone',keys:true,voice:true,mode:'foryou',theme:'Peace',pos:'JHN.1.1',tpos:0,saved:{},gone:{},notes:{},noteAt:{},hl:{},likes:{},mem:{},fy:null,v:2,at:0,plan:null,read:{},days:{},day:{},done:{},ser:{},sound:false,music:'hymns',noise:'stream',deco:true,motion:true,about:{age:'',sex:'',needs:[],set:false},st:{},prac:{},got:{},loot:{},av:{},rpg:'',lvl:0,rate:1,friends:{},week:5,pact:'',started:false};
 const REF=/^[1-3A-Z]{3}\.\d{1,3}\.\d{1,3}$/,isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o),str=(v,n)=>typeof v==='string'?v.slice(0,n):'',num=(v,hi,d=0)=>Number.isFinite(+v)?Math.max(0,Math.min(hi,+v)):d;
 /* anything read back from storage, a backup or the account is checked before it is used */
 export function clean(d){
@@ -39,7 +40,7 @@ export function clean(d){
   if(!Object.hasOwn(THEMES,o.theme)&&!(/^need:/.test(o.theme)&&Object.hasOwn(NEEDS,o.theme.slice(5))))o.theme='Peace';if(!REF.test(o.pos))o.pos='JHN.1.1';
   const map=(src,key,val)=>{const m={};if(isObj(src))for(const k of Object.keys(src))if(key.test(k)){const v=val(src[k]);if(v!==undefined)m[k]=v}return m},time=v=>num(v,1e14)||undefined,DAY=/^\d{4}-\d\d-\d\d$/;
   for(const k of['saved','gone','noteAt'])o[k]=map(d[k],REF,time);
-  o.prac=map(d.prac,/^\d{1,2}$/,()=>1);o.got=cleanGot(d.got);o.loot=cleanLoot(d.loot);o.av=cleanAv(d.av);o.rpg=['on','off'].includes(d.rpg)?d.rpg:'';o.lvl=Math.floor(num(d.lvl,999));o.vir=cleanVir(d.vir);o.due=cleanDue(d.due);
+  o.prac=map(d.prac,/^\d{1,2}$/,()=>1);o.got=cleanGot(d.got);o.loot=cleanLoot(d.loot);o.av=cleanAv(d.av);o.rpg=['on','off'].includes(d.rpg)?d.rpg:'';o.lvl=Math.floor(num(d.lvl,999));o.vir=cleanVir(d.vir);o.due=cleanDue(d.due);o.mem=keep.cleanMem(d.mem);
   o.notes=map(d.notes,REF,v=>str(v,20000)||undefined);o.hl=map(d.hl,REF,v=>Array.isArray(v)&&[0,1,2,3,4].includes(v[0])?[v[0],num(v[1],1e14)]:undefined);
   o.likes=map(d.likes,REF,v=>Array.isArray(v)?[v[0]?1:0,num(v[1],1e14)]:undefined);
   {const f=isObj(d.fy)?d.fy:{};o.fy={w:map(f.w,/^(topic|part|book|kind|author|len):[\w ]{1,24}$/,v=>Number.isFinite(v)?Math.max(-2,Math.min(2,v)):undefined),n:Math.floor(num(f.n,1e7)),seen:map(f.seen,/^([a-z]:)?[\w.]{2,18}$/,v=>num(v,1e6)||undefined),at:num(f.at,1e14)}}
@@ -98,16 +99,30 @@ const needOf=t=>t?.startsWith('need:')?NEEDS[t.slice(5)]:null;
 function themeList(t){const a=[...(needOf(t)?.refs||THEMES[t]||[])].filter(valid),r=rng([...dayKey()+t].reduce((n,c)=>(n*31+c.charCodeAt(0))%2147483646,7)+1);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 /* the verses each topic's short prayer sits on */
 const PRAYREF={Peace:'PHP.4.6',Hope:'ROM.15.13',Strength:'ISA.40.31',Love:'1JN.4.19',Forgiveness:'1JN.1.9',Wisdom:'JAS.1.5',Prayer:'PSA.145.18',Grief:'PSA.34.18',Gratitude:'1TH.5.18','Words of Jesus':'JHN.15.5'};
-/* something you liked more than a week ago comes back now and then: that's how it sticks */
-function again(c){if(c.length<6||c.length%14!==9)return;const d=today(),near=new Set(c.slice(-40).map(x=>x.ref)),l=liked().filter(k=>{const age=(Date.now()-S.likes[k][1])/864e5;return age>7&&!near.has(k)&&!(d-S.fy.seen['l:'+k]<21)}).slice(-40),k=l[Math.floor(Math.random()*l.length)],b=k&&deck.find(x=>x.key===k);return b&&{...b,key:'l:'+k,kind:'again',f:b.f.filter(f=>!f[0].startsWith('kind:')),ago:Math.round((Date.now()-S.likes[k][1])/864e5)}}
-/* once you've done your minutes, one card says so. You can carry on, or stop there. It counts as shown when it is seen, not when it is queued. */
+/* the third and the eighth card of a sitting: a verse you liked or saved, to remember. Never more than two, and never a count of what is waiting. */
+const lastRest=c=>c.findLastIndex(x=>x.kind==='rest');
+function again(c){if(![2,7].includes(c.length-1-lastRest(c)))return;const kept={};for(const k of Object.keys(S.saved))if(valid(k))kept[k]=S.saved[k];for(const k of liked())kept[k]=Math.max(kept[k]||0,S.likes[k][1]);
+  const k=keep.pick(S.mem,kept,today(),new Set(c.slice(-40).map(x=>x.ref)));if(!k)return;const b=deck.find(x=>x.key===k)||deck.find(x=>x.ref===k);
+  return{ref:k,t:b?.t||'',topics:b?.topics||[],nd:b?.nd,key:'l:'+k,kind:'again',f:[],pop:0}}
+/* now and then a verse shows the lines after it, fading, and leads into its chapter */
+const onward=(c,b)=>b.kind==='verse'&&!b.nd&&(c.length-1-lastRest(c))%6===4&&B[parse(b.ref).b].ch[parse(b.ref).c-1]-parse(b.ref).v>=3?{...b,kind:'on'}:b;
+/* the end of a sitting: after twelve cards, or as soon as today's minutes are done. It counts as shown when it is seen, not when it is queued. */
 const RESTED='stillwater-rested',restDue=()=>met(dayKey())&&localStorage.getItem(RESTED)!==dayKey();
-function nearRest(x){if(x.card?.kind==='rest')return localStorage.setItem(RESTED,dayKey());const l=fyList;if(S.mode!=='foryou'||!l||x.n<1||!restDue()||l.cards.slice(x.n+1,x.n+3).some(c=>c.kind==='rest'))return;
+let sat=[]; // the cards seen in this sitting
+function nearRest(x){if(S.mode!=='foryou'||!x.card)return;const l=fyList;
+  if(x.card.kind==='rest'){if(met(dayKey()))localStorage.setItem(RESTED,dayKey());sat=[];return}
+  if(!sat.includes(x))sat.push(x);if(x.card.kind==='again'&&!x.card.said&&!x.card.put){x.card.put=true;keep.later(S.mem,x.id,today());save(false)}
+  ending();if(!l||x.n<1||!restDue()||l.cards.slice(x.n+1,x.n+3).some(c=>c.kind==='rest'))return;
   setTimeout(()=>{if(busy||cur!==x||S.mode!=='foryou'||!restDue())return;l.cards.length=Math.min(l.cards.length,x.n+2);build(x.n,true)},160)}
-function rest(c){if(!restDue()||c.length<2||c.some(x=>x.day===dayKey()))return;return{day:dayKey(),ref:'MRK.6.31',key:'r:rest',kind:'rest',t:'And He said to them, “Come with Me privately to a solitary place, and let us rest for a while.”',topics:['Peace'],f:[],pop:0}}
+function rest(c){const l=lastRest(c);if(!(c.length-1-l>=keep.SITTING||restDue()&&c.length>1&&l<=(cur?.n??-1)))return;return{ref:'MRK.6.31',key:'r:rest'+c.length,kind:'rest',t:'And He said to them, “Come with Me privately to a solitary place, and let us rest for a while.”',topics:['Peace'],f:[],pop:0}}
+/* just before it comes into view, the last card gets the verse of this sitting */
+function ending(){const x=win.find(y=>y.n===cur?.n+1);if(x?.card?.kind!=='rest')return;const v=keep.take(sat.map(y=>({y,ref:y.id,t:y.t,kind:y.card.kind,had:y.card.said==='had',kept:!!(S.likes[y.id]?.[0]&&S.likes[y.id][1]>opened||S.saved[y.id]>opened)})))?.y;
+  if(v){Object.assign(x,parse(v.id),{id:v.id,t:v.t,tr:v.tr});Object.assign(x.card,{ref:v.id,t:v.card.t||v.t,nd:v.card.nd})}
+  x.el.dataset.id=x.id;x.inn.innerHTML=special(x.card,x);x.el.querySelector('.ref').firstChild.data=human(x.id);wire(x,x.card);x.fits=null;x.inn.style.removeProperty('zoom');fitCard(x)}
+const opened=Date.now();
 let mood=rank.newMood();
 function makeList(){
-  if(S.mode==='foryou')return fyList||={len:1e6,back:8,ahead:8,cards:[],at(i){while(this.cards.length<=i)this.cards.push(rest(this.cards)||again(this.cards)||rank.next(S.fy,deck,this.cards,today(),Math.random,mood));return this.cards[i]}};
+  if(S.mode==='foryou')return fyList||={len:1e6,back:8,ahead:8,cards:[],at(i){while(this.cards.length<=i)this.cards.push(rest(this.cards)||again(this.cards)||onward(this.cards,rank.next(S.fy,deck,this.cards,today(),Math.random,mood)));return this.cards[i]}};
   if(S.mode==='theme'){const a=themeList(S.theme);return{len:a.length,at:i=>parse(a[i])}}
   if(S.mode==='saved'){const a=Object.keys(S.saved).filter(valid).sort((x,y)=>S.saved[y]-S.saved[x]);if(a.length)return{len:a.length,at:i=>parse(a[i])};S.mode='order'}
   return{len:total,at:fromGlobal}}
@@ -116,7 +131,8 @@ function look(l,i){const m=l.looks||=[],need=S.mode==='theme'?[needOf(S.theme)?.
   for(let j=0;j<=i;j++){const c=l.cards?.[j],key=c?c.key:idOf(l.at(j));if(m[j]?.key===key)continue;m.length=j;m.push({key,...lookOf(c?c.ref+c.kind:key+'',c?c.topics:need,m)})}return{mood:m[i].mood,place:m[i].place}}
 async function item(i){
   if(list.cards){const card=list.at(i),o=parse(card.ref);let t=card.t,tr='BSB';if(S.tr!=='bsb')try{const y=(await text(o.b,S.tr))[o.c-1][o.v-1];if(y){t=y;tr=S.tr.toUpperCase()}}catch{}
-    return{...o,n:i,id:card.ref,t,tr,card,...look(list,i)}}
+    if(!t)t=(await text(o.b,'bsb'))[o.c-1]?.[o.v-1]||'';const more=card.kind==='on'?(await text(o.b).catch(()=>[]))[o.c-1]?.slice(o.v):0;
+    return{...o,more,n:i,id:card.ref,t,tr,card,...look(list,i)}}
   const o=list.at(i),d=await text(o.b);if(S.mode!=='order')Object.assign(o,look(list,i));return{...o,n:i,id:idOf(o),t:d[o.c-1]?.[o.v-1]||'',head:['kjv','web'].includes(S.tr)&&o.b==='PSA'&&o.v===1?(await get('psalm_titles.json').catch(()=>({})))[o.c]:''}}
 const SIZES=[[45,2.65],[90,2.25],[140,1.95],[200,1.7],[280,1.5],[380,1.32],[1e9,1.16]];
 function slide(x){
@@ -132,21 +148,22 @@ function card(x){
   const c=x.card||{kind:'verse',topics:[]},el=document.createElement('article'),p=toneOf(x.mood),w=c.w,main=c.kind==='quote'?`“${c.q}”`:x.t;el.className='v s k-'+c.kind;el.dataset.id=x.id;
   el.style.setProperty('--near',p[5]);el.style.background=`linear-gradient(${p[0]},${p[1]} 38%,${p[2]} 66%,${p[5]} 66.5%)`;
   const size=SIZES.find(s=>main.length<=s[0])[1]*.96;
-  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="in">${special(c)??(w?`<p class="gk" lang="${w[0][0]==='H'?'he':'el'}">${esc(w[1])}</p><p class="say">${esc(w[2])}</p><p class="t" style="--fs:1.7rem">${esc(w[3])}</p><p class="def1">${esc(w[4].replace(/[;,:]\s*(abstractly|figuratively|literally|specially|by implication|concretely|generally|properly)\W*$/i,'').replace(/[\s.;,:]+$/,''))}.</p>`:`<p class="t" style="--fs:${size}rem"><span${S.hl[x.id]?.[0]&&c.kind==='verse'?` class="hl${S.hl[x.id][0]}"`:''}>${esc(main)}</span></p>${c.kind==='quote'?`<p class="say">${esc(AUTHORS[c.a]?.[0]||'')}</p>`:''}`)}</div>
-  <div class="cap"><button class="ref">${esc(human(x.id))}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>${['verse','story','again','rest'].includes(c.kind)?'':`<p class="under">${esc(x.t)}</p>`}</div>`;
+  el.innerHTML=`<canvas aria-hidden="true"></canvas><div class="in">${special(c,x)??(w?`<p class="gk" lang="${w[0][0]==='H'?'he':'el'}">${esc(w[1])}</p><p class="say">${esc(w[2])}</p><p class="t" style="--fs:1.7rem">${esc(w[3])}</p><p class="def1">${esc(w[4].replace(/[;,:]\s*(abstractly|figuratively|literally|specially|by implication|concretely|generally|properly)\W*$/i,'').replace(/[\s.;,:]+$/,''))}.</p>`:`<p class="t" style="--fs:${size}rem"><span${S.hl[x.id]?.[0]&&c.kind==='verse'?` class="hl${S.hl[x.id][0]}"`:''}>${esc(main)}</span></p>${c.kind==='quote'?`<p class="say">${esc(AUTHORS[c.a]?.[0]||'')}</p>`:''}`)}</div>
+  <div class="cap"><button class="ref">${esc(human(x.id))}<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>${['verse','story','again','rest','on'].includes(c.kind)?'':`<p class="under">${esc(x.t)}</p>`}</div>`;
   el.querySelector('.ref').onclick=e=>{e.stopPropagation();react(x,'context');goTo(x.id,facing(x))};
   x.el=el;x.inn=el.querySelector('.in');x.painted=false;wire(x,c);return el}
 const fs1=(t,k=1)=>SIZES.find(s=>t.length<=s[0])[1]*k;
 /* cards that aren't a plain verse. Returns nothing for the kinds card() already draws. */
-function special(c){
+function special(c,x){
   if(c.kind==='story')return`<div class="tale" tabindex="0" aria-label="A story in ${c.beats.length+1} parts. Swipe sideways.">${[c.hook,...c.beats].map((b,i)=>`<div><p class="t" style="--fs:${i?1.42:fs1(b,.92)}rem">${esc(b)}</p>${i?'':`<button class="nx">Read the story</button>`}</div>`).join('')}</div><div class="pips" aria-hidden="true">${'<i></i>'.repeat(c.beats.length+1)}</div>`;
   if(c.kind==='quiz')return`<p class="t" style="--fs:${fs1(c.quiz.q,.86)}rem">${esc(c.quiz.q)}</p><div class="qz">${shuffle(c.quiz.o,c.key).map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><p class="qn" role="status"></p>`;
   if(c.kind==='plain')return`<p class="lead">In plain words</p><p class="t pl" style="--fs:1.36rem">${esc(c.plain)}</p>`;
   if(c.kind==='pray')return`<p class="lead">A short prayer</p><p class="t pl" style="--fs:1.5rem">${esc(c.pray)}</p><button class="nx am">Amen</button>`;
   if(c.kind==='need')return`<p class="lead">${esc(c.need.name)}</p><p class="t pl" style="--fs:1.3rem">${esc(c.need.word)}</p><button class="nx">Go deeper</button>`;
   if(c.kind==='sermon')return`<p class="lead">Charles Spurgeon preached on this</p><p class="t" style="--fs:1.9rem">${esc(c.sermon.h)}</p><p class="def1">${esc(c.sermon.s)}</p><button class="nx">Listen, about ${c.sermon.min} minutes</button>`;
-  if(c.kind==='again')return`<p class="lead">You liked this ${c.ago<14?'last week':c.ago<60?`${Math.round(c.ago/7)} weeks ago`:`${Math.round(c.ago/30)} months ago`}</p><p class="t" style="--fs:${fs1(c.t,.96)}rem"><span>${esc(c.t)}</span></p>`;
-  if(c.kind==='rest'){const n=streak();return`<p class="t" style="--fs:2.1rem">That’s today done.</p><p class="def1">${n>1?`${n} days in a row. `:''}This is a good place to stop and take something with you. There’s more below if you’d like it.</p><button class="nx">Finish for today</button>`}}
+  if(c.kind==='on'&&x.more?.length>2){const n=Math.max(1,Math.round(x.more.join(' ').split(' ').length/200));return`<p class="t" style="--fs:${fs1(x.t,.86)}rem"><span>${esc(x.t)}</span></p><p class="more" aria-hidden="true">${esc(x.more.slice(0,3).join(' ').slice(0,230))}</p><button class="nx">Read on, ${n} minute${n===1?'':'s'}</button>`}
+  if(c.kind==='again')return`<p class="lead">Remember this?</p><p class="t" style="--fs:${fs1(x.t,.96)}rem" role="status"><span>${esc(c.said||c.open?x.t:keep.opening(x.t))}</span></p>${c.said?`<p class="def1">${c.line}</p>`:c.open?'<div class="two2"><button class="nx" data-h="1">Had it</button><button class="nx soft" data-h="0">Not yet</button></div>':'<button class="nx">Show the rest</button>'}`;
+  if(c.kind==='rest'){const n=streak(),d=met(dayKey());return`<p class="lead">${d?`That’s today done.${n>1?` ${n} days in a row.`:''}`:'A good place to stop'}</p><p class="t" style="--fs:${fs1(x.t,.82)}rem"><span>${esc(x.t)}</span></p><button class="nx">Done</button><div class="two2"><button class="txt2" data-r="ch">Read the chapter</button><button class="txt2" data-r="on">A few more</button></div>`}}
 const shuffle=(a,k)=>{const r=rng([...k].reduce((n,c)=>(n*31+c.charCodeAt(0))%2147483646,7)+1);return a.map(x=>[r(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])};
 function wire(x,c){const on=(q,f)=>x.el.querySelectorAll(q).forEach(b=>b.onclick=e=>{e.stopPropagation();f(b)});
   if(c.kind==='story'){const t=x.el.querySelector('.tale'),pp=[...x.el.querySelectorAll('.pips i')],go=()=>{const i=Math.round(t.scrollLeft/t.clientWidth);pp.forEach((p,j)=>p.classList.toggle('on',j<=i));if(i===pp.length-1&&!c.done){c.done=true;her.earn('y:'+c.key.slice(2).toLowerCase(),t.lastElementChild);react(x,'finish')}};t.onscroll=go;go();
@@ -156,9 +173,12 @@ function wire(x,c){const on=(q,f)=>x.el.querySelectorAll(q).forEach(b=>b.onclick
   if(c.kind==='pray')on('.nx',b=>{b.textContent='Amen ✓';b.disabled=true;navigator.vibrate?.(12);react(x,'finish');setTimeout(()=>cur===x&&step(1),700)});
   if(c.kind==='need')on('.nx',()=>{react(x,'study');openNeed(c.need.id)});
   if(c.kind==='sermon')on('.nx',()=>{react(x,'finish');srm.play(c.sermon.id,c.sermon.i)});
-  if(c.kind==='rest')on('.nx',()=>openTab('home'))}
+  if(c.kind==='on')on('.nx',()=>{react(x,'context');goTo(x.id)});
+  if(c.kind==='again'){const draw=()=>{x.inn.innerHTML=special(c,x);x.fits=null;x.inn.style.removeProperty('zoom');fitCard(x);wire(x,c)};if(!c.open)on('.nx',()=>{c.open=true;draw();x.inn.querySelector('.nx').focus({preventScroll:true})});
+    else on('[data-h]',b=>{const had=b.dataset.h==='1',n=keep.answer(S.mem,x.id,had,today());c.said=had?'had':'not';c.line=`${had?'Good.':'That’s fine.'} It comes back ${keep.when(n)}.`;x.reacted=true;save(false);navigator.vibrate?.(12);draw()})}
+  if(c.kind==='rest'){on('.nx',()=>openTab('home'));on('[data-r]',b=>b.dataset.r==='on'?step(1):goTo(x.id,facing(x)))}}
 let painting=0;
-function fitCard(x){if(!x?.mood||x.fits===x.el||!x.el?.isConnected)return;x.fits=x.el;const s=getComputedStyle(x.el),room=x.el.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom);let z=1;while(x.inn.offsetHeight>room&&z>.5){z-=.05;x.inn.style.setProperty('zoom',z)}} // long verses shrink until they clear the buttons
+function fitCard(x){if(!x?.mood||x.fits===x.el||!x.el?.isConnected)return;x.fits=x.el;const s=getComputedStyle(x.el),room=x.el.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom);const v=['again','on','rest'].includes(x.card?.kind)&&x.inn.querySelector('.t');if(v){v.style.removeProperty('font-size');let f=parseFloat(getComputedStyle(v).fontSize);while(x.inn.offsetHeight>room&&f>17){f-=1;v.style.fontSize=f+'px'}if(x.inn.offsetHeight>room)x.inn.querySelector('.more')?.remove()}/* buttons keep their size: only the words shrink */let z=1;while(x.inn.offsetHeight>room&&z>.5){z-=.05;x.inn.style.setProperty('zoom',z)}} // long verses shrink until they clear the buttons
 /* one scene moves at a time: the card you've stopped on, or today's card on Home */
 function alive(){let c=null;if(sheet.hidden){const x=win[Math.max(0,Math.min(win.length-1,Math.round(feed.scrollTop/H)))];if(x?.painted)c=x.el.firstChild}else if(stack.at(-1)?.[2]==='home')c=$('#today')?.firstChild;else if(stack.at(-1)?.[2]==='day')c=$('.dbg');live(c)}
 function paintNear(i){clearTimeout(painting);win.forEach((x,j)=>{if(x.painted&&Math.abs(j-i)>4){x.painted=false;const c=x.el.firstChild;c.classList.remove('on');c.width=c.height=0;c.scene=null}});
@@ -178,7 +198,7 @@ let skips=0;function trim(x,d){skips=d<=-.3?skips+1:0;if(skips>=2&&fyList&&fyLis
 const pause=()=>left||=performance.now(),resume=()=>{if(left){away+=performance.now()-left;left=0}};
 /* a small press and a ring that fades: it worked */
 function pulse(b){if(calm.matches||!b?.offsetWidth)return;b.querySelector('.i').animate([{transform:'scale(1)'},{transform:'scale(.78)',offset:.22},{transform:'scale(1.2)',offset:.55},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});const r=document.createElement('i');r.className='ring';b.append(r);r.animate([{transform:'scale(.55)',opacity:.7},{transform:'scale(1.25)',opacity:0}],{duration:460,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}).finished.then(()=>r.remove(),()=>r.remove())}
-function toggleLike(px,py){const x=cur,on=!S.likes[x.id]?.[0];S.likes[x.id]=[on?1:0,Date.now()];save();react(x,'like',on);focus(x);if(on){navigator.vibrate?.(12);burst(px,py);pulse($('[data-act=like]'))}}
+function toggleLike(px,py){const x=cur,on=!S.likes[x.id]?.[0];S.likes[x.id]=[on?1:0,Date.now()];save();react(x,'like',on);if(x.card)ending();focus(x);if(on){navigator.vibrate?.(12);burst(px,py);pulse($('[data-act=like]'))}}
 function burst(px=innerWidth/2,py=innerHeight*.4){if(calm.matches)return;const h=document.createElement('div');h.className='heart';if(dressed)deco.flurry(px,py);h.style.left=px+'px';h.style.top=py+'px';h.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 20S3.5 15.2 3.5 9.2A4.7 4.7 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.700C20.500 15.200 12 20 12 20Z"/></svg>';document.body.append(h);setTimeout(()=>h.remove(),900)}
 async function addKey(x){
   if(x.mood){if(x.keyed||!S.keys)return;x.keyed=true;const c=x.card;if(c&&c.kind!=='verse')return;const k=c?(c.q&&[c.a,c.q]):(await keysOf(x.b))[x.c]?.[x.v];if(!k||!x.el)return;
@@ -286,7 +306,7 @@ function speak(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();save(false);stop()}else if(sheet.hidden)resume()});
 
 /* ---------- save, share ---------- */
-function toggleSave(x,y){const on=!S.saved[cur.id];react(cur,'save',on);if(on)S.saved[cur.id]=Date.now();else{delete S.saved[cur.id];S.gone[cur.id]=Date.now()}save();$('[data-act=save]').setAttribute('aria-pressed',on);$('[data-act=save] span').textContent=on?'Saved':'Save';
+function toggleSave(x,y){const on=!S.saved[cur.id];react(cur,'save',on);if(on)S.saved[cur.id]=Date.now();else{delete S.saved[cur.id];S.gone[cur.id]=Date.now()}save();if(cur.card)ending();$('[data-act=save]').setAttribute('aria-pressed',on);$('[data-act=save] span').textContent=on?'Saved':'Save';
   if(on){navigator.vibrate?.(12);pulse($('[data-act=save]'));if(x&&!calm.matches)for(let i=0;i<2;i++){const r=document.createElement('i');r.className='ripple';r.style.left=x+'px';r.style.top=y+'px';document.body.append(r);setTimeout(()=>r.remove(),1100)}}}
 let tap={t:0};
 feed.addEventListener('click',e=>{const n=Date.now();if(n-tap.t<320&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<40){if(cur.mood){if(!S.likes[cur.id]?.[0])toggleLike(e.clientX,e.clientY);else burst(e.clientX,e.clientY)}else if(!S.saved[cur.id])toggleSave(e.clientX,e.clientY);tap={t:0};getSelection()?.removeAllRanges()}else tap={t:n,x:e.clientX,y:e.clientY}});

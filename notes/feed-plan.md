@@ -1,5 +1,5 @@
 # For You: hold attention, then hand it over
-Plan of 24 December 2026. **Section 3 is a proposal: nothing in it is built until the owner says yes.** From four pieces of research: how the big feeds work, the psychology, how people learn, and an audit of our own feed with pretend readers. Most sources were read as search extracts, not full papers, and none tested a Bible app. Treat the numbers as starting points.
+Plan of 24 December 2026. **The owner said yes on 24 December. Built: 1, the end after twelve cards (2 and 3) and 4. Still open: linked cards on one passage, 5, 6 and 7.** From four pieces of research: how the big feeds work, the psychology, how people learn, and an audit of our own feed with pretend readers. Most sources were read as search extracts, not full papers, and none tested a Bible app. Treat the numbers as starting points.
 
 **In one line:** borrow what makes a feed easy to start, refuse what makes it hard to stop, and judge it by what people remember.
 
@@ -26,7 +26,7 @@ Plan of 24 December 2026. **Section 3 is a proposal: nothing in it is built unti
 | # | What | On the screen |
 |---|---|---|
 | 1 | **Remember this?** A verse you liked, saved, studied or fought with in story mode comes back after 1, 3, 7, 21 and 60 days. "Not yet" starts it again at 1. At most 2 in a sitting | the reference and the first words. Tap to see the rest. "Had it" or "Not yet" |
-| 2 | **A sitting of 12.** 1 to 2 to remember, one passage in 3 or 4 linked cards (verse, plain words, story or question), the rest as today | small dots, no count of what's left over |
+| 2 | **A sitting of 12.** 1 to 2 to remember, one passage in 3 or 4 linked cards (verse, plain words, story or question), the rest as today | no dots and no count of what's left over |
 | 3 | **The end.** The verse of this sitting again, to take along | "Done" is the main button, "Read the chapter" next to it, "A few more" is small |
 | 4 | **Read on.** Now and then a card shows the next lines fading out | "Read on, 2 minutes" opens the chapter |
 | 5 | **A missed question** comes back once, 3 days later | no score, no word about the miss |
@@ -38,6 +38,8 @@ Build in that order. 1 and 3 give the most for the least.
 **Judge it by, on the phone only:** verses remembered after 7 days, chapters opened from the feed, sittings ended with Done. **Never by** minutes or cards.
 
 **What it costs:** people will scroll less. That is the point, but it will feel like less at first.
+
+**How it's built:** `app/keep.js` holds the days and picks the verse, `again`, `rest`, `ending` and `onward` in `app/app.js` place the cards. Cards 3 and 8 of a sitting are for remembering, the 13th is the end, and it also comes as soon as the day's minutes are done. A verse that is shown but not answered waits 3 days. Points are never given for it. Test: `node test/sitting.cjs`.
 
 ## 4. Five questions for every new thing in the feed
 1. Would we be glad to tell the person exactly why it's there?
