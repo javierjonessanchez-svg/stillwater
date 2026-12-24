@@ -8,6 +8,8 @@ What the app chat in the cloud has done, and what waits for the graphics card. U
 ## Waits for the PC
 | What | Needs | Where it's described |
 |---|---|---|
+| **First: one still, light through the Great Tree** (owner's choice, 24 December) | image model | `art/greattree/` on branch `art`, review in `design/saga-shapes/1-THE-TREE.md` on branch `saga-shapes` |
+| Saga's look: 13 tried, none chosen. Proposal to build it from the tree | a yes to the still first | `design/saga-shapes/2-SAGA-FROM-THE-TREE.md`, same branch |
 | One still: David and your character facing Goliath | image model | `story-mode.md` 7 and 11 |
 | The Smooth Stone super, 5 seconds | drawings, in-betweens, ink frames | `story-mode.md` 8 |
 | Shades, lion, bear, Goliath | image model | `story-mode.md` 6 and 7 |
@@ -25,7 +27,6 @@ Order: a still first, then the owner's yes, then motion.
 | For You: linked cards on one passage, a missed question coming back, plain words under the verse | planned, `feed-plan.md` 3 |
 | For You: topics for sin, judgement and repentance | the owner reads the verse list first |
 | Story mode: the first fight in grey shapes | planned, waiting for a yes |
-| Saga's shapes | the owner is choosing between five, branch `saga-shapes`. Don't add to them |
 
 ## Not tried yet
 - Any of this on a real iPhone. Only pretend phones were used.
