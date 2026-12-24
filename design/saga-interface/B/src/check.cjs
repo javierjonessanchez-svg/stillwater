@@ -1,0 +1,9 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']});const p=await b.newPage({viewport:{width:2500,height:900}});
+await p.goto('file:///tmp/claude-0/s/352347717357/scratchpad/mood/B/index.html');await p.waitForTimeout(600);
+const L=await p.evaluate(()=>{const o=[];document.querySelectorAll('.phone').forEach((f,n)=>{const w=document.createTreeWalker(f,4);let t;while(t=w.nextNode()){if(!t.data.trim())continue;const r=document.createRange();r.selectNodeContents(t);const F=f.getBoundingClientRect(),q=r.getBoundingClientRect();o.push({n:n+1,t:t.data.trim().slice(0,22),c:getComputedStyle(t.parentElement).color,r:[q.x+scrollX,q.y+scrollY,q.width,q.height],out:q.left<F.left||q.right>F.right||q.top<F.top+54||q.bottom>F.bottom})}});
+const s=document.createElement('style');s.textContent='.phone *{color:transparent!important}svg{opacity:0}';document.head.append(s);return o});
+const png=(await p.screenshot({fullPage:true})).toString('base64');
+const R=await p.evaluate(async([L,s])=>{const i=new Image;i.src='data:image/png;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);
+const l=a=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(a[0])+.7152*f(a[1])+.0722*f(a[2])};
+return L.map(e=>{const d=x.getImageData(...e.r.map(Math.round)).data,t=l(e.c.match(/[\d.]+/g).map(Number)),v=[];for(let k=0;k<d.length;k+=4){const g=l([d[k],d[k+1],d[k+2]]);v.push((Math.max(t,g)+.05)/(Math.min(t,g)+.05))}v.sort((a,b)=>a-b);const m=v.reduce((a,b)=>a+b)/v.length;return [e.n,e.t,'mean '+m.toFixed(1),'worst5% '+v[v.length*.05|0].toFixed(1),e.out?'OUT':'']})},[L,png]);
+R.filter(r=>r[4]||+r[3].slice(8)<4.8).forEach(r=>console.log(r.join(' | ')));console.log(R.length,'texts');await b.close()})()

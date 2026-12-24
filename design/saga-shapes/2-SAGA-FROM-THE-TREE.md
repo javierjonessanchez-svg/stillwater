@@ -1,3 +1,8 @@
+> **Corrected by the owner, 24 December:** "i dont want the tree to be the main thing, i mean from this idea and style [...] think of ui for the saga mode, even updating or improving the tree in itself to match the style and vibe."
+> So: **the tree lives on the skill tree screen only.** Take its mood (dark, quiet, painted, one warm light) for all of Saga. Five interface ideas made from that are in `design/saga-interface/`, and they replace this page and its sketch. What still holds here: the traps, the colours, "one lit thing per screen", little text.
+
+# Saga, grown from the tree (proposal)
+See `pictures/sketch.png`. It was made in minutes from the rough tree pictures, to test one idea. It is not a design to copy, and the owner has not approved it.
 # Saga, grown from the tree (proposal)
 See `sketch.png`. It was made in minutes from the rough tree pictures, to test one idea. It is not a design to copy, and the owner has not approved it.
 

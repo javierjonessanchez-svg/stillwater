@@ -1,0 +1,16 @@
+s=open('art.py').read()
+def R(a,b):
+    global s; assert a in s,a[:60]; s=s.replace(a,b)
+R("hz(.13,.5),(150,330),.8","hz(.13,.5),(118,236),.97")
+R("hz(.09,.45),(170,360),.8","hz(.09,.45),(150,300),.95")
+R("'#4b362b','#b8927a'","'#4b362b','#cba48b'")
+R("if math.hypot(px-x,(py-y)*1.6)>34 and","if (abs(px-x)>46 or py-y>14) and")
+R("*.78+.10+(n-.5)*.34+(n2-.5)*.25+.22*np.exp(-((X-150)/110)**2)","*.40+.12+(n-.5)*.10+(n2-.5)*.16+.30*np.exp(-((X-120)/85)**2)")
+R("a=m.a(); inn=blur(a,9)","a=m.a(); inn=blur(a,11)"); R("m.poly(rough(q+[q[0]],.045,7))","m.poly(rough(q+[q[0]],.03,7))")
+open('art.py','w').write(s)
+s=open('build.py').read()
+R("<ellipse rx=\"34\" ry=\"34\" fill=\"url(#sg)\"/><path d=\"{FL}\" transform=\"translate(0 2) scale(2.05 1.85)\"","<ellipse rx=\"34\" ry=\"34\" fill=\"url(#sg)\"/><path d=\"{FL}\" transform=\"translate(0 0) scale(2.05 1.75)\"")
+R("left:-9px;top:-26px;width:78px","left:-9px;top:-28px;width:78px")
+R("</style><body>",".act.study{gap:11px;margin-top:-3px}.act{color:#120904}.scr p{text-wrap:pretty}</style><body>")
+i=s.index("'g_cloak':'"); j=s.index("\n",i); s=s[:i]+"'g_cloak':'M12 1.800c2.900.3 4.300 2.600 3.900 5.700 3 1.300 4.200 6.500 5.300 13-1.900 1.100-4.700 1.700-7.900 1.800L12.700 11.500c1-.9 1.600-2.100 1.500-3.700-.1-1.600-1-2.500-2.200-2.500S9.900 6.200 9.800 7.800c-.1 1.600.5 2.800 1.500 3.700l-.6 10.800c-3.200-.1-6-.7-7.900-1.800 1.100-6.500 2.300-11.700 5.300-13C7.700 4.400 9.100 2.100 12 1.800Z',"+s[j:]
+open('build.py','w').write(s)

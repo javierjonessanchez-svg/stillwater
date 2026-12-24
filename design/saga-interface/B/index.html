@@ -1,0 +1,88 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Ember in the grain</title>
+<style>
+@font-face{font-family:Mona;src:url(../kit/mona-sans.woff2);font-weight:200 900}
+@font-face{font-family:Ale;src:url(../kit/ale.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{background:#0c0907;display:flex;flex-wrap:wrap;gap:24px;padding:24px;font:600 14px/1.15 Mona,sans-serif}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;color:#fbeedb;background:#15100d center/100% 100%;-webkit-font-smoothing:antialiased}
+.phone.day{color:#2b1a0f}
+.sh{position:absolute;inset:0;pointer-events:none}
+.ab{position:absolute}
+.pc{position:absolute;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;color:inherit;font:inherit;text-decoration:none;white-space:nowrap}
+.pc>img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;max-width:none}
+.pc>span,.pc>svg{position:relative}
+.pc>span{text-shadow:0 1px 2px #0009,0 0 8px #0007}
+.day .pc>span{text-shadow:0 1px 0 #fff8}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:none}
+.big{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.v{position:absolute;font-family:Ale,serif;font-weight:500;letter-spacing:-.003em;text-wrap:balance}
+.v b{display:block;font:600 14px/1 Mona,sans-serif;margin-top:12px;color:#ffc98a}
+.day .v b{color:#5a2604}
+h1{position:absolute;font-size:27px;line-height:1.08;font-weight:650;letter-spacing:-.022em}
+.under{flex-direction:column}
+.under>span{position:absolute;top:calc(100% + 7px);font-size:14px}
+.tab{position:absolute;bottom:0;width:78px;height:70px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:#e6d3ba;text-shadow:0 1px 3px #000}
+.tab svg{margin:1px 0 9px}
+.tab.on{color:#ffe3b0;font-weight:700}
+.day .tab{color:#33200f;text-shadow:0 1px 0 #fff7}.day .tab.on{color:#241305}
+.lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:14px;text-shadow:0 1px 3px #0d0805,0 0 10px #0d0805,0 0 18px #0d0805}
+.lb::before{content:'';position:absolute;z-index:-1;inset:-20px -30px;background:radial-gradient(closest-side,#1a100a88,#1a100a55 50%,#1a100a00)}
+.lb{z-index:1;isolation:isolate}
+</style>
+<body><script>
+const I={sun:'<path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 8V4.5M5.2 11 3.3 9.2M18.8 11l1.9-1.8"/>',
+home:'<path d="M4 11.2 12 4.5l8 6.7M6 10v9.5h12V10M10 19.5V14h4v5.5"/>',
+you:'<path d="M12 20c4-1 6.500-4 6.500-7.500C18.500 8 14 7 13.500 3 9.500 5 5.500 8.500 5.500 13c0 3.500 2.500 6 6.500 7Z"/><path d="M12 20c-1.800-1-2.500-2.300-2.500-3.800 0-1.700 1.400-2.600 2.500-4.200 1.100 1.600 2.500 2.500 2.500 4.200 0 1.500-.7 2.800-2.500 3.800Z"/>',
+road:'<path d="M9.500 20c0-4 5.500-4.500 5.500-8 0-2.800-4-2.700-4-5.300 0-1 .4-1.800 1-2.700M4 20c.6-5.500 6-6 6-8.500M20 20c-1.400-1.300-1-3.300 0-5"/>',
+book:'<path d="M12 7c-2-1.700-4.800-2.200-8.500-2v13c3.700-.2 6.500.3 8.500 2 2-1.700 4.800-2.200 8.500-2V5C16.800 4.800 14 5.300 12 7Zm0 0v13"/>',
+pals:'<circle cx="9" cy="8.500" r="3.200"/><path d="M3 19.500c.3-4 2.600-6 6-6s5.700 2 6 6M15.500 5.600a3.200 3.200 0 0 1 .6 6M17.500 14c2 .7 3.200 2.600 3.500 5.500"/>',
+talk:'<path d="M5 20h14M8 20l1-7h6l1 7M6.500 13h11L19 8.500H5ZM12 8.500V4.500l2.500-1"/>',
+give:'<path d="M3.500 15.500c2.500-1.700 4.700-1.500 6.500.2h3.500c1.700 0 1.700 2.300 0 2.300H10M13.800 17.800l5-2.600c1.700-.8 2.700 1 1.300 2l-5.600 3.600c-3 .8-6.500-1-11-.8M12 12c-2-1-2.800-2.300-2.300-4 .3-1.100 1.500-2 2.300-4 .8 2 2 2.900 2.300 4 .5 1.700-.3 3-2.300 4Z"/>',
+like:'<path d="M12 19.800C6.500 16 3.800 13 3.800 9.500c0-4.600 5.700-6 8.200-2 2.500-4 8.200-2.600 8.200 2 0 3.500-2.700 6.500-8.200 10.300Z"/>',
+study:'<path d="M5 19.500 6 15 16 5l3 3L9 18ZM14 7l3 3M12.500 20H20"/>',
+send:'<path d="M12 14.500V4M8 7.500 12 3.800l4 3.700M5.500 12v7.500h13V12"/>',
+more:'<path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3.200"/>',
+tree:'<path d="M12 20.500V10M12 15c-3 0-6-1.500-6.500-5.500M12 13c3 0 6-1.500 6.500-6.500M12 10c-1.500-1.500-1.500-4 0-6.500 1.500 2.500 1.500 5 0 6.500ZM8 20.500h8"/>',
+gear:'<path d="M12 21V9.500c0-3.500.8-6 3.600-6 2.700 0 3.400 3.500 1 5M10.300 13h3.400M10.300 15.500h3.400"/>',
+chest:'<path d="M4 11.500c0-4 1.500-6 4-6h8c2.500 0 4 2 4 6v7.500H4ZM4 11.500h16M10.300 11.500v3h3.400v-3"/>',
+me:'<circle cx="12" cy="8" r="3.800"/><path d="M4.500 20c.4-4.600 3.200-7 7.500-7s7.100 2.400 7.500 7"/>',
+coin:'<path d="M12 3.500c5 0 8.700 3.600 8.500 8.600-.2 5-3.900 8.500-8.700 8.400-4.800-.1-8.400-3.800-8.300-8.700C3.600 7 7.200 3.500 12 3.500Z"/><path d="M12 16.500V9M12 12.500c-2 0-3.300-1-3.500-3M12 11c1.800 0 3-1 3.300-3"/>',
+back:'<path d="M14.500 5.500 8 12l6.500 6.500"/>'};
+const ic=(n,s=22)=>`<svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${I[n]}</svg>`;
+// a piece: centre, tap size, picture (drawn at 2x), icon, word
+const pc=(p,x,y,w,h,i,t='',c='',s=22,st='')=>`<button class="pc ${c}" aria-label="${t||i}" style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px;${st}"><img src="img/${p}.png" alt="" onload="this.width=this.naturalWidth/2">${i?ic(i,s):''}${t?`<span>${t}</span>`:''}</button>`;
+const tabs=(on,p)=>`<img class="ab" src="img/${p}.png" alt="" style="left:0;bottom:0;width:390px">`+[['home','Home'],['you','For You'],['road','Journey'],['book','Bible'],['pals','Friends']].map(([i,t],k)=>`<a class="tab ${k==on?'on':''}" style="left:${k*78}px">${ic(i,24)}${t}</a>`).join('');
+const ph=(bg,h,c='')=>document.write(`<div class="phone ${c}" style="background-image:url(img/${bg}.jpg)">${h}</div>`);
+const shade=g=>`<div class="sh" style="background:${g}"></div>`;
+const home=(L)=>shade(L?'linear-gradient(#f3ead6cc,#f3ead699 30%,#f3ead600 42%)':'linear-gradient(#17110dd9,#17110db8 26%,#17110d00 42%,#0d090700 62%,#0d0907b0 80%)')+
+`<h1 style="left:26px;top:66px">Good evening,<br>Sam</h1>
+<p class="v" style="left:26px;top:146px;width:338px;font-size:21.500px;line-height:1.300">And she gave birth to her firstborn, a Son. She wrapped Him in swaddling cloths and laid Him in a manger, because there was no room for them in the inn.<b>Luke 2:7</b></p>`
++pc('start'+L,195,560,310,80,'sun','Start','big',26)
++pc('p_stone'+L,58,667,78,72,'you','For You','under',28)+pc('p_leather'+L,150,672,78,72,'book','Bible','under',28)+pc('p_bronze'+L,240,664,78,72,'talk','Sermons','under',28)+pc('p_wood'+L,333,670,80,70,'give','Share faith','under',28)
++tabs(0,'tabs1'+L);
+ph('home',home(''));
+ph('verse',shade('linear-gradient(#17110dcc,#17110da6 32%,#17110d00 46%)')+
+`<p class="v" style="left:28px;top:104px;width:330px;font-size:35px;line-height:1.180">Come, let us sing for joy to the LORD; let us shout to the Rock of our salvation!<b style="margin-top:18px">Psalm 95:1</b></p>`
++pc('c4',303,543,84,46,'more')+pc('c3',297,591,104,48,'send','Share')+pc('c2',304,643,122,52,'study','Study')+pc('c1',298,701,146,60,'like','Like')
++tabs(1,'tabs2'));
+ph('journey',shade('linear-gradient(#120d0a66,#120d0a55 50%,#0d0907cc 78%)')+
+`<img class="ab" src="img/slice.png" alt="" style="left:-151px;top:104px;width:452px">
+<h1 style="left:28px;top:276px;font-size:40px">Sam</h1><div class="ab" style="left:29px;top:326px;font-size:17px;color:#ffd6a0">Level 4</div>`
++pc('j1',214,112,118,54,'tree','Growth')+pc('j2',296,208,132,56,'book','Story')+pc('j3',322,316,122,56,'gear','Items')+pc('j4',304,424,130,58,'chest','Chests')+pc('j5',232,520,118,52,'me','Profile')
++pc('coin',195,650,112,108,'coin','','',46)+`<div class="ab big" style="left:0;width:390px;top:714px;text-align:center">Use your coin</div>`
++tabs(2,'tabs3'));
+// the tree: limb -> steps (x,y), first is nearest the trunk
+const T={Wisdom:[[159,443],[138,379],[105,331],[112,283]],Knowledge:[[133,503],[77,482],[34,434],[47,380]],Courage:[[125,563],[79,579],[31,547]],
+Perseverance:[[232,411],[260,349],[245,281],[272,226]],'Self-control':[[248,472],[303,444],[320,381],[337,292]],Kindness:[[262,532],[309,549],[350,506]],Love:[[174,170]]};
+const LB={Wisdom:[112,247],Knowledge:[43,348],Courage:[66,616],Perseverance:[281,189],'Self-control':[338,253],Kindness:[326,592],Love:[174,125]};
+let t='',n=0;for(const k in T){T[k].forEach(([x,y],i)=>{const s=k=='Love'?'k3':k=='Wisdom'?['k20','k21','k1','k01'][i]:'k0'+(n%3);n++;t+=pc(s,x,y,44,44,'','')});t+=`<div class="lb" style="left:${LB[k][0]}px;top:${LB[k][1]}px;${k=='Wisdom'?'color:#ffdba0':''}">${k}</div>`}
+ph('tree',shade('linear-gradient(#120d0a99,#120d0a00 16%,#0000 86%,#0b0705aa)')+t+pc('back',42,82,50,48,'back')+pc('wake',195,786,250,70,'sun','Wake','big',24));
+ph('item',shade('linear-gradient(#120d0a88,#120d0a22 40%,#0d0907cc 80%)')+
+`<img class="ab" src="img/staff.png" alt="" style="left:0;top:44px;width:390px">`+pc('back',42,82,50,48,'back')+
+`<h1 style="left:28px;top:132px;font-size:36px">Shepherd’s<br>Staff</h1>
+<div class="ab" style="left:28px;top:222px;display:flex;gap:9px;align-items:center;font-size:17px;color:#ffc98a"><svg width="38" height="22" viewBox="0 0 38 22"><g fill="#ffb052"><path d="M3 1C6 6 6 15 4 21 1 15 1 6 3 1Z"/><path d="M13 0c3 6 3 16 1 22-3-7-3-15-1-22Z"/><path d="M23 1c3 6 3 14 1 20-3-6-3-14-1-20Z"/></g><path d="M33 1c3 6 3 14 1 20-3-6-3-14-1-20Z" fill="#0d0806" stroke="#8b6c50" stroke-width=".8"/></svg>Epic</div>
+<img class="ab" src="img/slab.png" alt="" style="left:-4px;top:536px;width:398px">
+<p class="v" style="left:52px;top:580px;width:290px;font-size:25px;line-height:1.220">Your rod and Your staff, they comfort me.<b>Psalm 23:4</b></p>`
++pc('carry',195,770,244,70,'gear','Carry','big',26));
+ph('homeL',home('L'),'day');
+</script></body></html>
