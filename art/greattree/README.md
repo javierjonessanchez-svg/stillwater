@@ -7,5 +7,6 @@ A 3D-built guide with a painted filter, not final art. Nothing here is approved 
 - Steps sit on the app's own button positions (`app/hero/road.js`).
 
 Still weak: leaves are dabs and hide a few steps (knowledge, self-control, perseverance, wisdom); step lights are plain discs, not carved lanterns; a hard band shows at the horizon; limbs lack their own objects; not hand-drawn anime yet.
+**First still on the PC, picked by the owner:** `LIGHT-THROUGH-THE-TREE.md`, layout in `light-layout.jpg` (made by `layout.py`).
 Idea for using a coin (`art/gpu/CODE-EFFECTS.md`): light runs along the wood grain, leaves wake when it reaches them, one ring crosses the water. `wood.py` already stores the grain, `masks.py` the limbs.
 Next, on the PC: repaint over this with the drawing model, keeping the outline. One still approved before anything moves.

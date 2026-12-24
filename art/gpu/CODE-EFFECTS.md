@@ -77,7 +77,7 @@ Not for this: faces, hands, avatars. Flowers belong on the tree and in Easter it
 ## Steps on the PC
 Do these after the tools list is approved. **One still before any movement.**
 1. Read the code of the piece before running it, then run it from its own folder: `pip install -r requirements.txt`, `python ice_flower.py`. Watch with the owner; ask which moments they like. `--snap 0.42,1.0` saves stills.
-2. Still A: one approved weapon from `art/weapons/` with techniques 1 to 3. Five colours per material, chosen by hand. Line about 1 px at phone size.
+2. **Changed 24 Dec: the owner picked the tree as the first still** (`art/greattree/LIGHT-THROUGH-THE-TREE.md`), so do step 4 before steps 2 and 3. Still A: one approved weapon from `art/weapons/` with techniques 1 to 3. Five colours per material, chosen by hand. Line about 1 px at phone size.
 3. Put it beside `art/style/gen/pair.jpg` and the crystal chest. Owner says yes or no.
 4. Still B: the Great Tree, half awake, light running in the grain.
 5. Only after a yes: 2 to 3 seconds of idea 1. Subject on 12 to 15 poses a second, camera smooth, then the flash check (`art/frames/play.py ... check`).

@@ -1,7 +1,7 @@
 # Start here: Stillwater RPG art, now on the owner's own PC
-You are carrying on from a cloud chat. The owner has a private package beside the repository folder: open `1-start/READ-ME-FIRST.md` in it first (their clips, all they have said, the films so far). Never commit anything from it. Then read this, then `PLAN.md` and `WATER.md` beside it.
+You are carrying on from a cloud chat. The owner has a private package beside the repository folder: open `OPEN-THIS-FIRST.md` in it first (their clips, all they have said, the films so far). Never commit anything from it. Then read this, then `PLAN.md` and `WATER.md` beside it.
 
-**Newest (23 Dec, late):** if the private package has `5-latest/OPEN-THIS-FIRST.md`, read that before `1-start`. Draft 1 of the Great Tree is in `art/greattree/`, waiting for the owner's view on colours and mood. It takes the place of the lake chest as the first still, unless they say otherwise.
+**Newest (24 Dec): the first still is chosen: light through the Great Tree.** Read `art/greattree/LIGHT-THROUGH-THE-TREE.md`. Draft 1 of the tree is in the same folder.
 
 **Also new:** the owner sent github.com/koinoxlovesentropy and wants its kind of effects in our style. They then sent a second one, diamondart.dev. Read `CODE-EFFECTS.md` after `PLAN.md`; it covers both. Its first test is a still, after the tools list and before any film.
 
@@ -13,7 +13,6 @@ No backgrounds or new animations until the tools run on the owner's PC.
 On `main` there is now a Journey tab (`app/hero/hub.js`, `road.js`) that holds character, items, chests, story and growth tree. Read "The Journey tab" in `notes/interface.md`, and pull before touching `app/hero/`. `READY` is still false, but "Try it" there shows the early character and a plain placeholder chest (`app/hero/chest.js`) to anyone who taps it.
 Also new there: 22 badges, banners and frames and a profile card (`app/hero/badges.js`). Start from that list for any anime banners or badges. Buttons share one press effect through the CSS `scale` property: no `:active` transforms.
 To settle with the owner, where that plan and this one differ:
-- **First still:** the Great Tree (`notes/saga-journey.md` on `main`: the owner wants a gigantic, realistic-feeling tree like Yggdrasil, without the myth), the Red Sea scene, or the lake chest. Ask which; suggestion: the tree. It replaces step 4 below if chosen.
 - **Sliding layers:** scenes made of 3 sliding layers can bring back "image cutouts put together". Test one early.
 - **Chests:** the app has four (Traveller, Silver, Royal, Christmas). Lake, volcanic, crystal and the rest have no place in it yet.
 - **Film size:** that plan allows 1.5 MB. See the test in `PLAN.md`.
@@ -22,7 +21,7 @@ To settle with the owner, where that plan and this one differ:
 1. Look only: run `check.ps1` (graphics card, its memory, PC memory, free disk, what is installed). Tell the owner in plain words what the PC can do.
 2. Propose the installs in ONE list: what each is for, size, licence read on its own page, free or not. Wait for a yes. Likely: Blender, ComfyUI, one anime image model, Wan 2.2. Official downloads only. Pick sizes by the real card memory.
 3. Style guide before any drawing (`PLAN.md`): read the free sources in full and measure the clips the owner likes. The cloud could only read excerpts.
-4. **One** still: the lake chest with its water splash. Show it. No film until they say yes to the still.
+4. **One** still: light through the Great Tree (`art/greattree/LIGHT-THROUGH-THE-TREE.md`). Show it. No film until they say yes to the still.
 
 ## What the owner wants
 - Anime: flat 2D, drawn frame by frame, smooth, sharp edges, grown-up proportions, tough weight and impact. Not CGI, clay or realistic-AI looking. No thick cartoon lines.
