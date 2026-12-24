@@ -1,0 +1,172 @@
+/* Saga: "The light shines in the darkness" (John 1:5). No boxes: one line of light. It lies still under a row, burns along a level,
+   opens wide to become a button, and shines from below on what is chosen. Built from three masks (--L --R caps, --N needle). Loaded last. */
+@font-face{font-family:Marcellus;src:url(saga/marcellus.woff2) format('woff2');font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+html[data-style=saga]{--show:Marcellus,var(--serif);
+--L:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52' preserveAspectRatio='none'%3E%3Cpath d='M0 25.500C30 25.200 32 0 60 0V52C32 52 30 26.800 0 26.500Z'/%3E%3C/svg%3E");
+--R:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 52' preserveAspectRatio='none'%3E%3Cpath d='M60 25.500C30 25.200 28 0 0 0V52C28 52 30 26.800 60 26.500Z'/%3E%3C/svg%3E");
+--N:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 4' preserveAspectRatio='none'%3E%3Cpath d='M0 2Q30 1.800 50 0 70 1.800 100 2 70 2.200 50 4 30 2.200 0 2Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+--cap:5rem;--hot:#fff4da;--lit:#fbdc9b;--end:#d98a2b}
+html[data-style=saga][data-shade=dark]{--paper:#0f0e0d;--card:#1c1a18;--fill:#2b2825;--line:#3b3631;--text:#f7f3ec;--mute:#b3aba1;--gold:#e9b04c;--b1:var(--hot);--b2:var(--lit);--b3:var(--end);--on:#1b1206;--haze:rgba(214,158,84,.13);--rise:rgba(233,176,76,.2);--edgel:#8a6a3a;--dawn:rgba(150,92,36,.34)}
+html[data-style=saga][data-shade=light]{--paper:#eceae6;--card:#f8f6f2;--fill:#dcd7cf;--line:#cbc4b9;--text:#17130f;--mute:#59524a;--gold:#8a5208;--b1:#17130f;--b2:#2b2017;--b3:#8a5208;--on:#fff8ea;--haze:rgba(255,252,244,.95);--rise:rgba(190,128,44,.24);--edgel:#a98a5c;--dawn:rgba(226,152,72,.5)}
+
+html[data-style=saga]{--foot2:linear-gradient(90deg,transparent,var(--gold) 30% 70%,transparent) 0 100%/100% 1.5px no-repeat,radial-gradient(50% 80% at 50% 100%,var(--rise),transparent);--foot1:linear-gradient(90deg,transparent,var(--gold) 22% 78%,transparent) 0 100%/100% 1.5px no-repeat,radial-gradient(52% 90% at 50% 100%,var(--rise),transparent)}
+/* deep space: one pool of light, off to one side */
+html[data-style=saga] #sheet.page:not([data-kind=day]){background:radial-gradient(95% 42% at 82% 38%,var(--haze),transparent) var(--paper)}
+
+/* big calm titles */
+html[data-style=saga] #sheet.page #sheetTitle,html[data-style=saga] #sheet.page #back[hidden]+h2{font:400 2.15rem/1.1 var(--show);letter-spacing:-.005em}
+html[data-style=saga] .hi h1{font:400 1.5rem/1.15 var(--show);letter-spacing:0}
+html[data-style=saga] #body h3{font:400 1.5rem/1.2 var(--show);letter-spacing:0;margin:2.4rem 0 .7rem}
+html[data-style=saga] :is(.who1 b,.prf b,.big1,.sh,.fhi h2,.ghd h2,.dp h2,.fin h2,.find b){font-family:var(--show)!important;font-weight:400!important;letter-spacing:0!important}
+
+/* the main button: the line of light, opened */
+html[data-style=saga] :where(.btn,.chips button,.chips a,.tb .go,.nx,.amen,.qz button,#ver,#mv){position:relative;isolation:isolate;background:none!important;border:0!important;border-radius:4px!important;box-shadow:none!important}
+html[data-style=saga] :where(.btn,.chips button,.chips a,.tb .go,.nx,.amen,.qz button,#ver,#mv,#bar button):before{content:'';position:absolute;z-index:-1;inset:0;background:var(--fill);mask:var(--L) 0/var(--cap) 100% no-repeat,var(--R) 100%/var(--cap) 100% no-repeat,linear-gradient(#000 0 0) 50%/calc(100% - 2*var(--cap) + 3px) 100% no-repeat}
+html[data-style=saga] .btn{--cap:2.3rem;padding-inline:2.4rem;font-weight:600}
+html[data-style=saga] .btn.main{min-height:56px;font-size:1.0625rem;color:var(--on)!important;padding-inline:3rem;--cap:3rem}
+html[data-style=saga] .btn.main:before{background:radial-gradient(50% 180% at 50% 50%,var(--b1) 30%,var(--b2) 62%,var(--b3))}
+html[data-style=saga] .btn.wide.main{--cap:35%}
+html[data-style=saga] .btn.wide.main:before{inset:0 -1.25rem}
+html[data-style=saga] .btn.main:after,html[data-style=saga] :is(.tb .go,.nx,.amen):after{content:'';position:absolute;z-index:-2;inset:-1.1rem 6%;background:radial-gradient(closest-side,var(--rise),transparent);pointer-events:none}
+html[data-style=saga] :is(.tb .go,.nx,.amen){--cap:3.1rem;color:#1b1206;font-weight:600;padding:.75rem 3rem;line-height:1.5rem;min-height:48px}
+html[data-style=saga] :is(.tb .go,.nx,.amen):before{background:radial-gradient(50% 180% at 50% 50%,var(--hot) 30%,var(--lit) 62%,var(--end))}
+html[data-style=saga] .amen{--cap:6rem;min-height:56px}
+html[data-style=saga] :is(.chips button,.chips a){--cap:1.5rem;padding-inline:1.45rem}
+html[data-style=saga] :where(.chips button,.chips a):not([aria-pressed=true]):before{mask:none;background:var(--foot2)}
+html[data-style=saga] .chips [aria-pressed=true]{color:var(--on)!important;font-weight:600}
+html[data-style=saga] .chips [aria-pressed=true]:before{background:linear-gradient(90deg,var(--b3),var(--b2) 25%,var(--b1),var(--b2) 75%,var(--b3))}
+
+/* today: the verse stands in clear space, the wide shot lies at its feet */
+html[data-style=saga] .today{--see:18.2rem;width:calc(100% + 2.5rem);margin:0 -1.25rem 1.2rem;height:auto;min-height:min(62vh,33rem);padding:.4rem 1.25rem 2.1rem;background:linear-gradient(transparent calc(100% - var(--see)),var(--dawn) calc(100% - var(--see) + 7.5rem),transparent calc(100% - 4.8rem),var(--dawn) calc(100% - 2.4rem),transparent);box-shadow:none;border-radius:0;color:var(--text);overflow:visible}
+html[data-style=saga] .today>canvas{border-radius:0!important;mask:linear-gradient(transparent calc(100% - var(--see)),rgba(0,0,0,.14) calc(100% - var(--see) + 2rem),rgba(0,0,0,.6) calc(100% - var(--see) + 4.4rem),#000 calc(100% - var(--see) + 7rem),#000 calc(100% - 4.6rem),rgba(0,0,0,.4) calc(100% - 2rem),transparent)}
+html[data-style=saga] .today .lab{color:var(--gold);opacity:1}
+html[data-style=saga] .today .tv{zoom:1.16;text-shadow:none;line-height:1.3;margin-top:.5rem;padding-bottom:10.1rem}
+html[data-style=saga] .today .tb{color:#fff}
+html[data-style=saga] .rime{display:none}
+html[data-style=saga] .grow .gcard{color:#fff}
+
+/* a row you can open: words on the left, its picture coming out of the dark on the right, the line below */
+html[data-style=saga] #body :is(.pane,.srm){width:calc(100% + 2.5rem);margin:0 -1.25rem;padding:1.2rem 9.6rem 1.2rem 1.25rem;min-height:8rem;background:none;box-shadow:none;border-radius:0;isolation:isolate}
+html[data-style=saga] :is(.pane,.srm) b{font:400 1.375rem/1.2 var(--show);letter-spacing:0;margin-top:.25rem}
+html[data-style=saga] :is(.pane,.srm) .pic{position:absolute;z-index:-1;right:0;top:0;bottom:0;width:13.5rem;height:auto;border-radius:0;background:none;mask:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 30%,#000 62%) intersect,linear-gradient(transparent,#000 26%,#000 74%,transparent)}
+html[data-style=saga] :is(.pane,.srm) .pic canvas{border-radius:0}
+
+/* the line at rest */
+html[data-style=saga] #body :is(.row,.set,.clues button,.plan):after{content:''!important;position:absolute;left:0!important;right:0!important;top:auto;bottom:0;height:2px!important;background:var(--edgel)!important;mask:var(--N);opacity:.75}
+html[data-style=saga] #body :is(.pane,.srm):after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--edgel);mask:var(--N);opacity:.75}
+
+/* lists */
+html[data-style=saga] #body :is(.row,.set,.clues button,.plan){position:relative;background:none!important;border:0;border-radius:0!important;padding-inline:0}
+html[data-style=saga] .row.ico>.i{background:none;color:var(--gold);padding:.35rem}
+html[data-style=saga] .clues{background:none;border-radius:0;overflow:visible}
+html[data-style=saga] .clues button{border:0!important;padding:1rem 0}
+html[data-style=saga] button.row:active,html[data-style=saga] .clues button:active{background:linear-gradient(transparent,var(--rise))!important}
+
+/* what you can set stands on its own small light */
+html[data-style=saga] #body :is(.field,.set .field,input[type=time],.bk button,.grid button:not(.done),.w:not([aria-expanded=true]),.reply){border:0;border-radius:0;box-shadow:none;background:var(--foot1)}
+html[data-style=saga] #body .set select{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500' fill='none' stroke='%23a07a42' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") right .8rem center/.7rem no-repeat,linear-gradient(90deg,transparent,var(--gold) 22% 78%,transparent) 0 100%/100% 1.5px no-repeat,radial-gradient(52% 90% at 50% 100%,var(--rise),transparent);border-radius:0}
+
+/* chosen: lit from below. Tabs, choices and the style cards */
+html[data-style=saga] :is(.duo,#tabs){background:none!important;border-radius:0}
+html[data-style=saga] #body .duo{padding:0;border-bottom:1px solid var(--line)}
+html[data-style=saga] .duo button{min-height:48px;border-radius:0}
+html[data-style=saga] :is(.duo [aria-pressed=true],#tabs [aria-selected=true]){position:relative;color:var(--text);box-shadow:none!important;border-radius:0!important;font-weight:600;background:radial-gradient(50% 90% at 50% 100%,var(--rise),transparent)!important}
+html[data-style=saga] :is(.duo [aria-pressed=true],#tabs [aria-selected=true],.tpill):after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:4px;background:linear-gradient(90deg,var(--gold),var(--b1),var(--gold));mask:var(--N)}
+
+/* the tab bar is only a horizon */
+html[data-style=saga] #tabbar,html[data-style=saga] body.paged #tabbar{left:0;right:0;bottom:0;height:calc(62px + var(--gap));padding:0 max(.5rem,calc(50% - 14rem)) var(--gap);border-radius:0;box-shadow:none!important;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-style=saga] #tabbar button{border-radius:0}
+html[data-style=saga] #tabbar:before{content:'';position:absolute;left:0;right:0;bottom:calc(var(--gap) - 1px);height:1px;background:linear-gradient(90deg,transparent,var(--edgel) 20% 80%,transparent);opacity:.6}
+html[data-style=saga] .tpill,html[data-style=saga] body.paged .tpill{top:0;bottom:var(--gap);border-radius:0;background:radial-gradient(48% 84% at 50% 100%,rgba(233,176,76,.42),transparent)!important}
+html[data-style=saga] .tpill:after{left:-14%;right:-14%;height:5px;bottom:-2px}
+html[data-style=saga] body:not(.paged) .tpill:after{background:var(--hot)}
+html[data-style=saga] #sheet.page:not([data-kind=day]):after{height:calc(var(--tb) + 2.4rem);background:linear-gradient(transparent,var(--paper) 58%)}
+
+/* a level burns along a ray and runs out to a point */
+html[data-style=saga] .xb,html[data-style=saga] .mis .xb,html[data-style=saga] .mtr{height:9px;border-radius:0;background:var(--line);-webkit-clip-path:polygon(0 0,100% 40%,100% 60%,0 100%);clip-path:polygon(0 0,100% 40%,100% 60%,0 100%)}
+html[data-style=saga] .xb i,html[data-style=saga] .mtr:before{border-radius:0;background:linear-gradient(90deg,var(--end),var(--gold) 60%,var(--b1))}
+html[data-style=saga] .mis>div{position:relative;background:none;border-radius:0!important;padding:1rem 0 1.15rem}
+
+/* the verse screen: the picture steps back, the words stay, and a line of light lies under them */
+html[data-style=saga] body.fy:not(.sheeted){background:color-mix(in srgb,var(--edge) 66%,#0c0a08)!important}
+html[data-style=saga] body.fy:not(.sheeted) #edge{background-color:color-mix(in srgb,var(--edge) 66%,#0c0a08)}
+html[data-style=saga] body.fy:not(.sheeted) #edgeb{background-color:color-mix(in srgb,var(--foot) 66%,#0c0a08)}
+html[data-style=saga] .s:after{content:'';position:absolute;inset:0;background:rgba(12,10,8,.34);pointer-events:none}
+html[data-style=saga] .s :is(.in,.cap){z-index:1}
+html[data-style=saga] .s .in:before{opacity:.6}
+html[data-style=saga] .s:not(.k-quiz,.k-story) .in:after{content:'';display:block;height:4px;margin:1.7rem 8% 0;background:linear-gradient(90deg,var(--end),var(--hot),var(--end));mask:var(--N)}
+html[data-style=saga] .qz button{color:#fff}html[data-style=saga] .qz button:before{background:rgba(16,13,10,.78)}html[data-style=saga] .qz .yes{color:#1b1206}html[data-style=saga] .qz .yes:before{background:var(--hot)}
+html[data-style=saga] body:not(.fy) #bar button{background:none;border-radius:4px;isolation:isolate}html[data-style=saga] #bar button:not([data-act=study]):before,html[data-style=saga] body.fy #bar button:before{content:none}
+html[data-style=saga] body:not(.fy) #bar [data-act=study]{padding-inline:2.2rem;--cap:2.2rem}html[data-style=saga] body:not(.fy) #bar [data-act=study]:before{background:rgba(255,246,228,.17)}
+
+/* you, standing where the light falls */
+html[data-style=saga] .stage{margin:0 -1.25rem;border-radius:0;background:linear-gradient(transparent,var(--dawn) 26%,transparent 60%,var(--dawn) 88%,transparent)}
+html[data-style=saga] .stage canvas,html[data-style=saga] .stage:after{mask:linear-gradient(transparent,rgba(0,0,0,.12) 9%,rgba(0,0,0,.5) 20%,#000 36%,#000 68%,rgba(0,0,0,.4) 86%,transparent 98%)}
+html[data-style=saga] .stage:after{inset:0;background:linear-gradient(transparent 50%,rgba(10,8,6,.5))}
+html[data-style=saga] .stage .glass{display:none}html[data-style=saga] .who1{margin-top:0;position:relative}html[data-style=saga] .who1 b{font-size:2.5rem!important;line-height:1.1!important}
+html[data-style=saga] .prf{margin:0 -1.25rem;padding:8.5rem 1.25rem 3rem;border-radius:0;background:linear-gradient(transparent,var(--dawn) 26%,transparent 60%,var(--dawn) 90%,transparent)}
+html[data-style=saga] .prf canvas,html[data-style=saga] .prf:after{mask:linear-gradient(transparent,rgba(0,0,0,.14) 10%,rgba(0,0,0,.55) 22%,#000 38%,#000 80%,rgba(0,0,0,.4) 91%,transparent)}
+html[data-style=saga] .prf b{font-size:1.9rem!important}html[data-style=saga] .prf .bdgs{right:1.25rem;top:2.6rem}
+
+/* doors: light on the threshold */
+html[data-style=saga] .jgrid{gap:.9rem 1.5rem;margin-top:1.5rem}
+html[data-style=saga] .jdoor{position:relative;border-radius:0!important;padding:1rem .2rem 1.15rem;background:radial-gradient(50% 74% at 50% 100%,var(--rise),transparent)}
+html[data-style=saga] .jdoor b{font:400 1.375rem/1.2 var(--show);letter-spacing:0;color:var(--text)}
+html[data-style=saga] :is(.jdoor,.stats button):after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--edgel),var(--gold),var(--edgel));mask:var(--N)}
+html[data-style=saga] .jdoor:not(.jpro):before,html[data-style=saga] :is(.pane,.srm) b:after,html[data-style=saga] .plan b:after,html[data-style=saga] button.row:not(.ico) b:after{content:'';display:inline-block;width:.42rem;height:.42rem;border:solid var(--gold);border-width:2px 2px 0 0;transform:rotate(45deg);margin-left:.55rem;vertical-align:.14em}
+html[data-style=saga] .jdoor:before{position:absolute;right:.5rem;top:1.6rem}
+html[data-style=saga] .stats button{position:relative;border-radius:0;background:none}
+
+/* chosen, again: the style cards and the banners */
+html[data-style=saga] .vibe,html[data-style=saga] .scgrid button{position:relative;border-radius:0!important;background:none;box-shadow:none!important;padding:.6rem .5rem 1rem}
+html[data-style=saga] :is(.vibe,.scgrid button,.frs button)[aria-pressed=true]{background:radial-gradient(50% 70% at 50% 100%,var(--rise),transparent)}
+html[data-style=saga] :is(.vibe,.scgrid button)[aria-pressed=true]:after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--gold),var(--b1),var(--gold));mask:var(--N)}
+html[data-style=saga] .vibe:not([aria-pressed=true]) .vb-pic{opacity:.62}
+html[data-style=saga] .vibe b{font:400 1.25rem/1.2 var(--show)}
+html[data-style=saga] .vb-pic.saga{border-radius:0;background:radial-gradient(70% 60% at 60% 45%,#4a3721,transparent),#0f0e0d}html[data-style=saga] .vb-pic.saga{mask:radial-gradient(closest-side,#000 74%,transparent)}html[data-style=saga] .vb-pic.saga u{height:5px;border-radius:0;background:#e9dfcf;mask:var(--N)}html[data-style=saga] .vb-pic.saga u:last-child{width:100%;height:22px;background:radial-gradient(closest-side,var(--hot),var(--end))}
+html[data-style=saga] .scgrid canvas{border-radius:0;outline:0!important;background:none;mask:radial-gradient(closest-side,#000 60%,transparent)}
+
+/* small pictures: seen through mist, their name below them */
+html[data-style=saga] .topic{overflow:visible;border-radius:0!important;background:none;color:var(--text);text-shadow:none;padding:0 .2rem;width:9.4rem;height:8.6rem;font:400 1.1875rem/1.2 var(--show)}
+html[data-style=saga] .topic canvas{height:6.6rem;border-radius:0!important;mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent) intersect,linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+html[data-style=saga] .rpic{border-radius:50%;background:none;overflow:visible}html[data-style=saga] .rpic canvas{mask:radial-gradient(closest-side,#000 62%,transparent)}html[data-style=saga] .road .cur .rpic{box-shadow:0 0 30px 2px var(--rise),0 0 0 1px var(--gold)}
+html[data-style=saga] .bdg.unmet{background:radial-gradient(closest-side,var(--fill),transparent);box-shadow:none}
+
+/* a panel rises like the edge of the earth at dawn */
+html[data-style=saga] #sheet:not(.page){--paper:var(--card);border-radius:50% 50% 0 0/1.7rem 1.7rem 0 0;padding-top:.5rem}
+html[data-style=saga][data-shade=dark] #sheet:not(.page){--paper:#171513;--card:#221f1c;--fill:#2f2b27}
+html[data-style=saga] #sheet:not(.page):before{content:'';position:absolute;inset:-1px 0 auto;height:6rem;border-radius:50% 50% 0 0/1.7rem 1.7rem 0 0;border-top:2px solid var(--b1);background:radial-gradient(50% 90% at 50% 0,var(--rise),transparent);mask:linear-gradient(90deg,transparent 4%,#000,transparent 96%);pointer-events:none}
+html[data-style=saga] #sheet:not(.page) #sheetTitle{font:400 1.6rem/1.2 var(--show);letter-spacing:0}
+html[data-style=saga] #sheet:not(.page) #close{background:none}html[data-style=saga] #sheet:not(.page) #close .i{width:1.35rem;height:1.35rem}
+
+/* words gathered by a pool of light instead of a card */
+html[data-style=saga] #body :is(.sum,.thk,.ask,.chk,.help,.old,.pool,.kept,.tri div,.icode,.bub,.them){border-radius:0;border:0;box-shadow:none;background:radial-gradient(50% 50% at 50% 50%,var(--card) 45%,transparent)}
+html[data-style=saga] #body :is(.faq,.lad,.att,.ck,.wks,.fdemo,.hrow){background:none;border-radius:0;padding-inline:0}html[data-style=saga] .hrow+.hrow{margin-top:2rem}
+html[data-style=saga] #body :is(.bub.mine,.me){border-radius:0;background:radial-gradient(50% 50% at 50% 50%,var(--fill) 45%,transparent);color:var(--text)}
+html[data-style=saga] #body .psg{position:relative;background:none;border-radius:0;padding:.2rem 0 .2rem 1.25rem}
+html[data-style=saga] .psg:before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(transparent,var(--gold) 30%,var(--b1) 50%,var(--gold) 70%,transparent)}
+html[data-style=saga] .things button{--card:transparent;border-radius:0;background:radial-gradient(closest-side,var(--fill),transparent)}
+html[data-style=saga] input[type=checkbox]{background:linear-gradient(var(--mute) 0 0) 50%/100% 3px no-repeat}html[data-style=saga] input[type=checkbox]:after{background:var(--mute)}html[data-style=saga] input[type=checkbox]:checked{background-image:linear-gradient(90deg,transparent,var(--gold))}html[data-style=saga] input[type=checkbox]:checked:after{background:var(--b1);box-shadow:0 0 16px 3px var(--rise)}
+html[data-style=saga] .wkd{background:none;border-radius:0}html[data-style=saga] .wkd span{border-radius:0}html[data-style=saga] .wkd :checked+span{color:var(--text);background:radial-gradient(50% 90% at 50% 100%,var(--rise),transparent);box-shadow:inset 0 -3px var(--gold)}
+html[data-style=saga] #dn{border-radius:0;border-bottom:2px solid var(--lit);background:linear-gradient(transparent 20%,rgba(233,176,76,.22))}
+html[data-style=saga] .plr,html[data-style=saga] .cmp{border-radius:0;border:0;box-shadow:none;background:linear-gradient(90deg,transparent,var(--paper) 14% 86%,transparent)}html[data-style=saga] .cmp{background:var(--paper)}html[data-style=saga] #pp{color:var(--on);background:var(--b2)}
+html[data-style=saga] #toast{border-radius:0;max-width:96vw;padding:.95rem 2.6rem;background:linear-gradient(90deg,transparent,#14110e 14% 86%,transparent)}html[data-style=saga] #toast:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--lit);mask:var(--N)}
+html[data-style=saga] .find{width:min(430px,100vw);padding:4.6rem 3.6rem 5rem;border-radius:0;box-shadow:none;background:radial-gradient(closest-side,var(--paper) 80%,transparent)}html[data-style=saga] .find span{display:inline-block;margin-top:.7rem;padding:.6rem 1.6rem;color:var(--gold);font-weight:600;background:var(--foot2)}
+html[data-style=saga] #ver{--cap:1rem;padding-inline:1.2rem!important}
+html[data-style=saga] .bagtop{background:linear-gradient(90deg,transparent,var(--paper) 12% 88%,transparent)}
+html[data-style=saga] .things [aria-pressed=true]{outline:0;background:radial-gradient(60% 80% at 50% 100%,var(--rise),transparent),radial-gradient(closest-side,var(--fill),transparent)}
+html[data-style=saga] .rpic .i{color:var(--hot)}
+html[data-style=saga] #body h3:first-child{margin-top:.5rem}
+/* the Bible itself: charcoal with only a trace of the book's colour */
+html[data-style=saga] body:not(.fy,.paged,.inday){background:color-mix(in srgb,var(--edge) 18%,#12100e)!important}
+html[data-style=saga] body:not(.fy,.paged,.inday) #edge{background-color:color-mix(in srgb,var(--edge) 18%,#12100e)}html[data-style=saga] body:not(.fy,.paged,.inday) #edgeb{background-color:color-mix(in srgb,var(--edge) 18%,#12100e)}
+html[data-style=saga] #water{background:rgba(233,176,76,.07)}html[data-style=saga] #water svg{fill:rgba(233,176,76,.07)}
+html[data-style=saga] .v:not(.s) .k{border:0;padding-left:1.2rem;position:relative}html[data-style=saga] .v:not(.s) .k:before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(transparent,var(--lit) 30% 60%,transparent)}
+/* focus is always seen: gold on pages, pale on pictures, and inside the edge where a thing reaches the side of the screen */
+html[data-style=saga] :focus-visible{outline-color:var(--gold)}html[data-style=saga] :is(.s,#bar,#top,#tabbar,.days,.fin) :focus-visible{outline-color:var(--lit)}html[data-style=saga][data-shade=light] body.paged #tabbar :focus-visible{outline-color:var(--gold)}html[data-style=saga] :is(.today,.pane,.srm):focus-visible{outline-offset:-5px}html[data-style=saga] h1:focus-visible,html[data-style=saga] h2:focus-visible{outline:0}
+html[data-style=saga] .jdoor:not(.jpro){display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+@media (max-height:700px){html[data-style=saga] .today{--see:12.6rem}html[data-style=saga] .today .tv{padding-bottom:5.2rem;zoom:1.08}}
+@media (max-width:350px){html[data-style=saga] body:not(.fy) #bar{gap:0}html[data-style=saga] body:not(.fy) #bar [data-act=study]{padding-inline:1.7rem;--cap:1.7rem}html[data-style=saga] #body :is(.pane,.srm){padding-right:6.6rem}html[data-style=saga] :is(.pane,.srm) .pic{width:9.6rem}html[data-style=saga] :is(.pane,.srm) b{font-size:1.25rem}html[data-style=saga] .hi h1{font-size:1.35rem}}
+html[data-style=saga][data-shade=light] .vb-pic.saga{background:radial-gradient(#fff6e2,#e3cfae)}html[data-style=saga][data-shade=light] .vb-pic.saga u{background:#17130f}html[data-style=saga][data-shade=light] .vb-pic.saga u:last-child{background:radial-gradient(closest-side,var(--b1),var(--b3))}
+/* the moving water lies over the still picture: only where that is solid, or the mist doubles */
+html[data-style=saga] .today>canvas.live{mask:linear-gradient(transparent calc(100% - var(--see) + 6rem),#000 calc(100% - var(--see) + 7rem),#000 calc(100% - 6.6rem),transparent calc(100% - 4.6rem))}

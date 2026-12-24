@@ -1,0 +1,129 @@
+/* Saga, FORGED. Ephesians 6:10-17 (the armour, the shield) and 1 Peter 1:7 (gold refined by fire). Loaded last.
+   Plates are drawn in saga/*.svg and stretched as nine pieces, so corners keep their shape at any size and focus rings still show. */
+@font-face{font-family:Marcellus;font-display:swap;src:url(saga/marcellus-latin-400-normal.woff2) format('woff2')}
+/*POLYS*/
+html[data-style=saga]{--disp:Marcellus,var(--serif);--seam:url(saga/seam.svg);--gold:url(saga/gold.svg);--grain:url(saga/hammer.webp) 0 0/80px}
+html[data-style=saga][data-shade=dark]{--paper:#171514;--deepr:#0f0e0d;--card:#242120;--fill:#37322f;--line:#3b3531;--accent:#e8b566;--on:#1d1206;--btn:#e2b568;--main:var(--gold);--pane:url(saga/pane-d.svg);--box:url(saga/box-d.svg);--tl:url(saga/tl-d.svg);--tr:url(saga/tr-d.svg);--bl:url(saga/bl-d.svg);--keel:url(saga/keel-d.svg);--herop:url(saga/hero-d.svg);--rim:url(saga/rim-d.svg);--well:url(saga/well-d.svg);--barp:url(saga/bar-d.svg);--sheetp:url(saga/sheet-d.svg);--brz:linear-gradient(#f3cf97,#8a6236 40%,#7d5a35 70%,#d9a865);--tk:#0b0a09;--sheetc:#1d1a19}
+html[data-style=saga][data-shade=light]{--paper:#e2dfd9;--deepr:#d6d2ca;--card:#f3f1ed;--fill:#d3cec5;--line:#c3bcb0;--mute:#565047;--accent:#7f4e10;--on:#fbf3e4;--btn:#1d1a18;--main:url(saga/iron.svg);--pane:url(saga/pane-l.svg);--box:url(saga/box-l.svg);--tl:url(saga/tl-l.svg);--tr:url(saga/tr-l.svg);--bl:url(saga/bl-l.svg);--keel:url(saga/keel-l.svg);--herop:url(saga/hero-l.svg);--rim:url(saga/rim-l.svg);--well:url(saga/well-l.svg);--barp:url(saga/bar-l.svg);--sheetp:url(saga/sheet-l.svg);--brz:linear-gradient(#d9ab6d,#94683a 40%,#6f4a26);--tk:#bdb6a9;--sheetc:#efece7}
+html[data-style=saga][data-shade=dark] #sheet:not(.page){--paper:#1d1a19;--card:#2a2624;--fill:#3a3431}html[data-style=saga][data-shade=light] #sheet{--seam:url(saga/seam-l.svg)}html[data-style=saga][data-shade=light] #sheet:not(.page){--paper:#efece7;--card:#fbfaf7}
+
+/* the ground: one light from above, falling off */
+html[data-style=saga] #sheet.page:not([data-kind=day]){background:linear-gradient(var(--paper),var(--deepr) 75%)}
+html[data-style=saga] #sheet.page:not([data-kind=day]):after{background:linear-gradient(transparent,var(--deepr) 78%)}
+
+/* letters: cut, not printed */
+html[data-style=saga] #sheet.page #sheetTitle{font:400 2.15rem/1.1 var(--disp);letter-spacing:-.005em}
+html[data-style=saga] .hi h1{font:400 1.56rem/1.15 var(--disp);letter-spacing:-.015em}
+html[data-style=saga] #body h3{font:400 1.45rem/1.2 var(--disp);letter-spacing:0;margin:2rem 0 .7rem}html[data-style=saga] #body h3:first-child{margin-top:.2rem}
+html[data-style=saga] :is(.pane b,.srm b,.jdoor b){font:400 1.28rem/1.16 var(--disp);letter-spacing:0}
+html[data-style=saga] :is(.who1 b,.prf b){font:400 1.8rem/1.15 var(--disp);letter-spacing:0}
+
+/* plates */
+html[data-style=saga] #tabbar{border:0 solid transparent;border-radius:0}
+html[data-style=saga] #body .set :is(select,.field,input[type=time]),html[data-style=saga] #body .duo button{border:0 solid transparent;border-radius:0;box-shadow:none}
+html[data-style=saga] :is(.stats,.things,.bk,.chips) button,html[data-style=saga] .chips a{border:0 solid transparent;border-radius:0;box-shadow:none;background-color:transparent}
+html[data-style=saga] :is(.pane,.srm,.plan,.vibe,.kept,.pool,.psg,.ask,.chk,.help,.sum,.thk,.lad,.hrow,.clues,.mis,.jdoor,.btn,.att,.ck,.find,.field,.duo){border:0 solid transparent;border-radius:0;box-shadow:none;background-color:transparent}
+html[data-style=saga] :is(.stats,.things,.bk) button,html[data-style=saga] :is(.srm,.plan,.vibe,.kept,.pool,.psg,.ask,.chk,.help,.sum,.thk,.lad,.hrow,.clues,.mis,.att,.ck,.find){border-image:var(--box) 102 168 fill/34px 56px/12px;overflow:visible}
+html[data-style=saga] #body :is(.pane,.srm,.plan,.jdoor,.vibe):hover{background-color:transparent}
+
+/* a row on Home: the picture is set into the end of the plate, with the curve of a shield's rim */
+html[data-style=saga] .pane{border-image:var(--pane) 102 156 fill/34px 52px/12px;padding:1rem 0 1rem 1.25rem;min-height:7rem;margin:.95rem 0;gap:.4rem}
+html[data-style=saga] .pane .pic{align-self:stretch;width:7.8rem;height:auto;margin:-1rem 0;border-radius:0;overflow:visible;background:var(--brz);clip-path:var(--pic)}
+html[data-style=saga] .pane .pic canvas{border-radius:0;left:1.6px;clip-path:var(--pic)}
+html[data-style=saga] .pane .bauble{right:2.3rem;top:.3rem}
+html[data-style=saga] .pane small{margin-bottom:.15rem}
+
+/* the verse of the day: the shield */
+html[data-style=saga] .today{border:0 solid transparent;border-radius:0;box-shadow:none;background:none;overflow:visible;border-image:var(--herop) 117 198 150 fill/39px 66px 50px/12px;padding:1.6rem 1.5rem 2.1rem;height:auto;min-height:max(18.5rem,min(47vh,26rem));margin-bottom:1.4rem}
+html[data-style=saga] .today>canvas{border-radius:0;clip-path:var(--hero)}
+html[data-style=saga] .today:after{content:'';position:absolute;z-index:0;inset:0;pointer-events:none;border:0 solid transparent;border-image:var(--rim) 117 198 150/39px 66px 50px/12px}
+html[data-style=saga] .rime{left:44px;right:44px;top:-12px}
+html[data-style=saga] .today #snow{clip-path:var(--hero);border-radius:0}
+
+/* gold refined by fire: the one main button */
+html[data-style=saga] .btn{border-image:var(--box) 102 168 fill/22px 37px/8px;border-radius:0}
+html[data-style=saga] :is(.btn.main,.today .go,.nx){border:0 solid transparent;border-radius:0;background:none;border-image:var(--main) 114 120 fill/38px 40px/12px;color:var(--on);font-weight:600}
+html[data-style=saga] .btn.main{min-height:56px;font-size:1.0625rem}
+html[data-style=saga] :is(.today .go,.nx){border-image:var(--gold) 114 120 fill/30px 32px/9.5px;color:#1d1206;padding:.7rem 1.75rem}
+
+/* small choices */
+html[data-style=saga] .chips :is(button,a){border-image:var(--box) 102 168 fill/20px 33px/7px;background:none!important;padding-inline:1rem}
+html[data-style=saga] .chips [aria-pressed=true]{border-image:var(--main) 114 120 fill/28px 30px/9px;color:var(--on)!important}
+
+/* pressed into the metal */
+html[data-style=saga] :is(.field,.duo),html[data-style=saga] #body .set :is(select,.field,input[type=time]){border-image:var(--well) 66 96 fill/22px 32px/12px;background-color:transparent!important}
+html[data-style=saga] .duo{padding:4px 7px}html[data-style=saga] .duo button{border-radius:0;min-height:44px}
+html[data-style=saga] #body .duo [aria-pressed=true]{background:none;border-image:var(--box) 102 168 fill/20px 33px/7px}
+
+html[data-style=saga] #body .set:has(select):before{content:'';position:absolute;z-index:1;right:1.35rem;top:50%;width:.5rem;height:.5rem;margin-top:-.42rem;border:solid var(--accent);border-width:0 1.6px 1.6px 0;rotate:45deg;pointer-events:none}
+
+/* lists of settings: no box, only fine lines that swell and fade */
+html[data-style=saga] #body :is(.row,.set){background-color:transparent;border-radius:0!important;padding-inline:.15rem}
+html[data-style=saga] #body :is(.row:has(+.row),.set:has(+.set)):after{left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--line) 18%,var(--line) 70%,transparent)}
+html[data-style=saga] .row.ico>.i{background:none;color:var(--accent);padding:.35rem}
+
+/* the tab bar: one long plate, lit from inside where you are */
+html[data-style=saga] #tabbar,html[data-style=saga] body.paged #tabbar{border-image:var(--barp) 102 210 78 fill/34px 70px 26px/12px;background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;height:62px;left:max(.7rem,calc(50% - 13rem));right:max(.7rem,calc(50% - 13rem))}
+html[data-style=saga] body:not(.paged) #tabbar{--barp:url(saga/bar-d.svg)}
+html[data-style=saga] body:not(.paged) .news:after{box-shadow:0 0 0 2.5px #1d1b1a!important}
+html[data-style=saga] #tabbar button{border-radius:0}
+html[data-style=saga] .tpill,html[data-style=saga][data-shade] body.paged .tpill{border-radius:0;background:radial-gradient(50% 80% at 50% 100%,rgba(236,150,62,.3),transparent)}
+html[data-style=saga] .tpill:after{content:'';position:absolute;left:2px;right:2px;bottom:-9px;height:12px;background:var(--seam) center/100% 100%}
+
+/* a sheet's top edge is the rim of a shield */
+html[data-style=saga] #sheet:not(.page){border-radius:0;border:0 solid transparent;border-top-width:26px;background-clip:padding-box;border-image:var(--sheetp) 78 180 0 fill/26px 60px 0}
+html[data-style=saga] #sheet:not(.page) #grab{padding:0 0 .4rem;margin-top:-8px}
+
+/* Journey */
+html[data-style=saga] .stage{border-radius:0;margin:0 -1.25rem;height:min(50vh,430px);clip-path:var(--stage)}
+html[data-style=saga] .jgrid{gap:6px}html[data-style=saga] .jdoor b{color:var(--text)} /* five plates that make one shield */
+html[data-style=saga] .jdoor{border-image:var(--bl) 102 150 fill/34px 50px/12px;padding:1.1rem 1.1rem 1.15rem}
+html[data-style=saga] .jdoor:nth-child(1){border-image-source:var(--tl);padding-top:1.5rem}html[data-style=saga] .jdoor:nth-child(2){border-image-source:var(--tr);padding-top:1.5rem}
+html[data-style=saga] .jpro{border-image-source:var(--keel);padding-bottom:1.7rem}
+html[data-style=saga] .xb{height:8px;border-radius:0;background:var(--tk);clip-path:polygon(0 50%,2% 18%,6% 4%,12% 0,88% 0,94% 4%,98% 18%,100% 50%,98% 82%,94% 96%,88% 100%,12% 100%,6% 96%,2% 82%)}
+html[data-style=saga] .xb i{border-radius:0;background:linear-gradient(90deg,#8a5a2a,#d99a48 60%,#ffe2a6)}html[data-style=saga][data-shade=light] .xb i{background:linear-gradient(90deg,#5f380c,#a8681d)}
+html[data-style=saga] .mis{padding:.5rem 0 .3rem}html[data-style=saga] .mis>div{background:none;border-radius:0!important}
+
+/* badges are small shields */
+html[data-style=saga] .bdg:not(.coin){box-shadow:none;background:linear-gradient(115deg,rgba(255,255,255,.42),transparent 42%,rgba(60,25,0,.28)),var(--mt);border-radius:0;clip-path:var(--shield)}html[data-style=saga] .bdg.unmet{background:linear-gradient(var(--fill),var(--card))}html[data-style=saga][data-shade=light] .bdg.unmet{background:linear-gradient(#f1eee9,#c9c3b8)}
+
+/* pictures you choose from */
+html[data-style=saga] .topic{border-radius:0;overflow:visible;background:none}html[data-style=saga] .topic canvas{border-radius:0;clip-path:var(--cut)}
+html[data-style=saga] .prf{border-radius:0;clip-path:var(--hero);padding-bottom:1.9rem}html[data-style=saga] .prf:before{content:'';position:absolute;inset:0;border:0 solid transparent;border-image:var(--rim) 117 198 150/39px 66px 50px/12px}
+html[data-style=saga] .scgrid canvas{border-radius:0;clip-path:var(--cut)}
+html[data-style=saga] .stage:before{content:'';position:absolute;z-index:1;left:0;right:0;bottom:0;height:32px;background:url(saga/arc.svg) 0 0/100% 100%}
+
+/* hammer marks, only on the plates you hold */
+html[data-style=saga] :is(.pane,.jdoor){isolation:isolate;position:relative}
+html[data-style=saga] :is(.pane,.jdoor):before{content:'';position:absolute;z-index:-1;inset:3px;background:var(--grain);clip-path:var(--cut);opacity:.24;pointer-events:none}
+
+/* the lit line belongs to Scripture */
+html[data-style=saga] :is(.clue p,.s .in:has(>.t:last-child)):after{content:'';display:block;width:9rem;height:14px;margin:1.1rem auto 0;background:var(--seam) center/100% 100%}
+
+/* choosing a style */
+html[data-style=saga] .vibe[aria-pressed=true]{position:relative;border-image:var(--herop) 117 198 150 fill/22px 37px 28px/6.7px}
+html[data-style=saga] .vibe[aria-pressed=true]:after{content:'';position:absolute;inset:0;pointer-events:none;border:0 solid transparent;border-image:var(--rim) 117 198 150/22px 37px 28px/6.7px}
+html[data-style=saga] .vibe{padding:.9rem .8rem 1.4rem}
+html[data-style=saga] .vb-pic.saga{border-radius:0;clip-path:var(--cut)}html[data-style=saga] .vb-pic.saga u{border-radius:0;clip-path:polygon(0 30%,6% 0,94% 0,100% 30%,100% 70%,94% 100%,6% 100%,0 70%)}html[data-style=saga] .vb-pic.saga u:last-child{background:linear-gradient(#f3d9a4,#b27d3b)}
+
+/* tabs in a sheet: the one you are on is lit from below */
+html[data-style=saga] #tabs button{border-radius:0;padding-inline:.8rem}html[data-style=saga] #tabs [aria-selected=true]{background:var(--seam) center 100%/100% 14px no-repeat}
+html[data-style=saga] #sheet:not(.page) #sheetTitle{font:400 1.5rem/1.2 var(--disp)}html[data-style=saga] #sheet:not(.page) #close{background:none}
+
+/* the tree: shields on the branches, molten where it has grown */
+html[data-style=saga] .tk.off{fill:var(--card);stroke:var(--line)}html[data-style=saga] .tk.next{fill:var(--card);stroke:var(--accent)}html[data-style=saga] .tk.on{fill:#e9b765;stroke:#fff0cf;stroke-width:1.2}
+html[data-style=saga] .gtree g circle{fill:#ea9440}html[data-style=saga] .gtree path[stroke^="#"]{stroke:#f0b45c}html[data-style=saga] .gtree path[fill^="#"]:not(.tk){fill:#d9a04c}
+
+/* the rest of the app */
+html[data-style=saga] .pool{color:var(--text);padding-block:1.5rem}
+html[data-style=saga] :is(.stats,.things,.bk,.grid) button,html[data-style=saga] .w,html[data-style=saga] #ver{border:0 solid transparent;border-radius:0;background:none;border-image:var(--box) 102 168 fill/20px 33px/7px}
+html[data-style=saga] :is(.w[aria-expanded=true],.grid .done){border-image:var(--main) 114 120 fill/26px 28px/8px;color:var(--on)}
+html[data-style=saga] .things button[aria-pressed=true]{outline:0}html[data-style=saga] .things button[aria-pressed=true]:before{content:'';position:absolute;inset:0;pointer-events:none;border:0 solid transparent;border-image:var(--rim) 117 198 150/18px 30px 23px/5.5px}
+html[data-style=saga] body:not(.paged):not(.fy) #bar button{border:0 solid transparent;border-radius:0;background:none;border-image:url(saga/box-d.svg) 102 168 fill/20px 33px/7px;color:#fff}
+html[data-style=saga] .srm .pic{border-radius:0;clip-path:var(--cut)}html[data-style=saga] .srm canvas{border-radius:0}
+html[data-style=saga] .rpic{border-radius:0;clip-path:var(--cut)}html[data-style=saga] .road .cur .rpic{box-shadow:none;background:var(--brz)}html[data-style=saga] .road .cur .rpic canvas{inset:2.5px;width:calc(100% - 5px);height:calc(100% - 5px);clip-path:var(--cut)}
+html[data-style=saga] .jch .btn.main{white-space:nowrap;padding-inline:1.2rem}
+html[data-style=saga] .bub{border-radius:4px 18px 4px 18px/4px 9px 4px 9px}html[data-style=saga] .bub.mine{border-radius:18px 4px 18px 4px/9px 4px 9px 4px}
+html[data-style=saga] .cmp{border-radius:26px 26px 0 0/10px 10px 0 0}html[data-style=saga] #toast{border-radius:22px/9px}
+@media (max-width:350px){html[data-style=saga] .pane .pic{width:6.6rem}html[data-style=saga] .pane{padding-left:1.05rem}html[data-style=saga] .pane .bauble{right:1.7rem}}
+@media (forced-colors:active){html[data-style=saga] :is(button,select,.field){border:1px solid!important}}

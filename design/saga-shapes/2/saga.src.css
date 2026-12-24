@@ -1,0 +1,133 @@
+/*! Saga, direction 2: the door (John 10:9). Built from saga.src.css with build.cjs. Loaded last. */
+@font-face{font-family:Marcellus;font-weight:400;font-display:swap;src:url(saga/marcellus.woff2) format('woff2')}
+html[data-style=saga]{--disp:Marcellus,'Alegreya',Georgia,serif;--stoneline:linear-gradient(90deg,transparent,var(--edgeln) 12% 88%,transparent);--mask:@@win}
+html[data-style=saga][data-shade=dark]{--paper:#110f0e;--card:#1f1c1a;--text:#f6f1e9;--mute:#b0a698;--line:#3a332c;--fill:#2e2925;--accent:#e2a65a;--btn:#f3d3a0;--on:#1a130b;--edgeln:#574836;--frame:@@frameD;--winl:@@winD;--slab:@@slabD;--slabon:@@slabOn;--main:@@btnD;--tab:@@tabD;--spill:#e8a95240;--brow:@@browD;--sheet:#1f1c1a}
+html[data-style=saga][data-shade=light]{--paper:#e3ddd1;--card:#f5f1e9;--text:#171411;--mute:#5a5145;--line:#cfc6b6;--fill:#ddd5c6;--accent:#7c4a12;--btn:#1b1714;--on:#fff4e0;--edgeln:#ad9b7f;--frame:@@frameL;--winl:@@winL;--slab:@@slabL;--slabon:@@slabOnL;--main:@@btnL;--tab:@@tabL;--spill:#fffaf0;--brow:@@browL;--sheet:#f5f1e9}
+S{
+/* page: dark stone, seen second */
+#sheet.page:not([data-kind=day]){background:@@grain var(--paper)}
+#sheet.page #sheetTitle,.hi h1{font:400 2.1rem/1.15 var(--disp);letter-spacing:-.005em}
+.hi h1{font-size:1.625rem}
+#sheet.page #back:not([hidden])+h2{font-size:1.9rem}
+#body h3{font:400 1.4rem/1.2 var(--disp);letter-spacing:0;margin:2rem 0 .7rem}
+#body h3:empty{margin:.9rem 0}
+#body h3:first-child{margin-top:.3rem}
+
+/* 1. the great door: today, the hall in Journey, the banner */
+.today,.stage,.prf{border-radius:0;background:none;box-shadow:none;overflow:visible}
+.today{height:auto;min-height:max(20rem,min(50vh,27rem));padding:3rem 2.3rem 2rem;text-align:center;margin-bottom:1.7rem}
+.today>canvas,.stage>canvas,.prf>canvas{border-radius:0;-webkit-mask:@@door 0 0/100% 100%;mask:@@door 0 0/100% 100%;background:#1b1714}
+.today:before,.stage:before,.prf:before{content:'';position:absolute;z-index:-3;inset:auto 0 -1.5rem;height:3rem;background:radial-gradient(50% 50%,var(--spill),transparent);pointer-events:none}
+.today:after,.stage:after,.prf:after{content:'';position:absolute;z-index:0;inset:0;background:var(--frame) 0 0/100% 100%;pointer-events:none}
+.today .lab{font-size:.9375rem}
+.today .tv{margin:auto 0;border-top:.6rem solid transparent;padding:0 .1rem;text-wrap:balance}
+.today .tb{position:relative;z-index:1;margin-top:.6rem}
+.today #snow{border-radius:50% 50% 0 0/25% 25% 0 0;inset:17px 20px 12px}
+.today .go{border-radius:0;background:@@go 0 0/100% 100%;color:#1a130b;padding:.75rem 1.4rem .6rem}
+.today .rime{left:0;right:0;top:0;height:33.4%;background:@@snow 0 0/100% 100%;opacity:.95}
+.stage{height:min(50vh,430px)}
+.stage>canvas{filter:none}
+.prf:before{z-index:-1;inset:0;height:auto;background:linear-gradient(transparent 35%,#0a0806cc 82%);-webkit-mask:@@door 0 0/100% 100%;mask:@@door 0 0/100% 100%}
+.prf{padding:8.4rem 2.2rem 1.7rem;color:#fff;text-shadow:0 1px 8px #000c}
+.prf b{font:400 1.6rem/1.15 var(--disp);letter-spacing:0}
+.prf .bdgs{top:2.4rem;right:0;left:0;justify-content:center}
+
+/* 2. windows: pictures inside rows, moods */
+.pane .pic,.srm .pic{width:4.75rem;height:6.25rem}
+.pic,.topic{border-radius:0;overflow:visible;background:none;isolation:isolate}
+.pic canvas,.topic canvas{border-radius:0!important;background:var(--fill);-webkit-mask:var(--mask) 0 0/100% 100%;mask:var(--mask) 0 0/100% 100%}
+.pic:after,.topic:after{content:'';position:absolute;inset:0;background:var(--winl) 0 0/100% 100%;pointer-events:none}
+.topics{gap:.8rem;padding-bottom:.7rem}
+.topic{width:6.6rem;height:8.6rem;justify-content:center;padding:.75rem .4rem 1rem;font:400 1.1875rem/1.2 var(--disp)}
+.topic:before{content:'';position:absolute;z-index:-1;inset:50% 2px 2px;background:linear-gradient(transparent,#0a0806c0)}
+.gal .topic{width:auto;height:9rem}.gal .big{height:11rem;font-size:1.5rem}
+
+/* 3. a row on Home is open wall with a threshold under it, no box */
+.pane,.srm{background:none;border-radius:0;box-shadow:none;margin:0;padding:.85rem .3rem .95rem;gap:1.1rem;min-height:0}
+.pane:before,.srm:before{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--stoneline)}
+.pane b,.srm b{font:400 1.3125rem/1.22 var(--disp);letter-spacing:0;margin:.2rem 0}
+.pane .bauble{right:1.45rem;top:.8rem}
+
+/* 4. slabs: shouldered above, firm below */
+.jdoor,.mis,.clues,.lad,.vibe,.hrow,.sum,.thk,.psg,.ask,.chk,.help,.plan,.pool,.old,.wks,.fdemo,.ck,.faq,.tri div,.stats button,.att,.reply,.two button{border-radius:0;background:none;box-shadow:none;border:0 solid transparent;border-image:var(--slab) 18 fill/18px}
+.mis>div,.mis>div:first-child,.mis>div:last-child{background:none;border-radius:0;position:relative}
+.mis>div+div:before,.clues button+button:before{content:'';position:absolute;left:1rem;right:1rem;top:0;height:1px;background:var(--stoneline);opacity:.7}
+.clues button{position:relative}.clues button+button{border:0}
+#body .row,#body .set{background:none;border-radius:0;border:0 solid transparent;border-image:var(--slab) 18 fill/0 18px}
+#body :is(:not(.row)+.row,.row:first-child,:not(.set)+.set,.set:first-child){border-image-width:18px 18px 0;padding-top:1.1rem}
+#body :is(.row:not(:has(+.row)),.set:not(:has(+.set))){border-image-width:0 18px 18px}
+#body :is(:not(.row)+.row,.row:first-child):not(:has(+.row)),#body :is(:not(.set)+.set,.set:first-child):not(:has(+.set)){border-image-width:18px}
+#body .row:has(+.row):after,#body .set:has(+.set):after{background:var(--stoneline);opacity:.7}
+button.row:active{background:none!important;opacity:.7}
+.jgrid{gap:.8rem}
+.jdoor{padding:1.15rem 1.15rem 1rem}
+.jdoor b{font:400 1.375rem/1.2 var(--disp);letter-spacing:0;margin-top:.5rem}
+.jdoor.jpro b{margin:0}
+.vibe{padding:.8rem .7rem}
+.vibe[aria-pressed=true]{border-image-source:var(--slabon);box-shadow:none;outline:0}
+.vb-pic.saga{border-radius:0;-webkit-mask:var(--mask) 0 0/100% 100%;mask:var(--mask) 0 0/100% 100%}
+
+/* 5. buttons: the same arch, pressed flat to a lintel */
+.btn.main{border-radius:0;background:var(--main) 0 0/100% 100%;color:var(--on);min-height:56px;padding-top:.75rem;font-size:1.0625rem}
+.btn:not(.main),.chips button,.chips a,.duo button,.bk button,#body .grid button,.w,#ver,.things button,body:not(.fy) #bar button{border-radius:1rem 1rem 3px 3px/.65rem .65rem 3px 3px!important}
+.field,.srch,.set input[type=time],#body .set select,.duo,.wkd,.icode,#dn{border-radius:1.1rem 1.1rem 3px 3px/.65rem .65rem 3px 3px!important}
+#body .set select,#body .set .field{box-shadow:inset 0 -1px var(--edgeln)}
+.duo{padding:4px}
+.nx,.amen{border-radius:0;background:@@go 0 0/100% 100%;color:#1a130b;padding-top:.35rem}
+
+/* progress: a taper of light in a groove */
+.xb,.mtr{border-radius:0;clip-path:polygon(0 50%,7px 0,calc(100% - 7px) 0,100% 50%,calc(100% - 7px) 100%,7px 100%)}
+.xb{height:9px}.mis .xb{height:7px}
+.xb i,.mtr:before{border-radius:0;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 62%,var(--fill)),var(--accent))}
+.who1{margin-top:1.4rem}.who1 b{font:400 2rem/1.15 var(--disp);letter-spacing:0}
+.cst{bottom:9%;right:1.6rem}
+
+/* medals sit in the stone */
+.bdg{box-shadow:inset 0 1px 0 #fff8,inset 0 0 0 1px #0003,inset 0 0 0 3px #fff3,inset 0 0 0 4px #0003,0 2px 5px #0006}
+.m-bronze{--mt:radial-gradient(circle at 34% 24%,#f0c59a,#b0743f 55%,#7a4a24)}
+.m-event{--mt:radial-gradient(circle at 34% 24%,#f3b1a0,#a8443f 58%,#6d2527)}
+.bdg.unmet{background:color-mix(in srgb,var(--paper) 70%,#000 12%);box-shadow:inset 0 2px 5px #0007,inset 0 0 0 1px var(--line),0 1px 0 var(--line)}
+
+/* 6. the threshold you walk on: tabs */
+#tabbar,^[data-shade] body.paged #tabbar{border-radius:0;height:62px;box-shadow:none;background:none;border:0 solid transparent;border-image:var(--slab) 18 fill/18px;-webkit-backdrop-filter:none;backdrop-filter:none}
+#tabbar button{border-radius:20px 20px 4px 4px}
+.tpill,^[data-shade] body.paged .tpill{border-radius:0;background:var(--tab) 0 0/100% 100%;top:-9px;bottom:1px}
+
+/* 7. sheet: its upper edge is the arch, wide and low */
+#sheet:not(.page),^[data-shade] #sheet:not(.page){border-radius:0;--paper:var(--sheet)}
+#body .jpro b{color:var(--text)}
+#tabs button,#tabs [aria-selected=true]{border-radius:0;background:none}
+#tabs [aria-selected=true]{box-shadow:inset 0 -2px var(--accent)}
+#sheet:not(.page):before{content:'';position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:24px;background:var(--brow) 0 0/100% 100%}
+#sheet:not(.page) #close{background:none}
+S}
+/* 8. on a verse you stand in the doorway and look out */
+html[data-style=saga]:has(body.fy:not(.sheeted)){--edge:#171411!important}
+html[data-style=saga] body.fy:not(.sheeted) #top:before,html[data-style=saga] body.fy:not(.sheeted) #top:after{content:'';position:fixed;z-index:-1;inset:0;pointer-events:none}
+html[data-style=saga] body.fy:not(.sheeted) #top:before{background:@@grain,linear-gradient(100deg,#2b2621,#171411 40%,#1d1916);-webkit-mask:@@rock 0 0/100% var(--ah) no-repeat,linear-gradient(90deg,#000 3.33%,#0000 0 96.67%,#000 0) 0 var(--ah)/100% 100% no-repeat;mask:@@rock 0 0/100% var(--ah) no-repeat,linear-gradient(90deg,#000 3.33%,#0000 0 96.67%,#000 0) 0 var(--ah)/100% 100% no-repeat}
+html[data-style=saga] body.fy:not(.sheeted) #top:after{background:@@rockl 0 0/100% var(--ah) no-repeat,linear-gradient(90deg,#0000 calc(2.05% - .5px),#0a0807 0 calc(2.05% + .5px),#7a5a35 0 calc(3.33% - .8px),#c78a45 0 calc(3.33% + .8px),#0000 0 calc(96.67% - .8px),#c78a45 0 calc(96.67% + .8px),#3a2d21 0 calc(97.95% - .5px),#0a0807 0 calc(97.95% + .5px),#0000 0) 0 var(--ah)/100% 100% no-repeat}
+html[data-style=saga] .s{padding-top:calc(var(--st) + 4.3rem);padding-bottom:calc(var(--tb) + var(--rail) + .3rem)}
+html[data-style=saga]{--ah:210px}
+@media (max-height:700px){html[data-style=saga]{--ah:190px}}
+S{
+/* story stops are windows, lit when read */
+.rpic,.road .cur .rpic{height:5.6rem;border-radius:0;box-shadow:none;overflow:visible;background:none}
+.rpic canvas{-webkit-mask:var(--mask) 0 0/100% 100%;mask:var(--mask) 0 0/100% 100%}
+.road .on .rpic:after,.road .cur .rpic:after{content:'';position:absolute;inset:0;background:var(--winl) 0 0/100% 100%}
+.road .cur .rpic:after{inset:-5px}
+.scgrid canvas{border-radius:0;-webkit-mask:var(--mask) 0 0/100% 100%;mask:var(--mask) 0 0/100% 100%;height:7rem}
+.scgrid [aria-pressed=true] canvas{outline:0}.scgrid [aria-pressed=true] b{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.row.ico>.i{background:none;padding:.35rem;color:var(--accent)}
+.cst b{background:var(--accent);color:var(--card)}
+.cap{left:1.55rem}.cap:before{left:-1.55rem}
+body.fy #bar{right:.7rem}
+/* the tree: seeds, lit one by one */
+.gtree .tk.off{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+.gtree .tk.next{fill:var(--card);stroke:var(--accent);stroke-width:1.8}
+.gtree .tk.on{stroke:#ffe9c0;stroke-width:1.5}
+.gtree .tk.on[fill="#6fc7ff"],.gtree path[fill="#6fc7ff"]{fill:#8fb8c4}
+.gtree path[stroke="#6fc7ff"]{stroke:#8fb8c4}
+.tw{fill:#5a4a3e}
+S}
+/* the doorway is stone in shade in both modes, so its threshold is dark too */
+html[data-style=saga][data-shade=light] body:not(.paged){--slab:@@slabD;--tab:@@tabD}

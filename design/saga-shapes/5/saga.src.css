@@ -1,0 +1,101 @@
+/* Saga, direction 5: leaf and current. Built from saga.src.css by build.cjs. Federo: SIL OFL 1.1, saga/FEDERO-LICENSE.txt */
+@font-face{font-family:Federo;src:url(saga/federo.woff2) format('woff2');font-display:swap}
+html[data-style=saga]{
+--L:${leaf({a:.42,b:52,t:58,u:88})}$;--V:${join(veinPath({a:.42,b:52,t:58,u:88}),rimPath({a:.42,b:52,t:58,u:88},box(),'move to'))}$;--B:${leaf({a:.32,b:36,f:4,t:24,u:84})}$;--S:${leaf({a:.36,b:26,f:3,t:18,u:34})}$;
+--disp:Federo,'Alegreya',Georgia,serif;
+&[data-shade=dark]{--paper:#100f0e;--card:#211e1c;--line:#38332e;--fill:#322d29;--text:#f6f1e8;--mute:#aea59b;--accent:#e6ad4e;--btn:#f3ead9;--on:#17120c;
+ --leaf:linear-gradient(100deg,#1b1917 0,#262220 55%,#312a24 100%);--vein:linear-gradient(90deg,#f0b957,#c98a34 45%,#8a5a22 80%,#6b4720);--stem:#b27a30;--rim:rgba(255,232,196,.34);--main:linear-gradient(100deg,#e4d6bd,#fbf5e9 60%,#fffdf6);--mv:#b8791f}
+&[data-shade=light]{--paper:#e6e2dc;--card:#f7f4ef;--line:#cbc4ba;--fill:#dbd5cc;--text:#171412;--mute:#5a534c;--accent:#85500a;--btn:#171412;--on:#fdf8ee;
+ --leaf:linear-gradient(100deg,#f3efe9 0,#faf8f4 55%,#fffdfa 100%);--vein:linear-gradient(90deg,#9a5f12,#b47a2a 45%,#c79a57 80%,#d3b27e);--stem:#a06a20;--rim:rgba(255,255,255,.95);--main:linear-gradient(100deg,#0f0d0c,#1d1916 60%,#2c251f);--mv:#d99a3c}
+
+/* titles */
+#sheet.page #sheetTitle,.hi h1,#body .fhi h2,#body .ghd h2,.big1,#body .sh{font:400 2.1rem/1.12 var(--disp);letter-spacing:0}
+.hi h1{font-size:1.8rem}
+#body h3{font:400 1.45rem/1.2 var(--disp);letter-spacing:0;margin-top:2.1rem}#body h3:first-child{margin-top:.4rem}
+:is(.pane,.srm,.plan) b,.jdoor b,.who1 b,.prf b,.vibe b{font-family:var(--disp);font-weight:400;letter-spacing:0}
+:is(.pane,.srm,.plan) b{font-size:1.32rem;line-height:1.16}.jdoor b{font-size:1.4rem;line-height:1.15}.who1 b{font-size:1.9rem}.prf b{font-size:1.7rem}.vibe b{font-size:1.35rem}
+
+/* the leaf: every card. The surface and its lines are painted on the two spare layers, so nothing in the card is cut and focus rings stay whole */
+:is(.pane,.srm,.plan,.jdoor,.vibe,.today,.btn.main,.today .go,.find,.sum,.thk,.psg,.ask,.chk,.help,.hrow,.fdemo,.wks,.ck,.faq,.old,.reply){background:none;border-radius:4px;box-shadow:none;isolation:isolate;position:relative}
+:is(.pane,.srm,.plan,.jdoor,.vibe,.btn.main,.today .go,.find,.sum,.thk,.psg,.ask,.chk,.help,.hrow,.fdemo,.wks,.ck,.faq,.old,.reply):before{content:'';position:absolute;z-index:-2;inset:0;width:auto;height:auto;border-radius:0;background:var(--su,var(--leaf));clip-path:var(--L);transition:none}
+:is(.pane,.srm,.plan,.jdoor,.today,.find,.reply):after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--rim),var(--rim)) 0 0/100% 50% no-repeat,var(--vein) 0 100%/100% 50% no-repeat;clip-path:var(--V)}
+:is(.pane,.srm){min-height:7.9rem;margin:.8rem 0;padding:1.35rem 0 1.35rem 1.6rem}
+.pane>div,.srm>div{margin-right:43%}
+.find{position:fixed}.stick{position:sticky}.grow .gcard{position:absolute}.pool{border-radius:0;background:var(--leaf);clip-path:var(--L)}.pool:before{border-radius:0;height:8px;background:var(--vein)}
+/* the picture fills the leaf up into its point, behind one sweeping cut */
+:is(.pane,.srm) .pic{position:absolute;z-index:-1;inset:0;width:auto;height:auto;border-radius:0;background:none;clip-path:var(--L)}
+:is(.pane,.srm) .pic canvas{left:auto;right:0;width:48%;border-radius:0;filter:saturate(.62);clip-path:shape(from 46% 0,line to 100% 0,line to 100% 100%,line to 0 100%,curve to 46% 0 with 30% 84%/10% 26%)}
+.srm>div{margin-right:40%}.srm .pic canvas{width:42%}.srm{padding-block:1.6rem}:is(.sum,.thk,.psg,.ask,.chk,.help,.old,.hrow){padding:1.7rem 1.5rem 1.6rem 1.6rem}.hrow .btn{padding-inline:1rem;white-space:nowrap}
+.mtr{height:4px;border-radius:0;width:7.5rem;clip-path:shape(from 0 50%,curve to 100% 50% with 6% -20%/60% 30%,curve to 0 50% with 60% 70%/6% 120%)}.mtr:before{border-radius:0;min-width:9px}
+
+/* the stem: one vine down the page, thinning as it goes. Each card is a leaf on it, joined at its lower point */
+.pane>div:before{content:'';position:absolute;z-index:-3;left:-14px;top:-13px;bottom:0;width:30px;background:var(--stem)}
+.pane>div:before{clip-path:${join(stemPath({g:13,s:8,w0:2.4,w1:2.4},{x:(p,px)=>`${+(px+14).toFixed(1)}px`,y:box(14,13).y}),stemPath({g:13,s:-4,w0:0.9,w1:0.9},{x:(p,px)=>`${+(px+14).toFixed(1)}px`,y:box(14,13).y},'move to'))}$}#gf>div:before{clip-path:${join(stemPath({g:13,s:8,w0:.5,w1:2.8},{x:(p,px)=>`${+(px+14).toFixed(1)}px`,y:box(14,13).y}),stemPath({g:13,s:-4,w0:1,w1:0.9},{x:(p,px)=>`${+(px+14).toFixed(1)}px`,y:box(14,13).y},'move to'))}$}#gx>div:before{clip-path:${join(stemPath({w0:2.4,w1:.4},{x:(p,px)=>`${+(px+14).toFixed(1)}px`,y:box(14,13).y}))}$}
+#gb:after{opacity:.85}#gs:after{opacity:.7}#gx:after{opacity:.58}
+
+/* today's verse: the biggest leaf, where the vine begins */
+.today{height:auto;min-height:max(21.5rem,min(48vh,26.5rem));padding:3.2rem 1.9rem 2.6rem 2.1rem;margin-bottom:0}
+#body .today>canvas,.today #snow{border-radius:0!important;clip-path:${leaf({a:.6,b:84,f:13,t:180,u:118})}$}
+#body .today:after{clip-path:${join(veinPath({a:.6,b:84,f:13,t:180,u:118,w:4}),rimPath({a:.6,b:84,f:13,t:180,u:118,r:1.3},box(),'move to'))}$}
+#body .today[style*=hidden]:after,.grow .today:after{display:none}.grow .gcard canvas{clip-path:none!important}
+.today .rime{left:46%;right:12%;top:3px;height:15px;transform:rotate(-2deg)}.today .tv{margin-top:.55rem}
+
+/* the main button: a blade. Bone in the dark, ink in the light */
+:is(.btn.main,.today .go):before{background:var(--main);clip-path:var(--B)}
+:is(.btn.main,.today .go):after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--mv);clip-path:${join(veinPath({a:.32,b:36,f:4,t:24,u:84,w:2.6}))}$}
+.btn.main{border-radius:4px;min-height:60px;font-size:1.0625rem;color:var(--on)}
+.today .go{padding:.8rem 1.6rem;color:#17120c;--main:linear-gradient(100deg,#e4d6bd,#fffdf6);--mv:#b8791f}.today .go:before{clip-path:var(--S)}.today .go:after{content:none}
+#mv,.cmp .main{isolation:isolate}.cmp .main{min-height:48px}
+
+/* the tab bar: one long leaf lying on the water */
+#tabbar,body.paged #tabbar,&[data-shade=dark] body.paged #tabbar{background:none;box-shadow:none;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none;isolation:isolate;height:64px;left:max(.7rem,calc(50% - 13rem));right:max(.7rem,calc(50% - 13rem))}
+#tabbar:before,#tabbar:after{content:'';position:absolute;inset:0;z-index:-2;background:var(--bar,linear-gradient(100deg,#1a1715,#27221e));clip-path:${leaf({a:.22,b:38,f:5,t:26,u:80})}$;pointer-events:none}
+&[data-shade=light] body.paged{--bar:linear-gradient(100deg,#f1ede7,#fffdfa)}
+#tabbar:after{z-index:-1;background:linear-gradient(var(--rim),var(--rim)) 0 0/100% 50% no-repeat,var(--vein) 0 100%/100% 50% no-repeat;clip-path:${join(veinPath({a:.22,b:38,f:5,t:26,u:80,w:1.8}),rimPath({a:.22,b:38,f:5,t:26,u:80},box(),'move to'))}$}
+.tpill,body.paged .tpill,&[data-shade=dark] body.paged .tpill{border-radius:0;padding:0;top:auto;bottom:8px;height:4px;background:linear-gradient(90deg,transparent,var(--accent) 45%,var(--accent) 75%,transparent);clip-path:shape(from 16% 100%,curve to 84% 0 with 40% 55%/62% 0,curve to 16% 100% with 68% 100%/46% 90%)}
+body:not(.paged) .tpill{--accent:#f0b957}
+#tabbar button{border-radius:8px;padding-bottom:6px}
+
+/* the Journey tab: doors are pairs of leaves on one stem, joined at their lower points */
+.stage{border-radius:0;background:none;clip-path:${leaf({a:.5,b:92,f:12,t:180,u:110})}$;margin-inline:-6px}
+.jdoor{--su:url(saga/veins.svg) 100% 0/auto 100% no-repeat,var(--leaf)}.jgrid{gap:14px 8px;margin-top:1.5rem}
+.jdoor{padding:1.6rem .6rem 1.4rem 1.75rem;min-height:8.6rem}.jdoor:not(.jpro):nth-child(odd){padding:1.6rem 1rem 1.4rem 1.45rem}
+.jdoor:not(.jpro):before{clip-path:${leaf({a:.55,b:62,f:8,t:70,u:64})}$}.jdoor:not(.jpro):after{clip-path:${join(veinPath({a:.55,b:62,f:8,t:70,u:64}),rimPath({a:.55,b:62,f:8,t:70,u:64},box(),'move to'))}$}
+.jdoor:not(.jpro):nth-child(odd):before,.jdoor:not(.jpro):nth-child(odd):after{transform:scaleX(-1)}
+.jdoor:not(.jpro):nth-child(odd) b:before{content:'';position:absolute;z-index:-3;right:-18px;top:-14px;bottom:0;width:28px;background:var(--stem);clip-path:${join(stemPath({g:14,s:5,w0:2.4,w1:2.4},{x:(p,px)=>`${+(px+14).toFixed(2)}px`,y:box(14,14).y}),stemPath({g:14,s:-4,w0:1,w1:1},{x:(p,px)=>`${+(px+14).toFixed(2)}px`,y:box(14,14).y},'move to'))}$}
+.jdoor:first-child b:before{-webkit-mask:linear-gradient(transparent,#000 50%);mask:linear-gradient(transparent,#000 50%)}
+.jpro b{color:var(--text)}.jpro{margin-top:.2rem;padding:1.4rem 1.5rem 1.4rem 1.75rem;min-height:6.4rem}
+
+/* lists: no box. Words on the page with a fine current between them */
+#body :is(.row,.set),#body .kept{background:none;padding-inline:.2rem;border-radius:4px!important}
+#body :is(.row:has(+.row),.set:has(+.set)):after,.clues button+button:before,.mis>div+div:before,.lad li+li:before{content:'';position:absolute;left:0!important;right:0!important;bottom:0;height:2px;background:linear-gradient(90deg,var(--stem),var(--line) 34%,var(--line) 70%,transparent);clip-path:shape(from 0 50%,curve to 100% 50% with 12% -30%/50% 50%,curve to 0 50% with 50% 60%/12% 130%)}
+.clues button+button:before,.mis>div+div:before,.lad li+li:before{bottom:auto;top:0}.clues button,.mis>div,.lad li{position:relative;border:0!important}
+.clues,.mis>div{background:none!important;border-radius:0!important}.clues{overflow:visible}.clues button{padding-inline:.2rem}.mis>div{padding:1rem .2rem 1.1rem}
+.row.ico>.i{background:none!important;color:var(--accent)!important;width:2rem;height:2rem;padding:.2rem}
+
+/* flowing meters: a stream that ends in a point */
+.xb,.mis .xb{height:10px;border-radius:0;background:var(--fill);clip-path:shape(from 0 72%,curve to 100% 20% with 22% 0%/60% 34%,curve to 0 72% with 72% 88%/30% 112%)}.xb i{border-radius:0;background:linear-gradient(90deg,var(--stem),var(--accent) 70%);clip-path:shape(from 0 0,line to 86% 0,curve to 100% 50% with 94% 4%/97% 30%,curve to 86% 100% with 97% 70%/94% 96%,line to 0 100%)}
+
+/* pictures you choose from, and your own page */
+.topic,.prf{border-radius:0!important;clip-path:${leaf({a:.5,b:46,f:6,t:50,u:52})}$}.topic{width:9.6rem;height:7rem;padding:.9rem 1.1rem;font:400 1.3rem/1.1 var(--disp)}.topic canvas{border-radius:0!important;filter:saturate(.62)}.topics{gap:.3rem}
+.prf{clip-path:${leaf({a:.5,b:70,f:9,t:84,u:110})}$;padding:6rem 1.6rem 1.8rem 1.7rem;margin-inline:-4px}.prf .bdgs{right:1.7rem;top:1.5rem}.rpic{border-radius:0;clip-path:var(--S)}
+/* medals are leaves (Revelation 22:2). Coins stay round */
+.bdg:not(.coin){border-radius:0;box-shadow:none;clip-path:${leaf({a:.62,b:38,f:2,t:20,u:16})}$;background:radial-gradient(circle at 78% 14%,rgba(255,255,255,.55),transparent 55%),var(--mt)}.bdg.unmet:not(.coin){background:var(--fill)}.bgrid .bdg{width:64px;height:64px}
+
+/* choices: words, and a stroke of the vein under the chosen one */
+.duo{background:none!important;padding:0;border-radius:0}.duo button{min-height:48px;border-radius:4px}.duo [aria-pressed=true]{color:var(--text);background:none!important;box-shadow:none}
+#tabs{gap:.2rem;padding-bottom:.7rem}#tabs button{padding:0 .8rem;border-radius:4px}#tabs [aria-selected=true]{background:none}
+.duo button,#tabs button{position:relative}:is(.duo [aria-pressed=true],#tabs [aria-selected=true]):after{content:'';position:absolute;left:8%;right:8%;bottom:1px;height:5px;background:linear-gradient(90deg,var(--stem),var(--accent));clip-path:shape(from 0 100%,curve to 100% 0 with 24% 30%/60% 10%,curve to 0 100% with 66% 70%/34% 100%)}
+.chips button,.chips a,.qz button,.nx,.amen,.w,#body .grid button,.bk button,.things button,#ver,body:not(.fy) #bar button,#body .set select,.field:not(textarea,.big),.set input[type=time]{border-radius:0!important;clip-path:var(--S)}:is(.chips button,.chips a,.qz button,.nx,.amen,.w,.grid button,.bk button,.things button,#ver,#bar button,select,.field,.topic,input[type=checkbox]):focus-visible{clip-path:none!important;outline-offset:1px}
+.stats button{background:none}.bk [aria-current]{box-shadow:none;background:color-mix(in srgb,var(--accent) 30%,var(--card))}.lad{background:none;padding:0 .2rem}.things button{--b:transparent!important}.things [aria-pressed=true]{outline:0;background:color-mix(in srgb,var(--accent) 40%,var(--card))!important}
+.chips button,.chips a{min-height:46px;padding-inline:1.2rem}textarea.field{border-radius:2px 18px 2px 18px/2px 60px 2px 60px}#body .set select{padding-left:1.2rem}
+input[type=checkbox]{border-radius:0;clip-path:${leaf({a:.4,b:19,f:1,t:10,u:14})}$}input[type=checkbox]:checked{background:var(--accent)}
+.vibe{padding:1.1rem 1rem 1.5rem 1.15rem}.vibe[aria-pressed=true]:before{background:var(--vein)}.vibe[aria-pressed=true]:after{content:'';position:absolute;z-index:-1;inset:3px;background:var(--card);clip-path:var(--L)}.vb-pic{height:88px;border-radius:0;clip-path:var(--S)}.vb-pic.saga u{border-radius:0!important;clip-path:shape(from 0 100%,curve to 100% 0 with 8% 0/70% 10%,curve to 0 100% with 92% 100%/30% 90%)}
+
+/* the sheet rises like a wave, its crest on the right */
+#sheet:not(.page){border-radius:0;clip-path:shape(from 0 58px,curve to 56% 9px with 0 24px/22% 9px,curve to 100% 0 with 78% 9px/93% 7px,line to 100% calc(100% + 60px),line to 0 calc(100% + 60px),close)}#sheet:not(.page):before{content:'';position:absolute;inset:0 0 auto;height:60px;pointer-events:none;background:linear-gradient(90deg,var(--stem),var(--accent) 60%,var(--stem));clip-path:shape(from 0 58px,curve to 56% 9px with 0 24px/22% 9px,curve to 100% 0 with 78% 9px/93% 7px,curve to 56% 11.4px with 93% 8.4px/78% 11.4px,curve to 0 58px with 22% 11.4px/1.4px 25px)}#grab{padding-top:1.5rem}#sheet:not(.page) #close{background:none}#sheet:not(.page) #close .i{width:1.3rem;height:1.3rem}
+
+/* over a verse: the stem comes in under the reference and climbs past the three signs */
+body.fy #bar:before{content:'';position:absolute;pointer-events:none;right:-.35rem;bottom:-.55rem;top:-3.2rem;width:100vw;background:linear-gradient(90deg,#c98a34,#f0b957 60%,#ffe3a6);clip-path:shape(from 0 100%,curve to calc(100% - 58px) calc(100% - 5px) with 26% calc(100% - 9px)/60% calc(100% - 3px),curve to calc(100% - 5px) calc(100% - 58px) with calc(100% - 30px) calc(100% - 7px)/calc(100% - 7px) calc(100% - 34px),curve to calc(100% - 9px) 0 with calc(100% - 2px) 60%/calc(100% - 16px) 30%,curve to calc(100% - 7.4px) calc(100% - 58px) with calc(100% - 17.4px) 30%/calc(100% - 4.6px) 60%,curve to calc(100% - 58px) calc(100% - 7.4px) with calc(100% - 9.6px) calc(100% - 30px)/calc(100% - 26px) calc(100% - 9.6px),curve to 0 100% with 60% calc(100% - 5.2px)/26% calc(100% - 10px))}
+@supports not (clip-path:shape(from 0 0,line to 1px 1px)){:is(.pane,.srm,.plan,.jdoor,.vibe,.btn.main,.today .go,#tabbar):before,.today>canvas,.stage,.topic,.prf{border-radius:42% 2px 42% 2px/46px 2px 46px 2px!important}:is(.pane,.srm,.plan,.jdoor,.today,.btn.main,.today .go,#tabbar):after,.pane>div:before,.jdoor b:before,#bar:before{display:none}}
+}
