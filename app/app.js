@@ -26,7 +26,8 @@ const feed=$('#feed'),water=$('#water'),wave=$('#water svg'),sheet=$('#sheet'),b
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 
 /* free Bible versions: id, name, note */
-const VERS=[['bsb','Berean Standard','Modern and clear, 2022'],['web','World English','Modern, close to the wording'],['kjv','King James','1611, the classic'],['asv','American Standard','1901, formal'],['ylt','Young’s Literal','1898, word for word']];
+const VERS=[['bsb','Berean Standard','Modern and clear, 2022'],['web','World English','Modern, close to the wording'],['kjv','King James','1611, the classic'],['asv','American Standard','1901, formal'],['ylt','Young’s Literal','1898, word for word'],['rv1909','Reina-Valera 1909','In Spanish. En español']];
+const spanish=(t=S.tr)=>/^rv/i.test(t);
 /* ---------- saved state (this device only) ---------- */
 const KEY='stillwater';
 const DEFAULTS={name:'',goal:15,tr:'bsb',size:1,look:'colour',style:'cozy',shade:'phone',keys:true,voice:true,mode:'foryou',theme:'Peace',pos:'JHN.1.1',tpos:0,saved:{},gone:{},notes:{},noteAt:{},hl:{},likes:{},mem:{},fy:null,v:2,at:0,plan:null,read:{},days:{},day:{},done:{},ser:{},sound:false,music:'hymns',noise:'stream',deco:true,motion:true,about:{age:'',sex:'',needs:[],set:false},st:{},prac:{},got:{},loot:{},av:{},rpg:'',lvl:0,rate:1,friends:{},week:5,pact:'',started:false};
@@ -75,11 +76,13 @@ function get(path){
     if(cache.size>90)cache.delete(cache.keys().next().value)}
   return cache.get(path)}
 const BOOKS=await get('books.json');
-const B=Object.fromEntries(BOOKS.map((b,i)=>[b[0],{i,name:b[1],ch:b[2],total:b[2].reduce((a,c)=>a+c,0)}]));
+const ES='Génesis,Éxodo,Levítico,Números,Deuteronomio,Josué,Jueces,Rut,1 Samuel,2 Samuel,1 Reyes,2 Reyes,1 Crónicas,2 Crónicas,Esdras,Nehemías,Ester,Job,Salmos,Proverbios,Eclesiastés,Cantares,Isaías,Jeremías,Lamentaciones,Ezequiel,Daniel,Oseas,Joel,Amós,Abdías,Jonás,Miqueas,Nahúm,Habacuc,Sofonías,Hageo,Zacarías,Malaquías,Mateo,Marcos,Lucas,Juan,Hechos,Romanos,1 Corintios,2 Corintios,Gálatas,Efesios,Filipenses,Colosenses,1 Tesalonicenses,2 Tesalonicenses,1 Timoteo,2 Timoteo,Tito,Filemón,Hebreos,Santiago,1 Pedro,2 Pedro,1 Juan,2 Juan,3 Juan,Judas,Apocalipsis'.split(',');
+/* name follows the version being read, en is always English, one is for a single chapter (Psalm 23, Salmo 23) */
+const B=Object.fromEntries(BOOKS.map((b,i)=>[b[0],{i,en:b[1],get name(){return spanish()?ES[i]:b[1]},get one(){return b[0]==='PSA'?spanish()?'Salmo':'Psalm':this.name},ch:b[2],total:b[2].reduce((a,c)=>a+c,0)}]));
 let total=0;for(const b of BOOKS){B[b[0]].start=total;total+=B[b[0]].total}
 const text=(b,tr=S.tr)=>get(`bible/${tr}/${b}.json`), keysOf=b=>get(`key/${b}.json`).catch(()=>({})), study=(b,c)=>get(`study/${b}/${c}.json`);
 const parse=r=>{const[b,c,v]=r.split('.');return{b,c:+c,v:parseInt(v)||1}}, idOf=o=>`${o.b}.${o.c}.${o.v}`;
-const human=r=>{const m=r.split('.');return `${m[0]==='PSA'?'Psalm':B[m[0]]?.name||m[0]} ${m[1]}:${m[2]}`};
+const human=r=>{const m=r.split('.');return `${B[m[0]]?.one||m[0]} ${m[1]}:${m[2]}`};
 const valid=r=>{const m=/^([1-3A-Z]{3})\.(\d+)\.(\d+)$/.exec(r||'');return !!(m&&B[m[1]]&&B[m[1]].ch[m[2]-1]>=+m[3]&&+m[3]>0)};
 const toGlobal=o=>{const k=B[o.b];let n=k.start+o.v-1;for(let i=0;i<o.c-1;i++)n+=k.ch[i];return n};
 function fromGlobal(n){let lo=0;while(lo<65&&B[BOOKS[lo+1][0]].start<=n)lo++;const b=BOOKS[lo][0];n-=B[b].start;let c=0;while(n>=B[b].ch[c])n-=B[b].ch[c++];return{b,c:c+1,v:n+1}}
@@ -135,7 +138,7 @@ async function item(i){
   if(list.cards){const card=list.at(i),o=parse(card.ref);let t=card.t,tr='BSB';if(S.tr!=='bsb')try{const y=(await text(o.b,S.tr))[o.c-1][o.v-1];if(y){t=y;tr=S.tr.toUpperCase()}}catch{}
     if(!t)t=(await text(o.b,'bsb'))[o.c-1]?.[o.v-1]||'';const more=card.kind==='on'?(await text(o.b).catch(()=>[]))[o.c-1]?.slice(o.v):0;
     return{...o,more,n:i,id:card.ref,t,tr,card,...look(list,i)}}
-  const o=list.at(i),d=await text(o.b);if(S.mode!=='order')Object.assign(o,look(list,i));return{...o,n:i,id:idOf(o),t:d[o.c-1]?.[o.v-1]||'',head:['kjv','web'].includes(S.tr)&&o.b==='PSA'&&o.v===1?(await get('psalm_titles.json').catch(()=>({})))[o.c]:''}}
+  const o=list.at(i),d=await text(o.b);if(S.mode!=='order')Object.assign(o,look(list,i));return{...o,n:i,id:idOf(o),t:d[o.c-1]?.[o.v-1]||'',head:(spanish()||['kjv','web'].includes(S.tr))&&o.b==='PSA'&&o.v===1?(await get(spanish()?'psalm_titles_es.json':'psalm_titles.json').catch(()=>({})))[o.c]:''}}
 const SIZES=[[45,2.65],[90,2.25],[140,1.95],[200,1.7],[280,1.5],[380,1.32],[1e9,1.16]];
 function slide(x){
   if(x.mood)return card(x);
@@ -303,7 +306,7 @@ async function play(){playing=true;$('[data-act=play]').setAttribute('aria-press
 function stop(){playing=false;clearTimeout(timer);window.speechSynthesis?.cancel();lock?.release?.().catch(()=>{});lock=null;$('[data-act=play]').setAttribute('aria-pressed',false);$('[data-act=play] span').textContent='Listen'}
 function speak(){
   clearTimeout(timer);if(!playing||!cur)return;const id=cur.id,go=()=>{if(playing&&cur.id===id){if(cur.n>=list.len-1)stop();else step(1)}};
-  if(S.voice&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cur.t);u.lang='en-US';u.rate=.92;u.onend=()=>{clearTimeout(timer);timer=setTimeout(go,650)};timer=setTimeout(go,9000+cur.t.length*130);/* in case the phone never says it finished */u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error)){clearTimeout(timer);timer=setTimeout(go,2500+cur.t.length*60)}};window._u=u;speechSynthesis.speak(u)}
+  if(S.voice&&'speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cur.t);u.lang=spanish(cur.tr)?'es-US':'en-US';u.rate=.92;u.onend=()=>{clearTimeout(timer);timer=setTimeout(go,650)};timer=setTimeout(go,9000+cur.t.length*130);/* in case the phone never says it finished */u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error)){clearTimeout(timer);timer=setTimeout(go,2500+cur.t.length*60)}};window._u=u;speechSynthesis.speak(u)}
   else timer=setTimeout(go,2500+cur.t.length*60)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();save(false);stop()}else if(sheet.hidden)resume()});
 
@@ -320,7 +323,7 @@ async function shareImage(){
   let fs=96,lines;do{fs-=3;g.font=`${fs}px Alegreya`;lines=[''];for(const w of words.split(' ')){const t=(lines.at(-1)+' '+w).trim();if(g.measureText(t).width>W-190)lines.push(w);else lines[lines.length-1]=t}}while(lines.length*fs*1.24>700&&fs>24);
   g.fillStyle='#fff';g.textAlign='center';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=22;const top=Math.max(90,(860-lines.length*fs*1.24)/2);lines.forEach((l,i)=>g.fillText(l,W/2,top+fs+i*fs*1.24));
   g.font='500 44px "Alegreya"';g.fillText(quote?`${AUTHORS[x.card.a][0]}, on ${human(x.id)}`:`${human(x.id)}  ${x.tr||S.tr.toUpperCase()}`,W/2,Hh-90);
-  const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],human(x.id).replace(/\W+/g,'-')+'.png',{type:'image/png'});
+  const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],bare(human(x.id)).replace(/\W+/g,'-')+'.png',{type:'image/png'});
   if(navigator.canShare?.({files:[file]}))return navigator.share({files:[file]}).catch(()=>{});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);toast('Image downloaded')}
 async function shareText(t){if(navigator.share)return navigator.share({text:t}).catch(()=>{});await copy(t)}
@@ -394,7 +397,7 @@ async function tNotes(x,here){
   if(!n)h+='<p>None of the six authors wrote on this verse by itself. Try the verses around it, or Related verses.</p>';
   const intro=Object.keys(AUTHORS).filter(a=>(d[a]||[]).some(k=>k[0]===0));
   if(intro.length)h+=`<h3>About this chapter</h3>`+intro.map(a=>`<button class="row intro" data-a="${a}">${esc(AUTHORS[a][0])}</button>`).join('');
-  if(LINKS.length)h+=`<h3>Teachers today</h3><p class="mute who">These open each ministry’s own free website.</p>`+LINKS.map(l=>`<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener noreferrer" href="${esc(l.url({book:B[x.b].name,code:x.b,c:x.c,v:x.v}))}"><b>${esc(l.name)}</b><span class="mute">${esc(l.what)}</span></a>`).join('');
+  if(LINKS.length)h+=`<h3>Teachers today</h3><p class="mute who">These open each ministry’s own free website.</p>`+LINKS.map(l=>`<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener noreferrer" href="${esc(l.url({book:B[x.b].en,code:x.b,c:x.c,v:x.v}))}"><b>${esc(l.name)}</b><span class="mute">${esc(l.what)}</span></a>`).join('');
   put(h);bind('[data-h]',b=>{setHl(x.id,+b.dataset.h);body.querySelectorAll('[data-h]').forEach(q=>q.setAttribute('aria-pressed',q===b));navigator.vibrate?.(8)});bind('.more',b=>{b.previousElementSibling.classList.remove('cut');b.remove()});
   bind('.intro',b=>open(human(x.id).split(':')[0],()=>put(`<h3>${esc(AUTHORS[b.dataset.a][0])}</h3><div class="long">${d[b.dataset.a].filter(k=>k[0]===0).map(k=>paras(k[2])).join('')}</div>`),true))}
 async function tWords(x,here){
@@ -410,7 +413,7 @@ const verse=async(id,tr)=>{const o=parse(id);return(await text(o.b,tr))[o.c-1][o
 async function peek(id){let i=id.replace(/-\d+$/,'');open(human(i),async()=>{const here=guard();let t;try{t=await verse(i)}catch{return here()&&fail()}if(!here())return;put(`<p class="quote">${esc(t)}</p><button class="btn main" id="go">Read from here</button>`);$('#go').onclick=()=>goTo(i)},true)}
 async function tLinks(x,here){const r=((await study(x.b,x.c)).x?.[x.v]||[]);const t=await Promise.all(r.map(async i=>{const s=i.replace(/-\d+$/,''),e=+(i.split('-')[1]||0),o=parse(s),d=(await text(o.b))[o.c-1];return[s,human(s)+(e?'–'+e:''),d.slice(o.v-1,Math.min(e||o.v,o.v+3)).join(' ')]}));if(!here())return;
   put(t.length?t.map(a=>`<button class="row" data-r="${a[0]}"><b>${esc(a[1])}</b><span class="tx">${esc(a[2])}</span></button>`).join(''):'<p>No related verses are listed for this one.</p>');bind('.row',b=>goTo(b.dataset.r))}
-async function tCompare(x,here){const T=await Promise.all(VERS.map(v=>verse(x.id,v[0]).catch(()=>null)));if(!here())return;const p=encodeURIComponent(`${B[x.b].name} ${x.c}:${x.v}`);
+async function tCompare(x,here){const T=await Promise.all(VERS.map(v=>verse(x.id,v[0]).catch(()=>null)));if(!here())return;const p=encodeURIComponent(`${B[x.b].en} ${x.c}:${x.v}`);
   put(VERS.map((v,i)=>`<h3>${v[1]}</h3><p class="long">${T[i]===null?'Not saved on this phone yet.':esc(T[i]||'This translation leaves the verse out of the main text.')}</p>`).join('')+`<h3>Read it in a newer version</h3><p class="mute">These are copyrighted, so they open on Bible Gateway.</p><div class="chips">${['NIV','ESV','NLT','NKJV','CSB','NASB'].map(v=>`<a target="_blank" rel="noopener noreferrer" href="https://www.biblegateway.com/passage/?search=${p}&version=${v}">${v}</a>`).join('')}</div>`)}
 async function tNote(x){put(`<label for="nt" class="mute">${cloud?.signedIn()?'Private, and backed up to your account.':'Only you can see this. It stays on this phone.'}</label><p><textarea id="nt" class="field" placeholder="What stands out to you?">${esc(S.notes[x.id]||'')}</textarea></p>`);$('#nt').oninput=e=>{e.target.value.trim()?S.notes[x.id]=e.target.value:delete S.notes[x.id];S.noteAt[x.id]=Date.now();save()}}
 
@@ -421,11 +424,11 @@ function openWhere(){const here=S.mode==='order'&&cur?cur.b:parse(S.pos).b;testa
   const cell=([k,name])=>{const n=Object.keys(S.read[k]||{}).length/B[k].ch.length;return`<button data-b="${k}" ${k===here?'aria-current="true"':''}>${esc(name)}${n?`<i style="width:${Math.max(6,Math.round(n*100))}%"></i>`:''}</button>`};
   put(`<button class="field srch" id="find"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg>Search, or type John 3:16</button>
   <div class="duo" role="group" aria-label="Testament"><button data-tm="0" aria-pressed="${!testament}">Old Testament</button><button data-tm="1" aria-pressed="${!!testament}">New Testament</button></div>
-  ${PART.slice(testament?4:0,testament?7:4).map(([n,a,b])=>`${n==='Revelation'?'':`<h3>${n}</h3>`}<div class="bk">${BOOKS.slice(a,b).map(cell).join('')}</div>`).join('')}`);$('.sheetHead').insertBefore(H_(`<button id="ver" aria-label="Bible version, ${VERS.find(v=>v[0]===S.tr)[1]}">${S.tr.toUpperCase()}</button>`),$('#close'));bind0('#ver',openVersions);
+  ${PART.slice(testament?4:0,testament?7:4).map(([n,a,b])=>`${n==='Revelation'?'':`<h3>${n}</h3>`}<div class="bk">${BOOKS.slice(a,b).map(([k])=>cell([k,B[k].name])).join('')}</div>`).join('')}`);$('.sheetHead').insertBefore(H_(`<button id="ver" aria-label="Bible version, ${VERS.find(v=>v[0]===S.tr)[1]}">${S.tr.toUpperCase()}</button>`),$('#close'));bind0('#ver',openVersions);
   bind('#find',()=>openSearch(true));bind('[data-tm]',b=>{testament=+b.dataset.tm;show()});bind('[data-b]',b=>openChapters(b.dataset.b))})}
 function openVersions(){open('Bible version',()=>{put(VERS.map(v=>`<button class="row" data-vr="${v[0]}" ${v[0]===S.tr?'aria-current="true"':''}><b>${v[1]}${v[0]===S.tr?' ✓':''}</b><span class="mute">${v[2]}</span></button>`).join('')+'<p class="mute">All of these are free of copyright. For the NIV, ESV or NLT, tap Study, then Compare.</p>');
   bind('[data-vr]',async b=>{try{await text(cur?.b||'JHN',b.dataset.vr)}catch{return toast('That version isn’t saved on this phone yet. Connect to the internet once.')}S.tr=b.dataset.vr;save();refresh();$('#back').click()})},true)}
-const oneName=k=>k==='PSA'?'Psalm':B[k].name;
+const oneName=k=>B[k].one;
 function openChapters(k){if(B[k].ch.length===1)return openVerses(k,1);open(B[k].name,()=>{put(`<p class="mute">Choose a ${k==='PSA'?'psalm':'chapter'}${S.read[k]?'. The filled ones you’ve finished.':''}</p><div class="grid">${B[k].ch.map((_,i)=>`<button class="${S.read[k]?.[i+1]?'done':''}" data-c="${i+1}">${i+1}</button>`).join('')}</div>`);bind('[data-c]',c=>openVerses(k,+c.dataset.c))},true)}
 function openVerses(k,c){open(`${oneName(k)} ${c}`,()=>{put(`<button class="btn main wide" id="rd">Read from the beginning</button><p class="mute">Or start at a verse</p><div class="grid">${Array.from({length:B[k].ch[c-1]},(_,i)=>`<button data-v="${i+1}">${i+1}</button>`).join('')}</div>`);bind('#rd',()=>goTo(`${k}.${c}.1`));bind('[data-v]',v=>goTo(`${k}.${c}.${v.dataset.v}`))},true)}
 
@@ -520,7 +523,7 @@ const planLine=()=>{const p=planState(),n=p.today.filter(([b,c])=>!S.plan.done[b
 function planRead(b,c){if(S.plan&&S.plan.id!=='nav'&&!S.plan.done[b+c]&&PLANS[S.plan.id][1]().includes(b)){S.plan.done[b+c]=dayKey();const p=planState();if(p.read===p.all)toast(`You finished ${PLANS[S.plan.id][0]}.`,5000);else if(p.today.every(([x,y])=>S.plan.done[x+y]))her.earn('p:'+dayKey()),toast('That’s today’s reading from your plan done.',4000)}}
 function openPlans(push){open('Plans and studies',async()=>{const here=guard(),L=await stu.list().catch(()=>[]);if(!here())return;const ks=[...new Set([...S.about.needs,...suggest(S.about)])].map(k=>L.find(s=>s.id===k)).filter(Boolean);let h='';
   if(S.plan?.id==='nav'){h=await yp.card().catch(()=>'');if(!here())return;h=`<h3>Your plan</h3>${h}<h3>Other plans</h3>`}
-  else if(S.plan){const p=planState();h=`<h3>${esc(PLANS[S.plan.id][0])}</h3><progress max="${p.all}" value="${p.read}" aria-label="Plan progress"></progress><p class="mute">${p.read} of ${p.all} chapters</p>${p.today.map(([b,c])=>`<button class="row" data-go="${b}.${c}.1"><b>${b==='PSA'?'Psalm':esc(B[b].name)} ${c}</b><span class="mute">${S.plan.done[b+c]?'Read today':'For today'}</span></button>`).join('')}<h3>Who can see this</h3>${whoSee(!!S.plan.see)}<button class="link" id="px">Stop this plan</button><h3>Other plans</h3>`}
+  else if(S.plan){const p=planState();h=`<h3>${esc(PLANS[S.plan.id][0])}</h3><progress max="${p.all}" value="${p.read}" aria-label="Plan progress"></progress><p class="mute">${p.read} of ${p.all} chapters</p>${p.today.map(([b,c])=>`<button class="row" data-go="${b}.${c}.1"><b>${esc(B[b].one)} ${c}</b><span class="mute">${S.plan.done[b+c]?'Read today':'For today'}</span></button>`).join('')}<h3>Who can see this</h3>${whoSee(!!S.plan.see)}<button class="link" id="px">Stop this plan</button><h3>Other plans</h3>`}
   put(`<h3>Studies for what you’re facing</h3>${ks.slice(0,allSt?99:4).map(s=>`<button class="row" data-st="${s.id}"><b>${esc(s.t)}</b><span class="mute">${esc(s.s)}</span></button>`).join('')}${allSt||ks.length<5?'':'<button class="row" id="as"><b>See all studies</b></button>'}`+(h||'<h3>Read through the Bible</h3>')+'<p class="mute">A chapter counts when you reach its last verse. Miss a day and it simply waits for you.</p>'+(S.plan?.id==='nav'?'':`<button class="row" data-pl="nav"><b>${NAV}</b><span class="mute">Four short readings a day, 25 days a month</span></button>`)+Object.entries(PLANS).filter(([k])=>k!==S.plan?.id).map(([k,p])=>`<button class="row" data-pl="${k}"><b>${p[0]}</b><span class="mute">About ${Math.ceil(p[1]().reduce((n,b)=>n+B[b].ch.length,0)/p[2])} ${Math.ceil(p[1]().reduce((n,b)=>n+B[b].ch.length,0)/p[2])===1?'chapter':'chapters'} a day</span></button>`).join(''));
   bind('[data-st]',b=>stu.study(b.dataset.st));bind('#as',()=>{const y=body.scrollTop;allSt=true;show()});bind('[data-go]',b=>goTo(b.dataset.go));bind('#px',()=>stopPlan());bind('#ypc',()=>yp.page());wireWho();
   bind('[data-pl]',b=>startPlan(b.dataset.pl))},push)}
@@ -539,17 +542,18 @@ function openWidget(){open('Home screen widgets',()=>{const inn=cloud?.signedIn(
 function androidWidget(e){e.innerHTML='<p>Hold the Stillwater icon for shortcuts to today’s verse, search and friends.</p>'}
 
 /* ---------- search ---------- */
-function findRef(q){const m=/^\s*((?:[1-3]\s*)?[a-z][a-z ]*?)\.?\s*(\d+)?(?:\s*[:. ]\s*(\d+))?\s*$/i.exec(q);if(!m)return;const n=m[1].toLowerCase().replace(/\s+/g,'');if(n.length<2)return;const b=BOOKS.find(b=>b[0].toLowerCase()===n)||BOOKS.find(b=>b[1].toLowerCase().replace(/\s+/g,'').startsWith(n));if(!b)return;const r=`${b[0]}.${m[2]||1}.${m[3]||1}`;return valid(r)?r:undefined}
-const plain=t=>t.toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/[“”]/g,'"');
+const bare=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function findRef(q){q=bare(q).replace(/^\s*san\s+/i,'');const m=/^\s*((?:[1-3]\s*)?[a-z][a-z ]*?)\.?\s*(\d+)?(?:\s*[:. ]\s*(\d+))?\s*$/i.exec(q);if(!m)return;const n=m[1].toLowerCase().replace(/\s+/g,'');if(n.length<2)return;const by=f=>BOOKS.find((b,i)=>bare(f(b,i)).toLowerCase().replace(/\s+/g,'').startsWith(n)),es=()=>by((b,i)=>ES[i]),b=spanish()&&es()||BOOKS.find(b=>b[0].toLowerCase()===n)||by(b=>b[1])||es();if(!b)return;const r=`${b[0]}.${m[2]||1}.${m[3]||1}`;return valid(r)?r:undefined}
+const plain=t=>(spanish()?bare(t):t).toLowerCase().replace(/[‘’ʼ]/g,"'").replace(/[“”]/g,'"');
 function openSearch(push=false){open('Search',()=>{
   put('<input class="field" id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search the Bible" placeholder="A word, a phrase, or John 3:16"><div id="res" aria-live="polite"></div>');
   const q=$('#q');q.focus();let t,run=0;q.oninput=()=>{clearTimeout(t);t=setTimeout(go,280)};
   async function go(){const s=q.value.trim(),me=++run,res=$('#res');if(!res)return;if(s.length<2)return res.replaceChildren();
     const ref=findRef(s);let h=ref?`<button class="row" data-r="${ref}"><b>Go to ${esc(human(ref))}</b></button>`:'';
-    const words=plain(s).split(/\s+/),phrase=plain(s),hits=[];let missing=0;
+    const loose=w=>spanish()?w.replace(/[aeioun]/g,c=>({a:'[aá]',e:'[eéê]',i:'[ií]',o:'[oóô]',u:'[uúü]',n:'[nñ]'})[c]):w,words=plain(s).split(/\s+/),phrase=plain(s),hits=[];let missing=0;
     if(s.length>2)await Promise.all(BOOKS.map(async([b],bi)=>{try{(await fetch(`data/bible/${S.tr}/${b}.json`).then(r=>r.json())).forEach((c,i)=>c.forEach((t,j)=>{const l=plain(t);if(words.every(w=>l.includes(w)))hits.push([l.includes(phrase)?0:1,bi,i,j,b,t])}))}catch{missing++}}));
     if(me!==run||!$('#res'))return;hits.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]||a[3]-b[3]);
-    const rx=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/'/g,"['‘’ʼ]").replace(/"/g,'["“”]')).join('|')+')','gi');
+    const rx=new RegExp('('+words.map(w=>loose(w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).replace(/'/g,"['‘’ʼ]").replace(/"/g,'["“”]')).join('|')+')','gi');
     if(s.length>2)h+=`<p class="mute">${hits.length?`${hits.length.toLocaleString('en')} ${hits.length===1?'verse':'verses'}${hits.length>100?', showing the first 100':''}`:ref?'':'No verses match. Try fewer words, or a different spelling.'}${missing?` ${missing} books aren’t saved offline yet.`:''}</p>`;
     h+=hits.slice(0,100).map(x=>{const r=`${x[4]}.${x[2]+1}.${x[3]+1}`;return`<button class="row" data-r="${r}"><b>${esc(human(r))}</b><span class="tx">${x[5].split(rx).map((p,i)=>i%2?`<mark>${esc(p)}</mark>`:esc(p)).join('')}</span></button>`}).join('');
     res.replaceChildren(H_(h));bind('#res [data-r]',b=>goTo(b.dataset.r))}},push)}
@@ -641,7 +645,7 @@ function openSettings(push){open('Settings',()=>{
   const sel=(k,l,o)=>`<label class="set"><span>${l}</span><select data-k="${k}">${o.map(([v,t])=>`<option value="${v}" ${String(S[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
   put(vibes()+`<h3>Reading</h3><label class="set"><span>Your name</span><input class="field" style="max-width:58%" id="nm" maxlength="30" value="${esc(S.name)}"></label>`+
   sel('goal','Daily goal',[5,10,15,20,30,45,60].map(n=>[n,n+' minutes']))+sel('tr','Bible version',VERS.map(v=>[v[0],v[1]]))+sel('size','Text size',[[.88,'Small'],[1,'Medium'],[1.14,'Large'],[1.3,'Extra large']])+(deco.seasonOf()?sel('deco','Christmas decorations',[[true,'On'],[false,'Off']]):'')+sel('look','Verse background',[['colour','Colour'],['night','Night']])+sel('motion','Moving backgrounds',[[true,'On'],[false,'Off']])+sel('keys','Comment under the verse',[[true,'Show'],[false,'Hide']])+sel('sound','Background sound',[[true,'On'],[false,'Off']])+sel('music','Sound in For You and devotionals',MUSIC)+sel('noise','Sound in the Bible',NOISE)+sel('rpg','Journey: levels, story and chests',[['on','On'],['off','Off']])+sel('voice','Listen button',[[true,'Reads aloud'],[false,'Scrolls silently']])+
-  '<h3>More</h3>'+menu([['about2','About you','Your age and what you’re facing'],['taste','Your For You feed','See and change what it has learned'],['credits','Where the texts come from','']])+`<h3>Offline</h3><p class="mute">Pages you open are kept automatically. This saves the whole Bible and all commentary, about ${window.SIZE||'115 MB'}. Use wifi.</p><button class="btn main" id="dl">Save everything for offline</button><p id="dlp" role="status"></p>
+  '<h3>More</h3>'+menu([['about2','About you','Your age and what you’re facing'],['taste','Your For You feed','See and change what it has learned'],['credits','Where the texts come from','']])+`<h3>Offline</h3><p class="mute">Pages you open are kept automatically. This saves the whole Bible and all commentary, about ${window.SIZE||'119 MB'}. Use wifi.</p><button class="btn main" id="dl">Save everything for offline</button><p id="dlp" role="status"></p>
   <h3>Backup</h3><p class="mute">Your notes and progress live only on this phone. Save a copy now and then.</p><div class="chips"><button id="ex">Save a backup</button><button id="im">Restore a backup</button></div><input type="file" id="fi" accept=".json,application/json" hidden>`);
   bind('[data-vibe]',b=>{S.style=b.dataset.vibe;save();dressStyle();body.querySelectorAll('[data-vibe]').forEach(e=>e.setAttribute('aria-pressed',e===b))});
   bind('[data-shade-is]',b=>{S.shade=b.dataset.shadeIs;save();dressShade();body.querySelectorAll('[data-shade-is]').forEach(e=>e.setAttribute('aria-pressed',e===b))});
@@ -658,7 +662,7 @@ async function download(){if(dling)return;const say=t=>{const e=$('#dlp');if(e)e
 function openCredits(){open('Where the texts come from',()=>put(`<p>Almost everything in this app is public domain or openly licensed. The exceptions are short excerpts from today’s teachers, used the way their owners allow. Nothing here is sold.</p>
 <h3>Today’s teachers</h3><p>Excerpts from Ligonier Ministries’ devotionals are under 250 words each, unaltered, and used under their <a class="link" href="https://www.ligonier.org/copyright-policy" target="_blank" rel="noopener">copyright policy</a>. John Piper’s are from ebooks that Desiring God lets anyone share free and unaltered. Each one names its source. Videos aren’t copied. They open on the teachers’ own YouTube channels.</p>
 <h3>Share your faith</h3><p>What Cliffe and Stuart Knechtle say is summarised from their Give Me An Answer videos, in our words and with AI help. It isn’t quoted, and they haven’t checked it. The arguments for and against are quoted from public domain books at <a class="link" href="https://www.gutenberg.org" target="_blank" rel="noopener">Project Gutenberg</a>. The steps, the practice conversations and the “Where to press it” notes were written for this app.</p>
-<h3>Bible</h3><p>Berean Standard Bible, public domain. King James Version (Crown rights apply to printing in the United Kingdom), World English Bible, American Standard Version and Young’s Literal Translation, all public domain.</p>
+<h3>Bible</h3><p>Berean Standard Bible, public domain. King James Version (Crown rights apply to printing in the United Kingdom), World English Bible, American Standard Version, Young’s Literal Translation and the Spanish Reina-Valera 1909, all public domain.</p>
 <h3>Sermons</h3><p>Charles Spurgeon, public domain. Digital edition by lyteword (CC0). The summaries and questions were written for this app with AI help, and so were the short “What it means” notes, the questions and the prayers in the daily devotional.</p>
 <h3>Music and sounds</h3><p>The hymns are public domain scores from the Open Hymnal Project, played with the Fluid piano sounds (MIT licence). The other music, the stream, the rain and the white noise were made for this app.</p>
 <h3>Commentary</h3><p>Spurgeon, Henry, Calvin, Meyer, Wesley, and Jamieson, Fausset & Brown are all public domain. Digital editions by lyteword (CC0), The Pillar Commentary Data (MIT) and the CrossWire Bible Society.</p>

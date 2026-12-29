@@ -1,0 +1,10 @@
+// Reina-Valera 1909: every verse in its place, and none of the printer's marks left behind.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const J=f=>JSON.parse(fs.readFileSync(new URL('../app/data/'+f,import.meta.url),'utf8')),BK=J('books.json'),T=Object.fromEntries(BK.map(b=>[b[0],J(`bible/rv1909/${b[0]}.json`)]));
+const v=r=>{const[b,c,n]=r.split('.');return T[b][c-1][n-1]};
+test('same books, chapters and verses as the other versions, none empty',()=>{for(const[b,,sh]of BK){assert.deepEqual(T[b].map(c=>c.length),sh,b);assert(T[b].flat().every(t=>t.trim()===t&&t.length>3),b)}});
+test('no brackets, double spaces or shouted first words',()=>{for(const b in T)for(const c of T[b]){assert(!/[[\]<>\\]|\s\s/.test(c.join('|')),b);assert(!/^[¿¡]?[A-ZÁÉÍÓÚÑ]{3,}/.test(c[0]),b+' '+c[0])}});
+test('verses this edition numbers differently are where the other versions have them',()=>{for(const[r,s]of Object.entries({'NUM.13.1':'Y Jehová habló','1SA.24.1':'Y como Saúl volvió','1KI.22.44':'Y Josaphat hizo paz','1CH.21.16':'Y alzando David sus ojos','2CH.33.11':'por lo cual Jehová trajo','JOB.38.39':'¿Cazarás','JOB.39.27':'¿Se remonta el águila','JOB.40.1':'A más de eso','JOB.40.15':'He aquí ahora behemoth','HOS.11.12':'Cercóme Ephraim','JON.1.17':'Mas Jehová había prevenido','JON.2.10':'Y mandó Jehová al pez','ACT.19.41':'Y habiendo dicho esto','2CO.13.14':'La gracia del Señor','PSA.119.105':'Lámpara es á mis pies','PSA.23.1':'Jehová es mi pastor'}))assert(v(r).startsWith(s),r+' '+v(r))});
+test('later notes under the letters are gone, the letters end where they end',()=>{for(const b of['ROM','1CO','GAL','PHM','HEB'])assert(T[b].at(-1).at(-1).endsWith('Amén.'),b)});
+test('psalm titles are kept beside the text',()=>{const t=J('psalm_titles_es.json');assert.equal(t[23],'Salmo de David.');assert.match(t[3],/Absalom su hijo\.$/);assert(!t[1])});
+test('it is saved with everything else for offline',()=>{const l=new Set(J('files.json'));for(const b in T)assert(l.has(`data/bible/rv1909/${b}.json`));assert(l.has('data/psalm_titles_es.json'))});

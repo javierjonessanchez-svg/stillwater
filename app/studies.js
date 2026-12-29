@@ -7,7 +7,7 @@ export const dayNo=(start,today)=>Math.round((Date.parse(today)-Date.parse(start
 export function studies(x){const{AUTHORS,fail,linkRow,S,save,open,show,put,bind,toast,esc,get,text,B,guard,dayKey,finishDay,goTo,$}=x;let L=null;
   const all=async()=>L??=[...await get('studies.json'),...BOOKS.map(([b,n])=>({id:'b-'+b,t:n,s:`${B[b].ch.length} days, a chapter a day`,book:b,d:B[b].ch.map((v,i)=>[`${n} ${i+1}`,b,[[i+1,1,i+1,v]],OPEN[i%OPEN.length],'']) }))];
   const find=async id=>(await all()).find(s=>s.id===id),mine=id=>S.st[id],next=s=>{const i=s.d.findIndex((_,i)=>!mine(s.id)?.d[i]);return i<0?s.d.length:i};
-  const ref=([,b,sp])=>`${b==='PSA'?'Psalm':B[b].name} `+sp.map(([c,v,c2,w],i)=>`${i&&c===sp[0][0]?'':c+':'}${v}–${c2!==c?c2+':':''}${w}`).join(', ');
+  const ref=([,b,sp])=>`${B[b].one} `+sp.map(([c,v,c2,w],i)=>`${i&&c===sp[0][0]?'':c+':'}${v}–${c2!==c?c2+':':''}${w}`).join(', ');
   const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>';
   const row=(n,t,sub,on,lock)=>`<button class="row dayr${on?' on':''}" data-d="${n}" ${lock?'disabled':''}><i>${on?tick:n+1}</i><span><b>${esc(t)}</b><span class="mute">${esc(sub)}</span></span></button>`;
   async function passage([,b,sp]){let t=await text(b,S.tr).catch(()=>null),tr=S.tr.toUpperCase();const has=t&&sp.every(([c])=>t[c-1]?.length);if(!has){t=await text(b,'bsb');tr='BSB'}

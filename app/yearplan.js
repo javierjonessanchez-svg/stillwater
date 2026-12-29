@@ -18,7 +18,7 @@ export const spot=i=>`Month ${Math.floor(i/25)+1}, day ${i%25+1}`;
 
 export function yearPlan(x){const{S,save,open,show,put,bind,esc,get,goTo,guard,toast,fail,B,dayKey,who,wireWho,stop,earn,ring}=x;let Y=null,month=0;
   const load=async()=>Y??=await get('navigators.json'),on=()=>S.plan?.id==='nav';
-  const name=([b,c,v,c2,v2])=>{const n=b==='PSA'?'Psalm':B[b].name,full=v===1&&v2===B[b].ch[c2-1],one=B[b].ch.length===1;if(full)return one?n:`${n}${b==='PSA'&&c!==c2?'s':''} ${c}${c2!==c?'–'+c2:''}`;return one?`${n} ${v}–${v2}`:`${n} ${c}:${v}–${c2!==c?c2+':':''}${v2}`};
+  const name=([b,c,v,c2,v2])=>{const n=B[b].one,full=v===1&&v2===B[b].ch[c2-1],one=B[b].ch.length===1;if(full)return one?n:`${n}${b==='PSA'&&c!==c2?'s':''} ${c}${c2!==c?'–'+c2:''}`;return one?`${n} ${v}–${v2}`:`${n} ${c}:${v}–${c2!==c?c2+':':''}${v2}`};
   const nice=d=>new Date(d+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
   const tick='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>';
   const list=i=>`<div class="rdg">${S.plan.cols.map(c=>{const r=Y[i][c],n=esc(name(r)),d=!!S.plan.done[i+'.'+c];return`<div><button class="rtk" data-tk="${i}.${c}" aria-pressed="${d}" aria-label="${n}, read">${tick}</button><button class="rgo" data-go="${r[0]}.${r[1]}.${r[2]}"><b>${n}</b><span class="mute">${COLS[c]}</span></button></div>`}).join('')}</div>`;
