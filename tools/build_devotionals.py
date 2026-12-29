@@ -50,11 +50,11 @@ def build(lang):
     return out
 en,es=build('en'),build('es');assert list(en)==list(es),set(en)^set(es)
 for i in en:
-    for k in('a','n'):assert set(en[i][k])==set(es[i][k]),(i,k,set(en[i][k])^set(es[i][k]))
+    assert set(en[i]['n'])==set(es[i]['n'])and set(es[i]['a'])<=set(en[i]['a']),i # one language may have men and women apart before the other; that one then goes by age
     assert('m'in en[i],'w'in en[i])==('m'in es[i],'w'in es[i]),i
 for x in bad:print('NOT IN THE BIBLE TEXT',*x)
 if'-v'in sys.argv:
     for x in loose:print('quoted words that are not from this chapter:',*x)
 if bad:sys.exit(1)
 for f,d in(('devotionals',en),('devotionals_es',es)):json.dump(d,open(f'{R}app/data/{f}.json','w'),ensure_ascii=False,separators=(',',':'))
-print(len(en),'days in both languages,',sum('ym'in d['a']for d in en.values()),'with men and women apart')
+print(len(en),'days in both languages; men and women apart:',*(sum('ym'in d['a']for d in x.values())for x in(en,es)),'(English, Spanish)')

@@ -77,7 +77,7 @@ Lleves lo que lleves esta mañana, el primer paso es el mismo. Ven a él.
 
 - 30 days are written in English and Spanish, for 30 December 2026 to 28 January 2027. Text: `tools/devotionals/`. Checked and built by `tools/build_devotionals.py`, which stops if a Bible quotation isn't word for word (BSB, Reina-Valera 1909). Not published.
 - Everybody gets the same passage and the same shared part. After that comes "For you", "For what you're facing" if something was picked, a question and a prayer.
-- Asked for on 29 December: men and women from 18 on should be told apart in every age range, because what they face is so different. Five days have all eight parts (18-29, 30-49, 50-64, 65 and over, each for men and for women): LAM.3.24, 1CO.13.4, 2CH.20.12, PSA.139.14, PRO.17.17. The other 25 days have four ages (30 to 64 together), and a few have a short extra paragraph for men or women. They get their eight parts once these five have been read and the tone is right.
+- Asked for on 29 December: men and women from 18 on should be told apart in every age range, because what they face is so different. In English all 30 days have the eight parts (18-29, 30-49, 50-64, 65 and over, each for men and for women). In Spanish five days have them (LAM.3.24, 1CO.13.4, 2CH.20.12, PSA.139.14, PRO.17.17) and the other 25 go by age. On 29 December the user asked to finish one language first, so English comes before more Spanish.
 - Parts are written with "you may" and "maybe": age and gender say something about what is likely, not who somebody is. Not every woman of 35 has children and not every man of 35 has a wife.
 - A Spanish speaker still has to read the Spanish.
 
