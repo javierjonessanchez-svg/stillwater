@@ -408,3 +408,9 @@ html[data-style=saga] #tabs button{border-radius:6px}html[data-style=saga] #body
 /* a mouse gets an answer before the click */
 @media (hover:hover) and (pointer:fine){:is(#body .pane,#body .srm,#body .plan,#body button.row,.vibe):hover{background:color-mix(in srgb,var(--card) 60%,var(--fill))}.btn:hover{opacity:.9}.chips button:not([aria-pressed=true]):hover{opacity:.8}body.paged #tabbar button:hover{color:var(--text)}#bar button:hover .i{scale:1.06}}
 @media (prefers-reduced-motion:reduce){button,.tpill.go{transition:none}button:active{scale:none!important}}
+
+/* a day of the year plan: a tick to press and a reading to open, side by side */
+.rdg{background:var(--card);border-radius:22px;margin:.8rem 0;padding:.25rem .5rem}.rdg>div{display:flex;align-items:center}.rdg>div+div{border-top:1px solid var(--line)}
+.rtk{flex:none;width:52px;height:56px;display:grid;place-items:center;color:transparent}.rtk svg{width:28px;height:28px;box-sizing:border-box;padding:4px;border:2px solid var(--mute);border-radius:50%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.rtk[aria-pressed=true]{color:var(--card)}.rtk[aria-pressed=true] svg{background:var(--accent);border-color:var(--accent)}
+.rgo{flex:1;min-width:0;min-height:56px;text-align:left;padding:.6rem .5rem}.rgo b,.rgo span{display:block}.rgo b{font-weight:600}.rgo .mute{font-size:.875rem}.rtk[aria-pressed=true]+.rgo b{color:var(--mute);font-weight:400}
+html[data-style=saga] .rdg{border-radius:8px}

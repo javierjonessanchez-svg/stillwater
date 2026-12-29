@@ -355,5 +355,11 @@ create or replace function public.invite_preview(code text) returns jsonb langua
   from public.invites i join public.groups g on g.id=i.group_id join public.profiles p on p.id=g.owner where i.code=upper(btrim(invite_preview.code)) and i.expires_at>now()$$;
 revoke all on function public.invite_preview(text) from public;
 grant execute on function public.invite_preview(text) to anon,authenticated;
+-- reading plans friends can see (also in update-2.sql). A row exists only while its owner has chosen that
+create table if not exists public.plans(user_id uuid primary key references public.profiles on delete cascade,
+  plan text not null check(plan ~ '^[a-z]{2,12}$'),done int not null check(done between 0 and 2000),total int not null check(total between 1 and 2000),day int check(day between 0 and 299));
+alter table public.plans enable row level security;revoke all on public.plans from anon,authenticated,public;grant select,insert,update,delete on public.plans to authenticated;
+drop policy if exists mine on public.plans;create policy mine on public.plans for all to authenticated using(user_id=(select auth.uid())) with check(user_id=(select auth.uid()));
+drop policy if exists friends on public.plans;create policy friends on public.plans for select to authenticated using(app.together(user_id) and app.shares(user_id) and not app.blocked(user_id));
 notify pgrst,'reload schema';
 commit;

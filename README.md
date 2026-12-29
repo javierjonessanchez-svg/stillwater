@@ -47,7 +47,7 @@ Tests: `node --test test/sync.test.mjs`, and `node test/smoke.cjs` (needs Playwr
 
 Without this step the app works fully, and friends can still swap check-ins by message. To turn on accounts, sync, groups and messages with a free [Supabase](https://supabase.com) project:
 
-1. **SQL Editor:** paste all of `supabase/setup.sql` and run it. Do this first.
+1. **SQL Editor:** paste all of `supabase/setup.sql` and run it. Do this first. (Already running it from before? Paste `supabase/update-1.sql`, then `supabase/update-2.sql`, once each.)
 2. **Authentication > Sign In / Providers > Email:** turn **Confirm email** off and set the minimum password length to 10. Supabase's free email service only delivers to your own team, so friends would never get a confirmation email.
 3. Put the Project URL and the publishable (or anon) key in `app/config.js`, then publish. Both are meant to be public. Never put the secret or service_role key, or the database password, in this project.
 4. Once your friends have joined, turn off **Allow new users to sign up** so strangers can't make accounts.
@@ -87,6 +87,7 @@ A check-in is a message with a link that holds the sender's name, minutes, weekl
 - **Music:** the piano hymns are public domain scores from the Open Hymnal Project, played with the Fluid (R3) soundfont (MIT licence) by `tools/build_hymns.py`. The other music, the stream, the rain and the white noise are original (`tools/build_music.py`, `tools/build_noise.py`).
 - **Stories and quizzes in For You:** written for this app in `tools/stories.txt` and `tools/quiz.txt`, built by `tools/build_feed.py`, which checks every longer quotation against the Berean Standard Bible.
 - **Verse of the day:** `tools/ordinary.txt`, `tools/meanings.txt` and `tools/special.txt` (holidays), built by `tools/build_daily.py`.
+- **The Bible in a year:** Bible Reading Plan ©2005 The Navigators, all rights reserved, adapted from the Discipleship Journal Bible Reading Plan. They allow unlimited copies for non-commercial use. Keep the notice on the plan’s page.
 - **Related verses:** [OpenBible.info](https://www.openbible.info/labs/cross-references/), CC BY 4.0, shortened to the top 12.
 - **Typefaces:** Alegreya, Alegreya Sans, Noto Serif Hebrew, SIL Open Font License (texts in `app/fonts`).
 

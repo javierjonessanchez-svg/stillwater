@@ -11,7 +11,7 @@ export function merge(a,b){
   for(const k of new Set([...Object.keys(a.notes||{}),...Object.keys(b.notes||{}),...Object.keys(o.noteAt)])){
     const ta=a.noteAt?.[k]||0,tb=b.noteAt?.[k]||0,x=a.notes?.[k],y=b.notes?.[k],t=ta===tb?(x&&y&&x!==y?(x.length>=y.length?x:y):x||y):ta>tb?x:y;if(t)o.notes[k]=t}
   o.hl={...a.hl};for(const k in b.hl||{})if(!o.hl[k]||b.hl[k][1]>o.hl[k][1])o.hl[k]=b.hl[k];
-  o.plan=a.plan&&b.plan&&a.plan.id===b.plan.id?{...n.plan,done:{...m.plan.done,...n.plan.done}}:n.plan===undefined?m.plan??null:n.plan;
+  o.plan=a.plan&&b.plan&&a.plan.id===b.plan.id&&a.plan.start===b.plan.start?{...n.plan,done:{...m.plan.done,...n.plan.done}}:n.plan===undefined?m.plan??null:n.plan;
   o.likes={...a.likes};for(const k in b.likes||{})if(!o.likes[k]||b.likes[k][1]>o.likes[k][1])o.likes[k]=b.likes[k];
   o.read={};for(const s of[a.read,b.read])for(const k in s||{})o.read[k]={...o.read[k],...s[k]};
   o.ser={};for(const k of new Set([...Object.keys(a.ser||{}),...Object.keys(b.ser||{})])){const x=a.ser?.[k],y=b.ser?.[k];if(!x||!y){o.ser[k]=x||y;continue}const[p,q]=(y.at||0)>(x.at||0)?[y,x]:[x,y];o.ser[k]={...p,d:{...q.d,...p.d},a:{...q.a,...p.a}}}

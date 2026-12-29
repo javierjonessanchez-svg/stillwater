@@ -2,6 +2,7 @@
 import {fold,shake} from './motion.js';
 import * as C from './cloud.js';
 import {merge,pack} from './sync.js';
+import {spot} from './yearplan.js';
 export {enabled,me} from './cloud.js';
 export function social(x){
   const {S,save,open,show,put,bind,toast,esc,human,valid,dayKey,secsToday,weekDays,days,goTo,shareText,home,refresh,$,guard,clean}=x;
@@ -18,12 +19,14 @@ export function social(x){
     const old=pack(S),before=JSON.stringify(old),o=r?merge(pack(S),pack(clean(r.data))):pack(S),now=JSON.stringify(o);
     Object.assign(S,o);save(false);if(now!==before)refresh(old);
     if(!r||'fy'in r.data/* older versions stored what the feed learned: take it out */||JSON.stringify(merge(r.data,r.data))!==now)await C.upsert('user_state',{user_id:id,data:o,updated_at:new Date().toISOString()});
-    await activity();shareCard().catch(()=>{})})().finally(()=>busy=null)}
+    await activity();shareCard().catch(()=>{});sharePlan()})().finally(()=>busy=null)}
   // the last two weeks, so a day read offline still counts toward the streak
   async function activity(){const o=[],d=new Date();for(let i=0;i<14;i++){const k=dayKey(new Date(d.getFullYear(),d.getMonth(),d.getDate()-i,12)),m=Math.max(S.done[k]?1:0,Math.min(1440,Math.floor((i?S.days[k]||0:secsToday())/60))),fin=!!S.done[k];
       if(m)o.push({user_id:uid(),day:k,minutes:m,goal:Math.round(fin?Math.min(S.goal,m):Math.max(S.goal,m+1)),ref:S.pos})}if(o.length)await C.upsert('activity',o)}
   /* friends see the character only if you've chosen to show it; turning it off takes it down */
   async function shareCard(){if(!uid())return;const c=await x.her.mine().catch(()=>0);if(c===0)return;if(c)await C.upsert('cards',{user_id:uid(),card:c});else await C.drop(`cards?user_id=eq.${uid()}`)}
+  /* a reading plan, only if its owner chose "Visible to friends". Gives back what went wrong, in words, or nothing */
+  async function sharePlan(){if(!uid())return;try{await x.planReady();const p=x.planCard();if(p)await C.upsert('plans',{user_id:uid(),...p});else await C.drop(`plans?user_id=eq.${uid()}`)}catch(e){return e.status===404?'Friends can’t see plans yet. Whoever runs this app needs to run update-2.sql in Supabase first.':e.message}}
   function soon(){if(!uid())return;clearTimeout(timer);timer=setTimeout(()=>sync().catch(()=>{}),8000)}
   document.addEventListener('visibilitychange',()=>{if(uid()){clearTimeout(timer);sync().catch(()=>{})}});
   addEventListener('online',soon);addEventListener('signedout',()=>toast('You’ve been signed out. Sign in again to keep syncing.',4000));
@@ -141,8 +144,9 @@ export function social(x){
     /* one friend: how they're doing, and what you can do about it */
     function person(m){if(m.you)return account();const n=esc(m.name);open(m.name,()=>{put(`<div class="fhi">${dot(m.id,m.name,'xl')}<h2>${n}</h2><p>${m.hidden?'Keeps their reading private.':m.done?'Finished today.':m.minutes?`Has read ${m.minutes} of ${m.goal} minutes today.`:'Hasn’t read yet today.'}</p></div>
       ${m.hidden?'':`<div class="tri"><div><b>${m.streak}</b><span>${m.streak===1?'day':'days'} in a row</span></div><div><b>${m.count}/${g.week}</b><span>this week</span></div></div>${note(m.id)?`<p class="nt">${esc(note(m.id))}</p>`:''}<button class="btn main wide" data-n="${n}">${m.done?'Send a well done':'Send a nudge'}</button>`}
-      ${m.ref&&valid(m.ref)?`<button class="btn wide" data-r="${esc(m.ref)}">Read ${esc(human(m.ref))} too</button>`:''}${m.card?'<button class="btn wide" id="hr">See their profile</button>':''}
+      ${m.ref&&valid(m.ref)?`<button class="btn wide" data-r="${esc(m.ref)}">Read ${esc(human(m.ref))} too</button>`:''}<div id="fpl"></div>${m.card?'<button class="btn wide" id="hr">See their profile</button>':''}
       <h3></h3><button class="row" id="bk"><b>Block</b><span class="mute">You won’t see each other’s messages or reading</span></button>${mine?'<button class="row" id="rm"><b>Remove from group</b><span class="mute">Also changes the invite code</span></button>':''}`);
+      if(!m.hidden){const here=guard();C.rows(`plans?select=plan,done,total,day&user_id=eq.${m.id}`).then(([p])=>{const t=p&&x.planTitle(p.plan);if(!t||!here()||!$('#fpl'))return;$('#fpl').innerHTML=`<div class="plan"><span class="mute">Reading plan</span><b>${esc(t)}</b><span>${p.done>=p.total?'Finished':Number.isInteger(p.day)?spot(p.day):`${p.done} of ${p.total} chapters`}</span><progress max="${+p.total}" value="${+p.done}" aria-label="Plan progress"></progress></div>`}).catch(()=>{})}
       bind('[data-r]',b=>goTo(b.dataset.r));bind('#hr',()=>x.her.friend(m.name,m.card));
       act('[data-n]',async b=>{if(!m.done&&await C.run('nudge',{g:id,who:m.id}))toast(`Sent to ${m.name}’s phone`);else{await C.add('messages',{group_id:id,body:m.done?`Well done today, ${m.name}!`:`${m.name}, have you had a chance to read today?`,ref:S.pos});toast('Sent in the group’s messages')}setTimeout(()=>{b.disabled=true;b.textContent='Sent'})});
       act('#bk',async()=>{if(!confirm(`Block ${m.name}?`))return;await C.add('blocks',{blocked:m.id});x.pop();show();toast('Blocked')});act('#rm',async()=>{if(!confirm('Remove this person from the group?'))return;await C.run('remove_member',{g:id,who:m.id});x.pop();show()})},true)}
@@ -213,5 +217,5 @@ ${l.length?l.map(r=>`<div class="ask${r.answered?' ans':''}"><p>${esc(r.body)}</
     act('#rs',async()=>{const at=$('#rt').value;if(!/^\d\d:\d\d/.test(at))throw Error('Choose a time.');if(await Notification.requestPermission()!=='granted')throw Error('Notifications are blocked for Stillwater. Allow them in your phone’s settings, then try again.');await sendReminder({at:at.slice(0,5),friends:$('#rf').checked});toast('Reminder set for '+at.slice(0,5));show()});
     act('#rx',async()=>{await stopReminder();toast('Reminder off');show()})},true)}
   if(uid()){sync().catch(()=>{});if(saved()&&pushable()&&Notification.permission==='granted')sendReminder(saved()).catch(()=>{})} // keeps the time zone and address current
-  return{shareCard:()=>shareCard().catch(()=>{}),reminder,widgetKey:async()=>({...C.pub,key:await C.run('new_widget_key')}),clearWidgets:()=>C.run('clear_widget_keys'),account,groups,join,soon,signedIn:()=>!!uid()}
+  return{sharePlan,shareCard:()=>shareCard().catch(()=>{}),reminder,widgetKey:async()=>({...C.pub,key:await C.run('new_widget_key')}),clearWidgets:()=>C.run('clear_widget_keys'),account,groups,join,soon,signedIn:()=>!!uid()}
 }

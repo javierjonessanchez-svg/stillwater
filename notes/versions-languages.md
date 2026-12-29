@@ -1,0 +1,32 @@
+# More Bible versions and languages
+Asked for by the owner on 29 December 2026: NASB, NIV, NVI, LSB, NTV, and the app in other languages. **Nothing built. The order below waits for a yes.**
+
+## Versions we can add now, inside the app and offline
+Listed as redistributable by eBible.org (translations.csv, 29 December 2026). Read each licence page before adding one.
+| Language | Version | Terms |
+|---|---|---|
+| Spanish | Reina-Valera 1909 | public domain, old wording |
+| Spanish | Santa Biblia libre para el mundo; La Biblia en Español Sencillo 2026 | public domain, modern. Someone who knows Spanish and the Bible should judge the quality first |
+| Spanish | Biblica Open Nueva Biblia Viva 2008; Versión Biblia Libre | copyright, open licence: check the terms |
+| English | Majority Standard Bible, Geneva 1599, Darby, Webster | public domain |
+| English | NET, Literal Standard Version, Free Bible Version | copyright: check the terms |
+| French, Portuguese, Romanian | Segond 1910, Bíblia Portuguesa Mundial, Cornilescu 1924 | public domain |
+
+## NASB, NIV, NVI, LSB, NTV: copyright, only with a licence
+Never copy these into the repository. From search extracts, not the full terms:
+- **API.Bible** has a free plan for non-commercial use: up to 3 licensed Bibles, 5,000 calls a month, a visible credit, saved text refreshed every 30 days. NIV and NASB are in its examples. NVI, LSB and NTV not confirmed.
+- **YouVersion Platform** has a free developer service. Which versions, not confirmed.
+- **Tyndale's NLT API** is said to include the NTV: 500 requests a day without a key, more with a free one.
+- **LSB:** permission goes through LSBible.org. **NASB:** The Lockman Foundation.
+- What it means here: text comes from their server, so no "Save everything for offline", a key that has to stay on a server (a Supabase function), and a limit shared by everyone. The feed asks for chapters often, so 5,000 calls could run out.
+- The owner has to make the accounts and accept the terms.
+
+## The app in other languages
+Separate from the Bible text, and much bigger: buttons and pages (sentences are written straight into the code), then 416 daily verses with meanings, 29 studies, stories, quizzes, prayers, book names and verse numbering. Commentary, Tyndale's notes and teachers' excerpts are English; excerpts may not be changed.
+
+## Order suggested
+1. Spanish Bible text (Reina-Valera 1909 and one modern version), with Spanish book names.
+2. Buttons and pages in Spanish.
+3. The verse of the day and its meaning, checked by a Spanish speaker.
+4. Studies and For You.
+5. Licensed versions, once the accounts exist.

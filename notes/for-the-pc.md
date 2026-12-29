@@ -27,8 +27,11 @@ Order: a still first, then the owner's yes, then motion.
 | For You: linked cards on one passage, a missed question coming back, plain words under the verse | planned, `feed-plan.md` 3 |
 | For You: topics for sin, judgement and repentance | the owner reads the verse list first |
 | Story mode: the first fight in grey shapes | planned, waiting for a yes |
+| The Navigators year plan, private or visible to friends | built 29 December, `year-plan.md`. The owner runs `supabase/update-2.sql` once |
+| More versions, and the app in Spanish | planned, `versions-languages.md`, waiting for a yes |
 | Sharing a verse as a picture card, like YouVersion | planned 29 December, `share-cards.md`. Waits for the art and style |
 
 ## Not tried yet
 - Any of this on a real iPhone. Only pretend phones were used.
+- The Navigators year plan (`year-plan.md`) and its "Visible to friends", on the real Supabase project.
 - The five tests that need the local database (`test/local-stack.sh`).
