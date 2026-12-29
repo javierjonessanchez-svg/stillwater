@@ -27,6 +27,7 @@ Order: a still first, then the owner's yes, then motion.
 | For You: linked cards on one passage, a missed question coming back, plain words under the verse | planned, `feed-plan.md` 3 |
 | For You: topics for sin, judgement and repentance | the owner reads the verse list first |
 | Story mode: the first fight in grey shapes | planned, waiting for a yes |
+| Sharing a verse as a picture card, like YouVersion | planned 29 December, `share-cards.md`. Waits for the art and style |
 
 ## Not tried yet
 - Any of this on a real iPhone. Only pretend phones were used.
