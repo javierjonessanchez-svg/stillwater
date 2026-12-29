@@ -3,15 +3,15 @@
 02-14|1JN.3.16|L|Valentine’s Day|John doesn’t define love with a feeling. He points to a person: Jesus Christ gave His life for us. That is how we know what love is, and how we learn to do it.
 10-31|ROM.1.17|W|Reformation Day|This sentence changed Martin Luther, and through him much of the church. You are made right with God by trusting Him, from beginning to end. It isn’t earned.
 11-01|REV.7.9|H|All Saints’ Day|John sees where the story is going: a crowd too big to count, from every nation and language, standing before Jesus. The people we miss who trusted Him are part of it.
-MO|PRO.31.28|T|Mother’s Day|This comes at the end of a portrait of a strong and wise woman. Her secret comes two verses later: she fears the LORD. Her family stand up and thank her. Is there someone you should thank God for, out loud?
-FA|PSA.103.13|T|Father’s Day|David reaches for the tenderest thing he knows about a good father, and says God is like that. If your own father was hard to love, this is still who God is.
+MO|PRO.31.28|T|Mother’s Day|This comes at the end of a portrait of a strong and wise woman. Her secret isn’t charm or beauty. She fears the LORD. Her family stand up and thank her. Is there someone you should thank God for, out loud?
+FA|PSA.103.13|T|Father’s Day|David reaches for the tenderest thing he knows about a good father, and says God is like that. He knows how fragile we are, because He made us from dust. If your own father was hard to love, this is still who God is.
 TH|1CH.29.13|T|Thanksgiving|David’s people have just given generously for the temple. He doesn’t congratulate them. He thanks God, because everything they gave had come from God first.
 E-46|JOL.2.13|F|Ash Wednesday|People tore their clothes to show sorrow. God asks for something nobody else can see: a torn heart. The reason to come back is what He is like, gracious and slow to anger.
 E-7|ZEC.9.9|X|Palm Sunday|God promised this centuries before Jesus rode into Jerusalem. Kings came on war horses. Jesus, the King, comes on a donkey, humble and bringing salvation.
 E-6|MAT.21.13|X|Monday of Holy Week|Jesus clears out the traders who had taken over the temple. He is angry because a place meant for meeting God had become a place for making money.
 E-5|JHN.12.24|X|Tuesday of Holy Week|Jesus is explaining His own death. A seed kept safe stays a single seed. Buried, it becomes a harvest. He is about to do this for us.
 E-4|JHN.12.46|X|Wednesday of Holy Week|This is among the last things Jesus says in public. With the darkest days just ahead, He says why He came: so that nobody who trusts Him has to stay in the dark.
-E-3|JHN.13.14|X|Maundy Thursday|On His last night Jesus does a servant’s job and washes His friends’ feet, including the feet of the one who will betray Him. Then He tells them to do the same.
+E-3|JHN.13.14|X|Maundy Thursday|On His last night Jesus does a servant’s job and washes His friends’ feet, including the feet of the one who will betray Him. Then He tells them that this was an example, and to do the same.
 E-2|ISA.53.5|X|Good Friday|Written hundreds of years before the cross, this says what Jesus did there. The wounds were His and the sins were ours. We have peace with God because Jesus took the punishment.
 E-1|LUK.23.56|X|Holy Saturday|Nothing happens on this day. Jesus is in the tomb, and His friends don’t know that Sunday is coming. They rest because God told them to. Some days faith is only waiting.
 E0|LUK.24.6|E|Easter Sunday|The women came with spices for a dead body. The angels tell them that Jesus isn’t there. He has risen, just as He said. Everything changes with this sentence.
@@ -20,8 +20,8 @@ E2|LUK.24.32|E|Easter week|Two disciples had walked for miles with Jesus without
 E3|JHN.20.29|E|Easter week|Thomas wanted proof, and Jesus was kind enough to give it to him. Then Jesus speaks about us, people who trust Him without having seen Him, and He calls us blessed.
 E4|1CO.15.20|E|Easter week|The firstfruits were the first part of the harvest, a sign that the rest was on its way. Jesus’ resurrection is like that. His came first, and ours will follow.
 E5|ROM.6.4|E|Easter week|Paul explains baptism with Easter. We go down with Christ and come up with Him. His resurrection isn’t only good news about death. It starts a new way of living now.
-E6|1CO.15.55|E|Easter week|Paul mocks death as you’d mock a beaten enemy. It still hurts, and we still grieve, but because Jesus is alive it can’t keep anyone who belongs to Him.
-E7|JHN.21.17|E|Second Sunday of Easter|Peter had denied Jesus three times. Jesus asks him three times “do you love Me?”, once for each. Jesus doesn’t only forgive Peter. He trusts Peter with His people.
+E6|1CO.15.55|E|Easter week|Paul mocks death as you’d mock a beaten enemy. It still hurts, and we still grieve, but Jesus took away its sting when He paid for our sin. God gives us the victory. It isn’t something we win for ourselves.
+E7|JHN.21.17|E|Second Sunday of Easter|Peter had denied Jesus three times, and three times Jesus asks him, “do you love Me?” Jesus doesn’t only take Peter back. He trusts Peter with His people.
 E39|ACT.1.11|H|Ascension Day|Jesus has been taken up, and His friends stand there staring at the sky. The angels promise that He will come back, and gently send them off to get on with what He asked.
 E49|ACT.2.4|S|Pentecost|The disciples had been waiting and praying. The Spirit comes, and people from many countries hear about God in their own languages. The church begins with a gift, not a plan.
 E56|2CO.13.14|L|Trinity Sunday|Paul ends a difficult letter with this blessing. Grace from Jesus, love from the Father, and company from the Holy Spirit: one God, and everything we need.
@@ -30,7 +30,7 @@ E56|2CO.13.14|L|Trinity Sunday|Paul ends a difficult letter with this blessing. 
 12-03|GEN.12.3|A|Advent|God chooses one man, Abraham, but not only for his own sake. The plan was always to bless every family on earth, and it leads to Bethlehem.
 12-04|DEU.18.15|A|Advent|Moses tells the people to expect another prophet like him, one of their own. The first Christians said this was Jesus, and God’s instruction still stands: listen to Him.
 12-05|2SA.7.16|A|Advent|God promises David a kingdom that never ends. David’s sons failed and the throne was lost, but the promise wasn’t. An angel repeats it to Mary.
-12-06|PSA.72.11|A|Advent|This is a prayer for a perfect king, who defends the poor and rules for ever. No king of Israel ever fitted it. Jesus does, and every king will bow to Him.
+12-06|PSA.72.11|A|Advent|This is a prayer for a perfect king, whom every nation serves. He is great because he rescues the poor who have nobody to help them. No king of Israel ever fitted it. Jesus does, and every king will bow to Him.
 12-07|ISA.40.3|A|Advent|When a king was coming, people levelled the road for him. John the Baptist took these words for himself, because the Lord was coming. Advent asks what needs clearing out of the way for Jesus.
 12-08|ISA.11.1|A|Advent|David’s royal family had been cut down like a tree. Isaiah sees a small green shoot coming from the stump. God likes to begin again where it looks finished.
 12-09|JER.23.5|A|Advent|Jeremiah had watched one bad king after another. God promises a good one, who will do what is right. It took about six hundred years, and He kept it.
@@ -39,10 +39,10 @@ E56|2CO.13.14|L|Trinity Sunday|Paul ends a difficult letter with this blessing. 
 12-12|ISA.61.1|A|Advent|Jesus read this aloud in His home town and said that it was about Him. Good news for the poor, the heartbroken and the captive: this is what He came to do.
 12-13|HAB.2.3|A|Advent|Habakkuk is tired of waiting for God to act. God says that the answer has an appointed time. It may seem slow, but it won’t be late.
 12-14|LUK.1.17|A|Advent|An angel tells an old priest about the son he’ll have, John the Baptist. His job is to turn hearts, those of parents to children and those of people to God, so they’re ready.
-12-15|LUK.1.31|A|Advent|Mary is young, unknown and not yet married. The angel gives her a name for the child: Jesus, which means “the LORD saves”.
+12-15|LUK.1.31|A|Advent|Mary lives in a small town and isn’t married yet. The angel gives her a name for the child: Jesus, which means “the LORD saves”.
 12-16|LUK.1.35|A|Advent|Mary asks how this can happen. The answer is that God will do it. Her child will be human, born like us, and He will be the Son of God.
-12-17|LUK.1.37|A|Advent|The angel says this to Mary about her cousin, who was too old to have a baby and was six months pregnant. Nothing is impossible with God. Christmas rests on this sentence.
-12-18|LUK.1.38|A|Advent|Mary doesn’t have the details, and saying yes could cost her a great deal. She trusts God with it. It’s one of the bravest answers in the Bible.
+12-17|LUK.1.37|A|Advent|The angel says this to Mary about her relative Elizabeth, who was too old to have a baby and was six months pregnant. What God says, He is able to do. Christmas rests on this sentence.
+12-18|LUK.1.38|A|Advent|Mary doesn’t have all the details, and when Joseph heard about the baby he nearly left her. She calls herself the Lord’s servant and trusts what God has said.
 12-19|MAT.1.21|A|Advent|Joseph learns what the child is for. People were hoping to be saved from Rome. The angel names a deeper trouble, and says that Jesus will save them from it.
 12-20|LUK.1.45|A|Advent|Elizabeth says this to Mary as soon as she arrives. Mary isn’t praised for being important. She is blessed because she believed that God would keep His word.
 12-21|LUK.1.47|A|Advent|Mary breaks into song. She calls God her Saviour, so she counts herself among the people who need one, and that fills her with joy.
@@ -53,6 +53,6 @@ E56|2CO.13.14|L|Trinity Sunday|Paul ends a difficult letter with this blessing. 
 12-26|JHN.1.14|C|The days of Christmas|John says that God the Son, who made everything, became a man and moved in with us. If you want to know what God is like, look at Jesus.
 12-27|LUK.2.20|C|The days of Christmas|The shepherds go back to the same field and the same sheep, but they aren’t the same. They’ve seen that God keeps His word, and they can’t stop singing.
 12-28|LUK.2.19|C|The days of Christmas|Everyone else is talking. Mary is quiet. She keeps what God has done and thinks it over. Leave some time for that today, now that the noise is dying down.
-12-29|GAL.4.4|C|The days of Christmas|God wasn’t late. At the right time He sent His Son to be born as we are, so that we could become His children. That is why there is a Christmas.
-12-30|LUK.2.30|C|The days of Christmas|Simeon had waited his whole life to see God’s promise. He holds a six-week-old baby and says that he has now seen it. He is ready for anything, even to die in peace.
+12-29|GAL.4.4|C|The days of Christmas|God wasn’t late. At the right time He sent His Son to be born as we are, to set us free and make us His children. That is why there is a Christmas.
+12-30|LUK.2.30|C|The days of Christmas|The Holy Spirit had promised Simeon that he wouldn’t die before he saw the Christ. Now he holds a baby about six weeks old and says that he has seen God’s salvation. It’s for Israel, and it’s a light for all the other nations too.
 12-31|1SA.7.12|N|New Year’s Eve|Samuel sets up a stone to mark how far God has brought them. He calls it Ebenezer, “stone of help”. Look back over this year and name a few times that God has helped you.

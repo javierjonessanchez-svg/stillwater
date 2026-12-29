@@ -1,5 +1,5 @@
 # Free authors and study material
-Looked up on 29 December 2026, for the daily verse, passages and studies. **Nothing here is in the app yet.**
+Looked up on 29 December 2026, for the daily verse, passages and studies. **Nothing here is in the app yet.** The plan for the devotionals, and free books by age, gender and need, are in `devotionals.md`.
 
 ## Already in Spanish
 | Source | What | Terms | Covers |

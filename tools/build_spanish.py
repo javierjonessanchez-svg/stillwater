@@ -1,6 +1,6 @@
 """Reina-Valera 1909 (public domain) into app/data/bible/rv1909/BOOK.json.
 Usage: python3 -I tools/build_spanish.py DIR   (DIR holds spaRV1909_vpl.txt from https://ebible.org/Scriptures/spaRV1909_vpl.zip)
-Not a word is changed. Verses are numbered as in the other versions, psalm titles go to psalm_titles_es.json, and the printer's marks go:
+Not a word is changed, apart from nine slips of whoever typed this copy (TYPO). Verses are numbered as in the other versions, psalm titles go to psalm_titles_es.json, and the printer's marks go:
 brackets round added words, and capitals for the first word of a chapter."""
 import json,re,sys,os,collections
 A=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/app/data/';books=json.load(open(A+'books.json'))
@@ -37,6 +37,8 @@ for b in out:
     t=out[b][-1][-1];u=NOTE.sub(r'\1',t)
     if u!=t:print('note taken off',b,'|',t[len(u):].strip());out[b][-1][-1]=u
 out={b:[[re.sub(r'\s+',' ',re.sub(r'[\[\]]','',t)).strip() for t in c] for c in x] for b,x in out.items()}
+TYPO=[('HEB', 12, 2, 'en al autor', 'en el autor'), ('PSA', 66, 19, 'antendió', 'atendió'), ('2CH', 7, 14, 'cuales ni nombre', 'cuales mi nombre'), ('ISA', 31, 8, 'cuhillo', 'cuchillo'), ('LAM', 3, 11, 'depedazóme', 'despedazóme'), ('1CH', 2, 39, 'engedró', 'engendró'), ('PSA', 94, 6, 'extanjero', 'extranjero'), ('EXO', 20, 21, 'osbcuridad', 'oscuridad'), ('ISA', 25, 2, 'reedeficada', 'reedificada')]
+for b,c,v,x,y in TYPO:t=out[b][c-1][v-1];assert t.count(x)==1,(b,c,v);out[b][c-1][v-1]=t.replace(x,y)
 # Psalm 119 prints the Hebrew letter's name before every eighth verse. No other version here does
 for i in range(0,176,8):
     t=out['PSA'][118][i];u=re.sub(r'^[A-Z]+\b[.,]? (?=\S)','',t);assert u!=t,(i,t);out['PSA'][118][i]=u
