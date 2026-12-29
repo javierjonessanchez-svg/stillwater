@@ -72,3 +72,15 @@ Lleves lo que lleves esta mañana, el primer paso es el mismo. Ven a él.
 - *Menos de 18:* La escuela, los amigos y el teléfono pueden hacerte sentir que no eres suficiente. Jesús no te pide tus notas ni tus seguidores. Te dice: ven. Esta noche, antes de dormir, cuéntale eso que has fingido que está bien. **¿A quién sientes que tienes que impresionar, y qué le dirías a Jesús sobre eso?** *Jesús, me cansa aparentar que estoy bien. Vengo a ti como soy. Enséñame.*
 - *65 o más:* Tal vez ya no puedes hacer todo lo de antes. Jesús nunca dijo: «Venid á mí los que sois útiles». Él da descanso a los cansados, y hoy todavía puedes aprender de él y orar por otros por su nombre. **¿Qué carga llevas desde hace años que podrías entregarle ahora?** *Señor, mis fuerzas son menos que antes, y tú eres tan manso como siempre. En ti descanso.*
 - *Criando hijos:* Quizá nadie te dé las gracias por lo de hoy. Jesús ve a los cansados y los llama a su lado. Antes de lo siguiente, detente un minuto y dile qué te pesa. Él es manso contigo, y así puedes tratarlos con mansedumbre.
+
+## Where it stands (29 December 2026)
+
+- 30 days are written in English and Spanish, for 30 December 2026 to 28 January 2027. Text: `tools/devotionals/`. Checked and built by `tools/build_devotionals.py`, which stops if a Bible quotation isn't word for word (BSB, Reina-Valera 1909). Not published.
+- Everybody gets the same passage and the same shared part. After that comes "For you", "For what you're facing" if something was picked, a question and a prayer.
+- Asked for on 29 December: men and women from 18 on should be told apart in every age range, because what they face is so different. Five days have all eight parts (18-29, 30-49, 50-64, 65 and over, each for men and for women): LAM.3.24, 1CO.13.4, 2CH.20.12, PSA.139.14, PRO.17.17. The other 25 days have four ages (30 to 64 together), and a few have a short extra paragraph for men or women. They get their eight parts once these five have been read and the tone is right.
+- Parts are written with "you may" and "maybe": age and gender say something about what is likely, not who somebody is. Not every woman of 35 has children and not every man of 35 has a wife.
+- A Spanish speaker still has to read the Spanish.
+
+## C. S. Lewis
+
+Not free to use in the United States. *Mere Christianity* (1952) is protected there until about 2048. Free are only two books of poems from before he was a Christian (*Spirits in Bondage*, 1919, and *Dymer*, 1926). So: no text of his in the app without written permission from the C. S. Lewis Company. We can recommend his books by name. George MacDonald, whom he loved, is free, but he hoped that everybody would be saved in the end, which goes against the app's other authors. G. K. Chesterton's *Orthodoxy* and *The Everlasting Man* are free and could help in "Share your faith".
