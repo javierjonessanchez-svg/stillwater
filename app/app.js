@@ -831,6 +831,9 @@ const toNew=mv.OLD&&!S.started&&navigator.onLine&&!globalThis.STILLWATER_TEST;if
 const h0=toNew?null:hash();if(!toNew){const go=()=>S.started?begin(h0):welcome(m=>begin(h0,m));S.art?go():pickStyle(go)}
 arrive(dayKey(),()=>!$('#welcome').hidden||(sheet.hidden?!!cur?.painted||!!cur&&!cur.mood:!!(body.firstChild&&(!$('#today')||$('#tr')?.textContent))),edge);
 addEventListener('hashchange',()=>{const h=hash();if(h&&S.started){closeSheet();begin(h)}});
-if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller,t0=Date.now();navigator.serviceWorker.register('sw.js').catch(()=>{});
-  // a new version is ready: use it straight away if nobody has started reading yet, otherwise next time
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!h0&&Date.now()-t0<12000&&!used&&$('#welcome').hidden)location.reload()},{once:true})}
+if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller,t0=Date.now();let ready=false,asked=t0,left=0;navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // a new version is ready: use it straight away if nobody has started reading yet, otherwise when they come back
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(!h0&&Date.now()-t0<12000&&!used&&$('#welcome').hidden)location.reload();else ready=true});
+  // a phone wakes the app where it was left and never starts it again, so look for a new version on coming back. It only changes over on Home or For You, never while someone reads or writes
+  document.addEventListener('visibilitychange',()=>{const now=Date.now();if(document.hidden){left=now;return}if(ready){if(now-left>5000&&$('#welcome').hidden&&(sheet.hidden||stack.length<2)&&/^(home|foryou)$/.test(tabOf())&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))location.reload();return}
+    if(now-asked>3e5){asked=now;navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})}})}
