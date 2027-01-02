@@ -566,13 +566,13 @@ async function openDay(v,from){if(grow.landing()){await grow.landing();if(!from?
       sec(`<div class="breath" aria-hidden="true"></div><h2>${W.still}</h2><p class="dq">${W.breathe[0]+W.breathe[many?2:1]+W.breathe[3]}</p><p class="again">${esc(v[1])}</p>`,'mid')+
       (T?sec(`<h2>${W.pray}</h2><p class="dq">${esc(T.pray)}</p><button class="hm-b hm-gold amen" id="amen"><b>${W.amen||'Amen'}</b></button>`):sec(`<h2>Give thanks</h2><p class="dq">${esc(P.thanks)}</p>`)+sec(`<h2>Be honest</h2><p class="dq">${esc(P.honest)}</p>`)+
       sec(`<h2>Ask</h2><p class="dq">${esc(P.ask)}</p><button class="hm-b hm-gold amen" id="amen"><b>Amen</b></button>`))+'</div>');
-    /* Neutral reads on like one page; the others go screen by screen, with a small '2 of 9' beside the buttons */
-    const D=$('.days'),at=$('.dat'),flows=neutral(),drop=q=>{const e=$(q)?.closest('section');if(e&&here()){e.remove();mark()}};if(!flows)dvo.fitPages(D);
+    /* one part on each screen, with a small '2 of 9' beside the buttons */
+    const D=$('.days'),at=$('.dat'),drop=q=>{const e=$(q)?.closest('section');if(e&&here()){e.remove();mark()}};dvo.fitPages(D);
     pg.backdrop($('.dbg'),A);alive();pg.start($('.dbg'));
     // while the page moves fast the words are away, and they come back where it lands or the finger rests: lines rushing past would flicker
     let y0=0,t0=0,rest=0;const fade=()=>{const y=D.scrollTop,H=D.clientHeight,t=performance.now(),v=Math.abs(y-y0)/Math.max(1,t-t0);y0=y;t0=t;clearTimeout(rest);rest=setTimeout(()=>D.querySelectorAll('.dpoff').forEach(e=>e.classList.remove('dpoff')),140);
       for(const e of D.children){const a=e.offsetTop-y;if(Math.max(0,a,H-a-e.offsetHeight)<=2)e.classList.remove('dpoff');else if(v>.25)e.classList.add('dpoff')}};
-    const dim=$('.dim'),mark=()=>{const p=D.scrollTop/D.clientHeight;dim.style.opacity=(A.lo+(A.hi-A.lo)*Math.min(1,p*1.4)).toFixed(3);edge();if(flows)return;fade();const n=Math.round(p);at.textContent=n?`${n+1} ${es&&dev?'de':'of'} ${D.children.length}`:''};D.onscroll=mark;mark();
+    const dim=$('.dim'),mark=()=>{const p=D.scrollTop/D.clientHeight;dim.style.opacity=(A.lo+(A.hi-A.lo)*Math.min(1,p*1.4)).toFixed(3);edge();fade();const n=Math.round(p);at.textContent=n?`${n+1} ${es&&dev?'de':'of'} ${D.children.length}`:''};D.onscroll=mark;mark();
     $('.days .dsh').onclick=pass;$('#dx').onclick=()=>$('#back').click();$('#dm').onclick=()=>music.toggle();$('#dc').onclick=()=>readOne(o.b,o.c,'Back to the devotional');bind('#dw',openAbout);
     $('#dn').oninput=e=>{e.target.value.trim()?S.notes[id]=e.target.value:delete S.notes[id];S.noteAt[id]=Date.now();save()};
     $('#amen').onclick=()=>{const k=dayKey();(S.day??={})[k]=1;S.done[k]=1;her.earn('d:'+k);save();navigator.vibrate?.(12);const s=streak();

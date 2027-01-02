@@ -27,5 +27,7 @@ test('the style read before the app starts is the one the app will use',()=>{
   const run=(stored,night)=>{const d={};new Function('localStorage','document','matchMedia',at('early.js'))({stillwater:stored},{documentElement:{dataset:d}},()=>({matches:night}));return d};
   assert.deepEqual(run('{"art":"neutral","shade":"dark"}'),{style:'neutral',shade:'dark'});assert.deepEqual(run('{"art":"neutral"}',true),{style:'neutral',shade:'dark'});assert.deepEqual(run('{"art":"neutral","shade":"auto"}',false),{style:'neutral',shade:'light'});
   for(const s of['{"art":"saga"}','{}',undefined,'broken'])assert.deepEqual(run(s,false),{})});
+test('every style shows the devotional one part on each screen',()=>{
+  for(const f of['ui','neutral','cozy'])assert.doesNotMatch(at('look/'+f+'.css'),/\.days[^{}]*\{[^}]*scroll-snap-type:none/,f);assert.doesNotMatch(app,/flows/);assert.match(app,/dvo\.fitPages\(D\);/)});
 test('the devotional has no bars on top, and a shared verse of the day names the version its words come from',()=>{
   const day=app.slice(app.indexOf('async function openDay'),app.indexOf('async function daily()'));assert.doesNotMatch(day,/class="prog"/);assert.match(day,/shareImage\(\{id,ref:v\[2\],t:v\[1\],tr:spanish\(\)\?'RV1909':'BSB'/)});

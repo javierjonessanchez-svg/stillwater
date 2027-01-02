@@ -47,8 +47,8 @@ html.still .n-sky>*,body.paged :is(#feed,#vbg) .n-sky>*{animation-play-state:pau
 html[data-style=neutral][data-shade=dark] .hm-v{color:#fffcf7}
 /* its page: the same photograph over the whole screen, with no haze on it */
 :is(#body .dp.first .dv,#u#u#u#u){font-weight:600;font-size:calc(var(--vs)*clamp(13px,min(4.2vw,1.95vh),17px)*var(--size));line-height:1.14;letter-spacing:-.012em;text-wrap:pretty;overflow-wrap:break-word}.dp.first:not(#u){background:none;align-items:center;padding-block:calc(var(--st) + 4.2rem) calc(var(--sb) + 2rem);padding-inline:26px;grid-template-rows:1fr auto}.dp.first:not(#u):after{width:12px;height:12px;border-width:0 2.5px 2.5px 0}
-/* and below it the study and the devotional, one continuous page: nothing on top, no stops, the parts follow each other */
-#sheet[data-kind=day] .days{scroll-snap-type:none;--m:linear-gradient(transparent calc(var(--st) + 3.2rem),#000 calc(var(--st) + 4.4rem));-webkit-mask:var(--m);mask:var(--m)}#sheet[data-kind=day] .dp:not(.first,#u){min-height:0;padding:1.5rem 26px}#sheet[data-kind=day] .dp.dt:not(:has(h2),#u){padding-top:0;margin-top:-.5rem}#sheet[data-kind=day] .dp:last-child:not(#u){padding-bottom:calc(var(--sb) + 4rem)}#sheet[data-kind=day] .dp.first:not(#u){min-height:calc(100% - 1rem)}
+/* and below it the study and the devotional, one part on each screen */
+#sheet[data-kind=day] .dp:not(.first,#u){padding-inline:26px}#sheet[data-kind=day] .dat{left:26px;font-weight:600}
 /* a sheet from below comes a little quicker than in the other styles */
 :is(#sheet:not(.page),#u#u#u#u){animation-duration:.26s}
 
