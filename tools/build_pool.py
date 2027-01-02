@@ -17,6 +17,8 @@ for l in io.TextIOWrapper(z.open('cross_references.txt'),encoding='utf-8'):
     a=ref(p[0]);b0=ref(p[1].split('-')[0]);n=int(p[2]);deg[b0]+=n**.5
     if '-' not in p[1]: adj[a][b0]+=n;adj[b0][a]+=n
 TITLE=re.compile(r'^(?:(?:For the choirmaster|To the tune|With stringed|According to|A (?:Psalm|Maskil|Miktam|song|prayer|petition|Shiggaion|love song)|Of (?:David|Solomon|Asaph|the sons)|By |Of )[^.]*\.\s*(?:(?:When|Concerning|After)[^.]*\.\s*)?)+',re.I)
+OUT={l.split('|')[0] for l in open(R+'../tools/quotes_out.txt')} # lines we leave out, and why
+ALONE={l.split('|')[0] for l in open(R+'../tools/alone_out.txt')} # verses that say nothing good, or nothing at all, without the ones around them
 text=lambda r:(lambda b,c,v:bible[b][int(c)-1][int(v)-1])(*r.split('.'))
 START=re.compile(r'^[“‘]?(And|But|Then|So|Therefore|For|Now|Or|Nor|Because|Yet|Also|He|She|They|It|His|Their|These|Those|This|That|Thus|Which|Who|Whose|When he|After|Likewise|Moreover|Instead|Rather|Otherwise|Again|Meanwhile|Next|When|While|Early|As|On|Still|There they|See|Listen to|At|In the|During|Once|One day|Some|Here|Even so|Consequently|Accordingly|Finally|Such)\b')
 STORY=re.compile(r'\b(cubits?|shekels|son of [A-Z]\w+,|the sons of|clans?|ephah|bases|curtains|talents|begat|father of [A-Z]|years old|reigned|descendants of|priest shall|burnt offering|unclean|discharge|foreskins?|concubines?|prostitutes?|adulter\w+|sexual\w*|harlots?|whore\w*|slaughter\w*|womb|desolat\w*|desolation|swords?|devour\w*|plunder\w*|corpses?|carcass\w*|flogg\w*|enemies’? (?:heads|necks)|landowner|vineyards?|went (?:to|out|up|down|into|away)|arrived|departed|replied|answered|asked him|came to|returned to|sent (?:word|messengers)|named|circumcis\w*|Levites?|oxen|goats?|bulls?|rams?|pharaoh)\b',re.I)
@@ -41,7 +43,7 @@ for b in books:
             r=f'{b}.{c}.{v}'
             if b=='PSA' and v==1: t=TITLE.sub('',t)
             if b=='JOB' and re.match(r'(4|5|8|11|15|18|20|22|25)$',str(c)): continue  # Job's friends: God says they did not speak rightly about Him (Job 42:7)
-            if t and alone(t,r in seeds): cand.append((deg[r],r,t))
+            if t and r not in ALONE and alone(t,r in seeds): cand.append((deg[r],r,t))
 cand.sort(reverse=True);quota={0:60,1:70,2:480,3:260,4:330,5:35,6:560,7:50};used=C.Counter();keep=[]
 for d,r,t in cand:
     g=grp(r[:3])
@@ -53,7 +55,7 @@ for d,r,t in keep:
     if r[:3] in('MAT','MRK','LUK','JHN') and '“' in t: s[WJ]+=1.2
     for i,x in RX: s[i]+=1.1*len(x.findall(t))
     best=[i for i,n in s.most_common(3) if n>=.9]
-    k=key[r[:3]].get(r.split('.')[1],{}).get(r.split('.')[2]);v.append([r,t,round(99*(d/top)**.5),best]+(k if k else []))
+    k=key[r[:3]].get(r.split('.')[1],{}).get(r.split('.')[2]);v.append([r,t,round(99*(d/top)**.5),best]+(k if k and r not in OUT else []))
 # words worth meeting on their own
 W='G26 G25 G5368 G5485 G4102 G1680 G1515 G3056 G4151 G5479 G4561 G5590 G2222 G166 G225 G1343 G1344 G629 G3340 G3341 G859 G2288 G4982 G4990 G932 G1577 G2842 G1248 G3870 G3875 G5281 G3115 G4239 G5012 G4678 G1411 G1849 G1391 G40 G38 G3107 G2316 G2962 G5547 G5207 G3962 G721 G3144 G2098 G4335 G3563 G2588 G4893 G1656 G4698 G2307 G5046 G1981 G3306 G5055 H2617 H7965 H7307 H5315 H539 H530 H571 H6664 H4941 H3444 H3467 H1350 H7307 H8416 H1984 H3034 H157 H160 H7355 H7356 H2603 H2580 H6942 H6944 H3519 H1285 H8451 H1697 H3820 H3824 H2451 H8615 H6960 H982 H2620 H6697 H7462 H8085 H3045 H7200 H1288 H5545 H3722 H7725 H7673 H7676 H4899 H136 H430 H410 H7706 H6635 H2142 H1897 H5542 H8104 H5769 H3117 H216 H4325'.split()
 pool={x[0] for x in v};order={x[0]:x[2] for x in v};words=[]

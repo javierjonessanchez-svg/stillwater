@@ -1,0 +1,57 @@
+/* Home and the tab bar in the new look. Every name here begins with hm-, or sits under .hm or #tabbar.
+   The colours of the new look (--l-...) stand once, light and dark, at the top of look/ui.css */
+@font-face{font-family:'Mona';font-weight:200 900;font-stretch:75% 125%;font-display:swap;src:url(../fonts/mona-wdth.woff2) format('woff2')}
+
+#sheet.page:is([data-kind=home],[data-kind=journey],[data-kind=friends]){padding:0;--paper:var(--l-page);--text:var(--l-ink);--mute:var(--l-soft);--line:var(--l-line);--accent:var(--l-red);--card:var(--l-plate);--fill:color-mix(in srgb,var(--l-line) 45%,transparent)}
+#sheet.page:is([data-kind=home],[data-kind=journey],[data-kind=friends]) #body{max-width:none;padding:0}#sheet.page:is([data-kind=home],[data-kind=journey],[data-kind=friends]):after{content:none}#sheet.page:is([data-kind=home],[data-kind=journey],[data-kind=friends]):before{top:0;height:calc(var(--st) + 1rem)}
+.hm{--r:clamp(13px,min(4.2vw,1.95vh),17px);min-height:100%;display:flex;flex-direction:column;font-family:var(--sans);color:var(--l-ink);background:var(--l-page)}
+.hm-in{width:100%;max-width:36rem;margin:0 auto;padding:0 max(26px,env(safe-area-inset-right)) 0 max(26px,env(safe-area-inset-left));box-sizing:border-box}
+/* the sky */
+.hm-top{position:relative;flex:none;overflow:hidden;color:var(--l-sky-ink);padding:calc(var(--st) + clamp(22px,5.4vh,50px)) 0 clamp(96px,19vh,190px)}
+.hm-bg{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#6fc3c9,#f3b48c 60%,#f0a0a8);pointer-events:none}.hm-bg img,.hm-sky{position:absolute;left:0;top:0;width:100%}
+.hm-front{position:absolute;z-index:2;left:0;width:100%;pointer-events:none}
+.hm-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.hm h1{flex:1;min-width:0;margin:0;outline:none;font-weight:900;font-stretch:122%;font-size:calc(1.6*var(--r));line-height:1.03;letter-spacing:-.03em;overflow-wrap:anywhere;transform:skewX(calc(var(--sl)*-7deg));transform-origin:0 100%}
+.hm-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:13px}
+/* everything you can press: an upright label on a slanted plate with a solid lower edge. Gold is only ever the main action */
+.hm-b,.hm .plan{position:relative;isolation:isolate;touch-action:manipulation;transition:transform .09s ease-out}
+.hm-b:before,.hm .plan:before{content:'';position:absolute;z-index:-1;inset:0;transform:skewX(calc(var(--sl)*var(--tilt,-7deg)));border-radius:6px;background:var(--l-plate);box-shadow:0 0 0 2px var(--l-line),0 5px 0 2px var(--l-edge)}
+.hm-b:active,.hm .plan:active{opacity:1;scale:none;transform:translateY(4px)}.hm-b:active:before,.hm .plan:active:before{box-shadow:0 0 0 2px var(--l-line),0 1px 0 2px var(--l-edge)}
+.hm-b:focus-visible,.hm .plan:focus-visible{outline:3px solid var(--l-ink);outline-offset:5px}
+.l-ic{width:calc(1.5*var(--r));height:calc(1.5*var(--r));display:block;flex:none;fill:currentColor}
+/* on the sky the plates stay cream in the dark too, like the painting */
+.hm-side .hm-b{--tilt:-11deg;color:var(--l-sky-ink);min-height:44px}.hm-side .hm-b:before{background:var(--l-sky-plate);box-shadow:0 3px 0 var(--l-sky-edge),0 6px 12px rgba(90,29,48,.2)}
+.hm #lamp{display:flex;align-items:center;justify-content:center;gap:.3rem;min-width:64px;padding:0 .85rem 0 .7rem;border-radius:0;background:none;white-space:nowrap;font-size:var(--r);font-weight:750}.hm #lamp .l-ic{width:1.3rem;height:1.3rem;color:#a58a8f}.hm #lamp.lit .l-ic{color:#d9501e}
+.hm #me{width:52px;height:46px;font-weight:850}.hm #me>svg{inset:5px 8px;width:36px;height:36px}.hm #me circle{stroke:#e6c9a4}.hm #me #goalArc{stroke:var(--u-on)}.hm #me span .i circle{stroke:currentColor}
+/* the page, cut on the slant of the hill */
+.hm-sheet{position:relative;flex:1;--h:clamp(34px,6.4vh,58px);padding:6px 0 calc(var(--tb) + 2rem);background:var(--l-ground,var(--l-page))}.hm-sheet:before,.hm-sheet:after{content:'';position:absolute;left:0;width:100%;height:var(--h);bottom:calc(100% - 1px);background:var(--l-top,var(--l-page));clip-path:polygon(0 calc(76%*var(--sl)),100% 0,100% 100%,0 100%);pointer-events:none}.hm-sheet:before{translate:0 -8px;background:var(--g-edge)}
+.hm .hm-h{position:relative;margin:calc(1.9*var(--r)) 0 calc(.75*var(--r));padding-left:1.25rem;font:900 calc(1.16*var(--r))/1.2 var(--sans);font-stretch:120%;letter-spacing:-.015em;transform:skewX(calc(var(--sl)*-7deg));transform-origin:0 100%}.hm .hm-h:before{content:'';position:absolute;left:.1rem;top:.12em;bottom:.12em;width:.5rem;background:var(--l-red);transform:skewX(calc(var(--sl)*-10deg))}#hdv .hm-h{margin-top:0}
+.hm .tv{margin:0;text-shadow:none;min-height:2.56em;font:500 calc(var(--vs,1.36)*var(--r)*var(--size))/1.28 'Alegreya Var','Alegreya',Georgia,serif;text-wrap:pretty}.hm-ref{margin:.35rem 0 0;min-height:1.3em;font-size:calc(.95*var(--r));font-weight:700;color:var(--l-soft)}
+.hm-gold{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:max(54px,7vh);margin:clamp(12px,1.9vh,18px) 0 0;font-family:var(--sans);font-stretch:120%;font-size:1.3rem;color:var(--u-gold-ink)}.hm-gold b{font-weight:900}
+.hm-gold:before{--tilt:-11deg;background:linear-gradient(90deg,#fff0b0 0 3.5%,transparent 3.5% 6%,#ffe48c 6% 13%,transparent 13%),linear-gradient(#ffd64f,#ffb51a);box-shadow:0 5px 0 var(--u-gold-edge),0 11px 16px rgba(90,29,48,.25)}.hm-gold:active:before{box-shadow:0 1px 0 var(--u-gold-edge),0 3px 6px rgba(90,29,48,.25)}
+.hm-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.hm-tiles .hm-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;min-height:max(78px,10.4vh);padding:.6rem .5rem;font-size:var(--r);text-align:center}.hm-tiles b{font-weight:800}.hm-tiles .l-ic{width:calc(2.1*var(--r));height:calc(2.1*var(--r));color:var(--l-red)}
+/* long rows: what is going on now */
+.hm .plan{--tilt:-3deg;margin:0 0 17px;padding:.85rem 2.9rem .9rem 1.2rem;border-radius:0;background:none;color:inherit}.hm .plan:after{content:'';position:absolute;right:1.5rem;top:50%;width:.55rem;height:.55rem;margin-top:-.35rem;border:solid var(--l-red);border-width:3px 3px 0 0;transform:rotate(45deg)}.hm .plan b{font-weight:800;letter-spacing:-.01em}.hm .plan span{font-size:.9375rem}
+.hm .mtr{width:min(100%,11rem);height:8px;border-radius:0;transform:skewX(calc(var(--sl)*-24deg));transform-origin:0 100%}.hm .mtr:before{border-radius:0;background:var(--g-bar)}
+/* topics: a painting each, with its name on a plate */
+.hm-topics{display:flex;gap:16px;overflow-x:auto;margin:0 -26px;padding:4px 30px 14px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:30px}.hm-topics::-webkit-scrollbar{display:none}
+:is(.hm-topics,.gal) .hm-b{--tilt:-4deg;flex:none;width:9.6rem;height:7.1rem;scroll-snap-align:start;display:flex;align-items:flex-end;text-align:left;font-size:.95rem;font-weight:800}:is(.hm-topics,.gal) i{position:absolute;z-index:-1;inset:0;overflow:hidden;transform:skewX(calc(var(--sl)*var(--tilt)));border-radius:6px}:is(.hm-topics,.gal) img{position:absolute;left:-6%;top:0;width:112%;height:100%;object-fit:cover;transform:skewX(calc(var(--sl)*4deg))}
+:is(.hm-topics,.gal) span{position:relative;isolation:isolate;max-width:88%;min-height:30px;display:flex;align-items:center;padding:.2rem .9rem .2rem .65rem;line-height:1.15}:is(.hm-topics,.gal) span:before{content:'';position:absolute;z-index:-1;inset:0;background:var(--l-plate);transform:skewX(calc(var(--sl)*-11deg));transform-origin:0 100%;border-radius:0 6px 0 0}
+@media (max-height:640px){.hm-top{padding-top:calc(var(--st) + 16px);padding-bottom:84px}}
+@media (min-width:800px){.hm-topics{margin:0;padding-inline:4px;flex-wrap:wrap;overflow:visible}}
+@media (prefers-reduced-motion:reduce){.hm-b,.hm .plan{transition:none}}
+@media (hover:hover) and (pointer:fine){.hm-b:not(:active):hover,.hm .plan:not(:active):hover{transform:translateY(-2px)}#body .hm .plan:hover{background:none}}
+
+/* the tab bar: one solid bar, the place you are in has a red mark */
+#tabbar,html[data-style] #tabbar,html[data-shade] body.paged #tabbar{left:0;right:0;bottom:0;height:calc(var(--tb) - .3rem);padding:4px max(6px,env(safe-area-inset-right)) calc(var(--gap)*.6) max(6px,env(safe-area-inset-left));justify-content:center;border-radius:0;border:0;background:var(--l-bar);box-shadow:0 -3px 0 var(--l-rule);-webkit-backdrop-filter:none;backdrop-filter:none;font-family:var(--sans)}
+html[data-shade] #tabbar button,html[data-shade] body.paged #tabbar button{max-width:6.5rem;min-width:0;padding:0;gap:.22rem;opacity:1;border-radius:0;color:var(--l-soft);font-size:.75rem;font-weight:650}html[data-shade] #tabbar button[aria-current],html[data-shade] body.paged #tabbar button[aria-current]{color:var(--l-ink);font-weight:850}
+#tabbar .i,#tabbar [aria-current] .i{fill:currentColor;fill-opacity:1;stroke:none;width:1.5rem;height:1.5rem;margin:.22rem 0;transition:color .12s}html[data-shade] #tabbar button[aria-current] .i{color:#fff}
+html[data-shade] #tabbar .tpill,html[data-shade] body.paged .tpill{top:4px;bottom:auto;height:0;border-radius:0;background:none}#tabbar .tpill:before{content:'';position:absolute;left:50%;top:0;width:3.3rem;height:1.95rem;margin-left:-1.65rem;border-radius:4px;background:var(--u-on);transform:skewX(calc(var(--sl)*-11deg))}
+/* today's devotional: what it is called, the verse it stands on, and how it begins */
+:is(#body .hm .tt,#u#u#u){margin:0;font:800 calc(2.05*var(--r))/1.04 'Alegreya Var','Alegreya',Georgia,serif;letter-spacing:-.02em;text-wrap:balance}#body .hm .tv.sm{min-height:0;font-size:calc(1.16*var(--r));line-height:1.3;margin:calc(.5*var(--r)) 0 0;color:var(--l-soft)}#body .hm .dbeg{margin:calc(.7*var(--r)) 0 0;font-size:calc(1.02*var(--r));line-height:1.42;text-wrap:pretty}
+#today{line-height:1.15;padding:.5rem 1.2rem}#today>span{display:grid;justify-items:start;text-align:left}#today small{font-size:.8125rem;font-weight:650;font-stretch:100%}#today.say{font-size:1.14rem}
+@media (max-height:640px){#body .hm .dbeg{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#body .hm .dbeg[hidden]{display:none}#today.say{font-size:.96rem;gap:.4rem;padding-inline:.9rem}}
+/* What to scroll: the same painted topics, two beside each other */
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;padding:4px 4px 10px;font-family:var(--sans)}.gal .hm-b{width:auto;color:var(--l-ink)}.gal .hm-b:first-child{grid-column:1/-1;height:8.4rem;font-size:1.15rem;--tilt:-3deg}
+.srm .pic img{width:100%;height:100%;object-fit:cover;display:block}
+@media (min-width:800px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}

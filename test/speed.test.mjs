@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert';import fs from 'node:fs';
+import {tokens,pivot,hold,paced,back,fixSize,fixFont} from '../app/read/speed.js';
+const J=(b,tr='bsb')=>JSON.parse(fs.readFileSync(`app/data/bible/${tr}/${b}.json`));
+test('no word of a chapter is lost or added, and an empty verse is skipped',()=>{for(const[b,c,tr]of[['JHN',1],['PSA',119],['LUK',1,'rv1909']]){const ch=J(b,tr)[c-1],l=tokens(ch);assert.equal(l.map(x=>x.w).join(''),ch.join('').replace(/\s+/gu,''))}
+  const l=tokens(['In the beginning','','God—made']);assert.deepEqual(l.map(x=>x.v),[1,1,1,3,3]);assert.deepEqual(tokens([]),[])});
+test('the marked letter is a letter, also after a quotation mark and in Spanish',()=>{assert.equal(pivot('the'),1);assert.equal(pivot('“Señor'),2);assert.equal(pivot('—'),0);assert.equal(pivot(''),0);for(const t of tokens(J('JHN','rv1909')[2]))if(/\p{L}/u.test(t.w))assert.match(t.w[pivot(t.w)],/\p{L}/u)});
+test('a whole chapter takes exactly the chosen time',()=>{const l=tokens(J('JHN')[0]);for(const w of[100,250,700]){const s=paced(l,w).reduce((a,b)=>a+b,0);assert(Math.abs(s-l.length*60000/w)<1)}assert.deepEqual(paced([],250),[])});
+test('long words and sentence ends are held longer',()=>{const h=(w,end)=>hold({w,end},250);assert(h('Lord.',2)>h('Lord,',1)&&h('Lord,',1)>h('Lord',0)&&h('righteousness',0)>h('Lord',0))});
+test('Back goes to the start of the sentence, then to the one before',()=>{const l=tokens(['One two three four five. Six seven eight nine ten.']);assert.equal(back(l,9),5);assert.equal(back(l,6),0);assert.equal(back(l,0),0);assert.equal(back([],3),0)});
+test('chapter text size stays between 0.85 and 2, falling back to 1',()=>{assert.equal(fixSize(0.4),.85);assert.equal(fixSize(3),2);assert.equal(fixSize(1.3),1.3);assert.equal(fixSize('1.2'),1.2);assert.equal(fixSize('wide'),1);assert.equal(fixSize(undefined),1)});
+test('chapter font accepts serif, sans and easy, otherwise falls back to serif',()=>{assert.equal(fixFont('serif'),'serif');assert.equal(fixFont('sans'),'sans');assert.equal(fixFont('easy'),'easy');assert.equal(fixFont(' Sans '),'sans');assert.equal(fixFont('comic'),'serif');assert.equal(fixFont(undefined),'serif')});

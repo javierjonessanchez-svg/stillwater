@@ -1,0 +1,58 @@
+/* Neutral: calm and plain. The same pages as Saga with nothing slanted, no gold and no game; ui.css gives the shapes, this file gives the values.
+   One quiet colour (--u-on) for the main action and for what is chosen. Backgrounds: calm.js. Only switched on in Neutral (dressStyle in app.js) */
+html[data-style=neutral]{--sl:0;--u-r:10px;--u-edge:0px;--l-page:#faf8f4;--l-ink:#24292e;--l-soft:#5b6268;--l-plate:#fff;--l-line:#d6d3cb;--l-edge:transparent;--l-red:#3d6178;--l-bar:#faf8f4;--l-rule:#e2dfd8;
+  --l-sky-ink:#24292e;--l-sky-plate:#fffefb;--l-sky-edge:transparent;--u-gold:linear-gradient(#3d6178,#3d6178);--u-gold-edge:transparent;--u-gold-ink:#fff;--u-on:#3d6178;--u-on-ink:#fff;--u-on-edge:transparent;--u-tick:#3d6178;--u-fill:#3d6178;--u-say:#2c3237;--u-say-b:#bcd6e5;
+  --g-edge:none;--g-bar:linear-gradient(#3d6178,#3d6178);--sans:'Alegreya Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+html[data-style=neutral][data-shade=dark]{--l-page:#26292b;--l-ink:#efece5;--l-soft:#bdbfbd;--l-plate:#33373a;--l-line:#4d5356;--l-red:#a9c8da;--l-bar:#2b2f31;--l-rule:#3a3f42;--l-sky-ink:#efece5;--l-sky-plate:#33373a;
+  --u-gold:linear-gradient(#a9c8da,#a9c8da);--u-gold-ink:#17242d;--u-on:#a9c8da;--u-on-ink:#17242d;--u-tick:#a9c8da;--u-fill:#a9c8da;--u-say:#efece5;--u-say-b:#2f566e;--g-bar:linear-gradient(#a9c8da,#a9c8da)}
+html[data-style=neutral][data-shade=dark] #toast:not(#u#u#u){color:#24292e}
+html[data-style=neutral][data-shade=dark] #sheet.page:is([data-kind=home],[data-kind=journey],[data-kind=friends],[data-kind=plan]){--l-page:#26292b;--l-plate:#33373a;--l-line:#4d5356;--l-edge:transparent;--l-soft:#bdbfbd;--l-red:#a9c8da;--l-top:#26292b;--l-ground:#26292b}
+
+/* the moving light */
+.n-sky{overflow:hidden}.n-sky i{position:absolute;inset:-35%;border-radius:0;will-change:transform;background:radial-gradient(closest-side,var(--n-glow),transparent) no-repeat;opacity:.85}
+.n-sky .n-a{background-size:78% 62%;background-position:18% 22%;animation:n-a 34s ease-in-out infinite alternate}.n-sky .n-b{background-size:64% 48%;background-position:84% 76%;animation:n-b 47s ease-in-out infinite alternate}
+@keyframes n-a{from{transform:translate(-9%,-5%) rotate(-5deg)}to{transform:translate(15%,11%) rotate(7deg) scale(1.16)}}@keyframes n-b{from{transform:translate(10%,7%) scale(1.14)}to{transform:translate(-17%,-10%) rotate(9deg)}}
+/* a photograph only comes a little nearer, very slowly; nothing passes over the words */
+.n-sky>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform;animation:n-pic 48s ease-in-out infinite alternate}@keyframes n-pic{to{transform:scale(1.06)}}.hm-bg.n-sky>img{object-position:50% 47%}
+html.still .n-sky>*,body.paged :is(#feed,#vbg) .n-sky>*{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.n-sky>*{animation:none!important}}
+/* the page begins where the light ends, without an edge */
+.hm-sheet:before,.hm-sheet:after,.rd-head:before,.yp-river:before{display:none}.hm-bg.n-sky:after{content:'';position:absolute;inset:62% 0 0;background:linear-gradient(transparent,var(--l-top,var(--l-page)))}
+.rd-head:after{display:none}.hm-top:not(#u){color:var(--l-ink);padding-bottom:clamp(30px,5vh,48px)}:is(.rd-head,#u#u#u){padding-bottom:26px}
+#feed .look.l-move:before{display:none}#feed .look:after{display:none}
+.yp-river:not(#u){height:6px}.yp-river i:not(#u){clip-path:none}.yp-river i:not(#u):before{background:var(--u-on)}.yp-river:after{display:none}.yp-top:not(#u){color:#24292e}.yp-top.yp-light:not(#u){color:#fffcf7}.yp-top:not(#u):after{content:none}
+:is(#sheet:not(.page),#u#u#u#u){border-radius:18px 18px 0 0}:is(#sheet:not(.page),#u#u#u#u):before{content:none}
+.pr:not([data-way=verses]) .pr-page:not(#u):before{display:none}
+
+/* letters: nothing wide, nothing heavier than bold */
+:is(.hm h1,.rd-head h1,.yp-top h2,.pr-top h2,.fin h2,#welcome h1,#sheet.page #back[hidden]+h2,#u#u#u#u){font-family:'Alegreya Var','Alegreya',Georgia,serif;font-weight:600;letter-spacing:-.012em;line-height:1.08}
+:is(.hm h1,#u#u#u#u){font-size:calc(2*var(--r))}:is(.rd-head h1,#u#u#u#u){font-size:calc(2.5*var(--r))}:is(.rd-head.rd-long h1,#u#u#u#u){font-size:calc(2.05*var(--r))}:is(#welcome h1,#u#u#u#u){font-size:calc(2.1*var(--r))}:is(#sheet.page #back[hidden]+h2,#u#u#u#u){font-size:1.95rem}
+:is(.hm .hm-h,.dp h2,#body h3:not(.tt),#u#u#u#u){padding-left:0;font:700 1.1875rem/1.25 var(--sans);letter-spacing:0;color:var(--l-ink)}:is(.hm .hm-h,.dp h2,#u#u#u#u):before{content:none}
+:is(.btn,.chips button,.chips a,.hm-b,.plan,.srm,.pane,.row,.set,#tabbar,.duo button,#ways button,#u#u#u#u){font-size-adjust:none}:is(.btn:not(.main),.chips button,.chips a,.duo button,#ways button,#u#u#u#u){font-weight:500;font-size:1.0625rem}:is(.btn.main,.sp-play,.hm-gold b,.hm-b b,.plan b,#u#u#u#u){font-weight:700}
+:is(.btn.main,.sp-play,#u#u#u#u){font-size:1.1875rem}:is(.duo [aria-pressed=true],#ways button[aria-pressed=true],#tabs [aria-selected=true],#u#u#u#u){font-weight:700}
+.sheetHead h2:not(#u#u#u#u){font-weight:700}
+
+/* plates: a thin line, no lower edge; the main action is one plain colour */
+.hm-gold:before,.hm-gold:active:before{background:var(--u-gold);box-shadow:none}.hm-b:before,.hm .plan:before{border-radius:var(--u-r);box-shadow:inset 0 0 0 1px var(--l-line)}.hm-b:active:before,.hm .plan:active:before{box-shadow:inset 0 0 0 1px var(--l-line);background:color-mix(in srgb,var(--l-line) 34%,var(--l-plate))}.hm-b.hm-gold:before,.hm-b.hm-gold:active:before{background:var(--u-gold);box-shadow:none}
+.hm-side .hm-b:not(#u):before{box-shadow:inset 0 0 0 1px var(--l-line)}.hm #lamp .l-ic,.hm #lamp.lit .l-ic{color:var(--l-red)}.hm #me circle{stroke:var(--l-line)}.hm #me #goalArc{stroke:var(--l-red)}
+:is(.btn,.chips button:not(.dot),.chips a,.pane,.srm,.plan,.reply,.vibe,.bk button,.grid button,.w,.two button,.hm-b,#dx,#dm,#pr-x,#u#u#u#u):active{transform:none}
+:is(.vibe[aria-pressed=true],#u#u#u#u):before{box-shadow:0 0 0 3px var(--u-on)}.dmk:not(#u):before{border-radius:50%;box-shadow:none}.dmk:not(#u){width:84px;animation-name:n-in}@keyframes n-in{from{opacity:0;transform:scale(.9)}}.dmk svg{width:48px;height:48px;stroke-width:5;stroke-linecap:round}
+.breath{opacity:.8}.help,.pool{border-radius:12px}.xb i:not(#u){background:var(--u-on)}:is(.dts .on,.stp .on,#u#u#u#u){background:var(--u-on)}:is(.dts svg,#u#u#u#u){stroke:var(--u-on-ink)}:is(.dts i,#u#u#u#u){border-radius:50%}
+.prog i{height:3px;border-radius:2px}.mtr:before,.hm .mtr:before{border-radius:4px;background:var(--u-on)}.hm .mtr{border-radius:4px;height:5px}.hm .plan:after{width:.5rem;height:.5rem;border-width:2px 2px 0 0}
+
+/* four places in the bar, spread evenly; a quiet pill behind the icon of the one you are in */
+#tabbar .tpill:before{border-radius:16px;background:color-mix(in srgb,var(--u-on) 20%,transparent)}html[data-shade] #tabbar button[aria-current]:not(#u) .i{color:var(--l-red)}html[data-shade] #tabbar:not(#u) button{font-size:.8125rem;font-weight:500}html[data-shade] #tabbar:not(#u) button[aria-current]{font-weight:700}
+#tabbar:not(#u),html[data-shade] body.paged #tabbar:not(#u){box-shadow:0 -1px 0 var(--l-rule)}
+
+/* topics are words, not pictures */
+.hm-topics:not(#u){flex-wrap:wrap;overflow:visible;gap:10px;padding-block:0}.n-w:not(#u#u){width:auto;height:auto;min-height:44px;padding:.35rem 1.05rem;font-size:1.0625rem;font-weight:500;align-items:center}.gal:not(#u){gap:10px}.gal .n-w:first-child:not(#u#u){height:auto;font-size:1.1875rem}.gal .n-w:not(#u){min-height:54px}
+
+/* people: the first letter in a circle */
+:is(.pdot,.pdot>span,#u#u#u#u){border-radius:50%}:is(.pdot,#u#u#u#u){width:44px;height:44px;display:grid;place-items:center;background:conic-gradient(var(--u-on) calc(var(--p)*360deg),var(--fill) 0);font-weight:700}:is(.pdot,#u#u#u#u)>span{width:36px;height:36px;align-self:center;background:var(--l-plate);color:var(--l-ink)}
+:is(.pdot.xl,#u#u#u#u){width:78px;height:78px;background:var(--fill)}:is(.pdot.xl,#u#u#u#u)>span{width:72px;height:72px}.hows li:not(#u):before{border-radius:50%}
+
+/* For You: the words straight on the light */
+.look{--dark:#24292e}.look.l-light{color:#fffcf7}.l-key{font-weight:600;letter-spacing:-.012em}.l-low{font-weight:500}.l-read:before{border-radius:var(--u-r);background:color-mix(in srgb,var(--l-plate) 78%,transparent)}.l-light .l-read{color:#fffcf7}.l-light .l-read:before{background:rgba(70,77,81,.72)}
+.look.l-other{--plate:var(--l-plate)}.l-other :is(.nx,.qz button,.txt2):not(#u){color:var(--l-ink)}.l-other :is(.nx,.qz button,.txt2):not(#u):before{border-radius:var(--u-r);box-shadow:inset 0 0 0 1px var(--l-line)}.l-other .l-say .nx:not(.soft,#u){color:var(--u-gold-ink)}.l-other .l-say .nx:not(.soft,#u):before{box-shadow:none}.l-other .l-say .qz .yes:not(#u){color:var(--u-gold-ink)}.l-other .l-say .qz .yes:not(#u):before{background:var(--u-gold)}
+body.fy #bar button:not(#u){color:#24292e;text-shadow:none;font-weight:500;font-size:.8125rem}body.fy #bar .i:not(#u){filter:none;stroke-width:1.8}body.fy:not(.l-ink) #bar button:not(#u){color:#fffcf7}
+body.fy #bar :is([data-act=like],[data-act=save])[aria-pressed=true]:not(#u) .i{fill:currentColor;stroke:currentColor}body.fy #top:not(#u){color:#fffcf7}body.fy #top #where:not(#u){text-shadow:none}body.fy.l-ink #top:not(#u){color:#24292e}
+html[data-style=neutral][data-shade=dark] .hm-top:not(#u) h1{color:#fffcf7}

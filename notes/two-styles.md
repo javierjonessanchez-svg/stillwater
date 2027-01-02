@@ -147,8 +147,8 @@ Making Cozy friendly will bring in younger children, and a look doesn't protect 
 - **Later, if you want it:** a parent switch, separate from the style. No messages, no search for new groups, simpler questions, gentler topics. Check the rules for your country before inviting other people's children.
 
 ## 10. How it works in the code
-- Setting: `S.style` is `cozy` or `saga`. It follows the account to other phones. Anything unknown counts as Cozy.
-- Ask with `styleOf()` in `app.js`, and in styles with `html[data-style=saga]`. Don't invent a second way.
+- Setting: `S.art` is `cozy`, `saga` or `neutral`, and empty until somebody has chosen (then it shows as Saga and the app asks once). It follows the account to other phones. The old `S.style` is no longer read.
+- Ask with `styleOf()` in `app.js`, and in styles with `html[data-style=…]`. Don't invent a second way. Whole sheets are switched with `data-for` in `index.html`: `look/cozy.css` and `look/cozy.js` draw Cozy, `look/neutral.css` and `look/calm.js` Neutral.
 - Everything visual for Saga so far is one block at the end of `app.css`.
 - Later, pictures go in `app/saga/scenes/<scene id>/` (`back.webp`, `mid.webp`, `front.webp`, `scene.json` with its edge colours), and a list says which are finished. `paintScene()` is the one door they come through.
 - Not listed as finished: the app shows Cozy's picture. Until step 6 only a preview phone sees Saga pictures.

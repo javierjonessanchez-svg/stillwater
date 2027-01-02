@@ -4,7 +4,7 @@ import {ITEMS} from './items.js';
 import {PACKS} from './packs.js';
 import {canGrow} from './road.js';
 import {hub,medal} from './hub.js';
-import {profile,readProfile,sceneOf,BADGES} from './badges.js';
+import {profile,readProfile,sceneOf,picOf,BADGES} from './badges.js';
 let A=null,X=null,all=null,loading=null;
 /* the pictures are only fetched when somebody uses them */
 export const art=()=>loading??=(async()=>{const[a,x,...p]=await Promise.all([import('./avatar.js'),import('./chest.js'),...PACKS.map(n=>import(`./packs/${n}.js`))]);
@@ -14,9 +14,10 @@ const NAMES={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',ultra
 const GROUPS=[['new','All'],['head','Head'],['body','Clothes'],['hold','Hands'],['feet','Feet'],['companion','Friends'],['more','Extras']],inGroup={hold:['hand','off'],more:['waist','cloak','back','aura']};
 const GIFT=['helmet','breastplate','belt','boots','shield','sword'];
 
-export const READY=false; // set to true when the new character art is in
+export const READY=false; // set to true when Saga's painted character is in
 export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,calm,paint,human,chaptersOf,parts,day,pop}=x;
-  const ready=()=>READY||!!localStorage['stillwater-preview'],on=()=>S.rpg==='on'&&ready(),$=s=>document.querySelector(s),now=()=>G.dayNo(day());
+  /* the drawn character, items and chests belong to Cozy. Saga waits for painted ones (READY), and Neutral has none of it */
+  const style=()=>x.style(),off=()=>S.rpg==='off'||style()==='neutral',ready=()=>style()==='cozy'||style()==='saga'&&READY,on=()=>S.rpg==='on'&&ready(),$=s=>document.querySelector(s),now=()=>G.dayNo(day());
   const W=()=>G.wearing(S,all,parts()),dress=(o,k={})=>A.draw({...S.av.look,...W(),...o},k),touch=()=>{S.av.at=Date.now();save()};
   const due=()=>{const left=all.filter(i=>i.src==='chest'&&!S.loot[i.id]);return G.chests(S,chaptersOf,parts()).filter(k=>left.some(i=>(i.season==='christmas')===(k[0]==='n')))};
   const face=(look,w)=>A.draw(look,{w,idle:false}).replace(/viewBox="[^"]*" width="\d+" height="\d+"/,`viewBox="38 26 124 124" width="${w}" height="${w}"`).replace('Your character','');
@@ -33,7 +34,7 @@ export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,c
     art().then(()=>{if(!here())return;const s=b.querySelector('span')||b;if(s!==b){s.className='mug';s.innerHTML=face({...S.av.look,...W()},38)}nudge();if(pending){pearl($('[data-tab=journey]'),pending);pending=0}}).catch(()=>{})}
   /* a dot on the Journey tab when something is waiting there */
   const waiting=()=>on()&&all?due().length:0;
-  function nudge(){const t=$('[data-tab=journey]');if(!t)return;t.hidden=S.rpg==='off';const w=waiting()>0||S.lvl>0&&G.level(S)>S.lvl||S.lvl>0&&canGrow(S);t.classList.toggle('news',w);w?t.setAttribute('aria-label','Journey, something new'):t.removeAttribute('aria-label')}
+  function nudge(){const t=$('[data-tab=journey]');if(!t)return;t.hidden=off();const w=waiting()>0||S.lvl>0&&G.level(S)>S.lvl||S.lvl>0&&canGrow(S);t.classList.toggle('news',w);w?t.setAttribute('aria-label','Journey, something new'):t.removeAttribute('aria-label')}
 
   /* ---------- your page ---------- */
   const scene=(id,h='')=>`<div class="stage" id="${id}"><canvas aria-hidden="true"></canvas>${h}</div>`;
@@ -45,12 +46,13 @@ export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,c
   const got=()=>fresh?`<div class="hrow got"><i class="hpic">${A.icon(fresh.id)}</i><div><b>${esc(fresh.name)}</b><span class="t-${fresh.tier}">${word(fresh)}</span></div>${W()[fresh.slot]===fresh.id?'<span class="mute">On</span>':'<button class="btn" id="pt">Put it on</button>'}</div>`:'';
   const wear=()=>bind('#pt',()=>{S.av.wear[fresh.slot]=fresh.id;touch();show()});
   /* the profile card: banner, framed picture, name and the three chosen badges. `face` is the character's, or the first letter */
-  const badgeCard=c=>`<div class="prf"><canvas aria-hidden="true"></canvas><span class="pface"><i class="fr f-${c.frame}">${c.face||(c.mine&&on()&&A?face({...S.av.look,...W()},76):`<em>${esc([...c.name][0]?.toUpperCase()||'?')}</em>`)}</i></span><div><b>${esc(c.name)}</b><span>${esc(c.title)}, level ${c.level}</span></div><span class="bdgs">${c.show.map(k=>medal({...BADGES.find(b=>b.id===k),on:true})).join('')}</span></div>`;
-  const paintCard=(e,id)=>{const s=sceneOf(id),c=e?.querySelector('canvas');if(c)x.wide(c,'card'+s.id,s.mood,s.place)};
-  const H=hub(x,{on,now,nudge,touch,titleOf:()=>titleOf(),badgeCard,paintCard,due:waiting,bag:()=>bag(),chests:()=>chestPage()});
+  const badgeCard=c=>`<div class="prf"><span class="pface"><i class="fr f-${c.frame}">${c.face||(c.mine&&on()&&A?face({...S.av.look,...W()},76):`<em>${esc([...c.name][0]?.toUpperCase()||'?')}</em>`)}</i></span><div><b>${esc(c.name)}</b><span>${esc(c.title)}, level ${c.level}</span></div><span class="bdgs">${c.show.map(k=>medal({...BADGES.find(b=>b.id===k),on:true})).join('')}</span></div>`;
+  const paintCard=(e,id)=>{if(!e)return;if(ready()&&style()==='cozy'){const s=sceneOf(id),c=document.createElement('canvas');e.prepend(c);return x.wide(c,'card'+s.id,s.mood,s.place)}const i=new Image;i.alt='';i.src=`look/${picOf(sceneOf(id))}.webp`;e.prepend(i)};
+  const H=hub(x,{on,off,drawn:()=>style()==='cozy',now,nudge,touch,titleOf:()=>titleOf(),badgeCard,paintCard,due:waiting,bag:()=>bag(),chests:()=>chestPage()});
   /* The Journey tab. The levels, the growth and the story work for everyone; the character, items and chests wait until somebody has made one. */
   function page(host){const here=guard();setTimeout(()=>here()&&H.surprise(),600);if(!S.lvl&&!S.got.hello){const had={...S.got};G.backfill(S);Object.assign(S.got,had)}
-    if(!on()){host.innerHTML=`<div class="hrow jnew"><div><b>Your character</b><span>New artwork is being made. You can try the early version now, and keep everything you find.</span><div class="chips"><button id="hy">Try it</button></div></div></div>${bar()}${H.rest()}`;S.lvl=G.level(S);save(false);H.wire();bind('#hy',()=>{localStorage['stillwater-preview']='1';if(S.got.hello){S.rpg='on';save();show()}else maker(true)});nudge();return}
+    if(!on()){if(ready())host.innerHTML=`<div class="hrow jnew"><div><b>Your character</b><span>Make someone to walk with you, and dress them in what you find.</span><div class="chips"><button id="hy">Make one</button></div></div></div>${bar()}${H.rest()}`;else{host.className='hm';host.innerHTML=H.painted()}
+      S.lvl=G.level(S);save(false);H.wire();if(ready())bind('#hy',()=>{if(S.got.hello){S.rpg='on';save();nudge();show()}else maker(true)});else x.sky();nudge();return}
     host.innerHTML='<div id="jtop"><div class="stage"></div></div>'+H.rest();H.wire();
     art().then(()=>{if(!here())return;const q=due(),L=G.level(S),up=L>S.lvl&&S.lvl>0,kind=q[0]&&G.kindOf(q[0]);
       const news=up?G.TITLES.concat(G.BANNERS).filter(t=>t[2]>S.lvl&&t[2]<=L).map(t=>t[1]):[];const tool=up?all.filter(i=>{const[a,b]=i.src.split(':');return a==='level'&&b>S.lvl&&b<=L}):[];
@@ -109,11 +111,11 @@ export function heroes(x){const{S,save,open,show,put,bind,esc,goTo,guard,toast,c
     const e=document.createElement('div');e.className='find';e.setAttribute('role','status');e.innerHTML=`<div class="fi">${A.icon(id)}</div><b>${esc(it.name)}</b><p>${esc(it.line)}</p><span>It’s in your bag.</span>`;document.body.append(e);const end=()=>{e.classList.add('out');setTimeout(()=>e.remove(),220)},t=setTimeout(end,5000);e.onclick=()=>{clearTimeout(t);end()}}
 
   /* ---------- friends ---------- */
-  const mine=async()=>{if(!S.av.share||S.rpg==='off')return null;await art();const p=profile(S,chaptersOf),c=G.card(S,all,parts());return{...c,...(on()?{}:{k:{},w:{},i:[]}),b:p.scene,c:on()?1:0,p:{f:p.frame,s:p.show}}};
-  const read=raw=>{const c=G.readCard(raw,all);if(c){Object.assign(c,readProfile({f:raw.p?.f,s:raw.p?.s,b:raw.b}));c.made=raw.c!==0}return c};
+  const mine=async()=>{if(!S.av.share||off())return null;await art();const p=profile(S,chaptersOf),c=G.card(S,all,parts());return{...c,...(on()?{}:{k:{},w:{},i:[]}),b:p.scene,c:on()?1:0,p:{f:p.frame,s:p.show}}};
+  const read=raw=>{const c=G.readCard(raw,all);if(c){Object.assign(c,readProfile({f:raw.p?.f,s:raw.p?.s,b:raw.b}));c.made=ready()&&raw.c!==0;if(!ready())c.items=[]/* their character and finds wait for the finished pictures too */}return c};
   async function friend(name,raw){await art();const c=read(raw);if(!c)return;
     open(name,()=>{put(badgeCard({...c,name,title:c.title+(c.tag?', '+c.tag:''),face:c.made?face({...c.look,...c.wear},76):''})+(c.show.length?`<h3>Badges</h3>${c.show.map(k=>BADGES.find(b=>b.id===k)).map(b=>`<div class="hrow">${medal({...b,on:true})}<div><b>${b.name}</b><span>${b.how}</span></div></div>`).join('')}`:'')+(c.made?`<h3>Character</h3>${scene('fr',stand(A.draw({...c.look,...c.wear},{w:190}).replace('Your character',esc(name)+'’s character')))}`:'')+(c.items.length?`<h3>Best finds</h3><div class="things">${c.items.map(i=>`<button data-i="${i.id}" class="b-${i.tier}" aria-label="${esc(i.name)}, ${word(i)}">${A.icon(i.id)}</button>`).join('')}</div><div id="inf" class="sum" aria-live="polite"></div>`:''));paintCard($('.prf'),c.scene);paintStage('fr',c.scene);
       const say=i=>$('#inf').innerHTML=`<b>${esc(i.name)}</b> <span class="t-${i.tier}">${word(i)}</span><p>${esc(i.line)}</p>${G.owns(S,i,parts())?'':`<p class="mute">${i.src==='riddle'?'Hidden somewhere in the Bible.':'You don’t have this one yet.'}</p>`}`;if(c.items[0])say(c.items[0]);bind('[data-i]',b=>say(c.items.find(i=>i.id===b.dataset.i)))},true)}
   /* for the list of friends: their character's face if they made one, and the frame they chose */
-  const faceOf=async raw=>{await art();const c=read(raw);return c?{face:c.made?face({...c.look,...c.wear},44):'',frame:c.frame}:null};
+  const faceOf=async raw=>{if(style()==='neutral')return null;await art();const c=read(raw);return c?{face:c.made?face({...c.look,...c.wear},44):'',frame:c.frame}:null};
   return{ready,nudge,today:now,profile:()=>H.profile(),earn,home,page,bag,maker,near,friend,faceOf,mine,on,due:waiting}}

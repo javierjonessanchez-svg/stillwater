@@ -1,0 +1,33 @@
+/* The page of a reading plan (planpage.js). Every name here begins with yp-, or sits under .yp */
+#sheet[data-kind=plan] #body:not(#u){max-width:none;padding:0}#sheet[data-kind=plan].page{padding-top:0}
+/* Back lies on the painting; the name is already there, so the one above it is only for screen readers */
+#sheet[data-kind=plan] .sheetHead:not(#u){position:absolute;z-index:4;left:0;right:0;top:0;width:auto;max-width:none;padding:calc(var(--st) + .5rem) max(1rem,calc(50% - 19rem)) 0;pointer-events:none}#sheet[data-kind=plan]:not(.page) .sheetHead:not(#u){top:.6rem;padding-top:.5rem}
+#sheet[data-kind=plan] #sheetTitle{opacity:0}#sheet[data-kind=plan] .sheetHead button:not(#u){margin:0;pointer-events:auto;border-radius:50%;background:var(--l-sky-plate);color:var(--l-sky-ink)}
+.yp{font-family:var(--sans);color:var(--l-ink)}.yp-in{box-sizing:border-box;width:100%;max-width:38rem;margin:0 auto;padding:0 24px}
+.yp-top{--h:clamp(30px,5.6vh,50px);position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;min-height:clamp(228px,30vh,400px);box-sizing:border-box;padding:calc(var(--st) + 4rem) 0 calc(var(--h) + 12px);color:var(--l-sky-ink)}
+.yp-pic,.yp-pic>.look{position:absolute;inset:0}.yp-pic{z-index:-1}.yp-pic .l-say,.yp-pic .l-info{display:none}
+/* the words stand on light that comes up from the edge, so they can be read on every painting */
+.yp-top:after{content:'';position:absolute;z-index:-1;inset:25% 0 0;background:linear-gradient(transparent,rgba(255,247,230,.86) 78%);pointer-events:none}.yp-light{color:#fff7e6}.yp-light:after{background:linear-gradient(transparent,rgba(43,21,38,.86) 78%)}
+.yp-top h2{margin:0;font-weight:900;font-stretch:122%;font-size:clamp(1.9rem,9.2vw,2.7rem);line-height:1.02;letter-spacing:-.03em;text-wrap:balance;overflow-wrap:break-word;transform:skewX(calc(var(--sl)*-7deg));transform-origin:0 100%}.yp-top p{margin:.45rem 0 0;font-weight:650}
+/* the slanted gold edge fills up as you read */
+.yp-river{position:absolute;left:0;right:0;bottom:0;height:calc(var(--h) + 12px)}.yp-river:before,.yp-river:after{content:'';position:absolute;inset:0;clip-path:polygon(0 calc(76%*var(--sl)),100% 0,100% 100%,0 100%)}.yp-river:before{background:color-mix(in srgb,var(--l-line) 72%,var(--l-page))}.yp-river:after{top:12px;background:var(--l-top,var(--l-page))}
+.yp-river i{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 calc(76%*var(--sl)),100% 0,100% 100%,0 100%)}.yp-river i:before{content:'';position:absolute;inset:0;background:var(--g-edge);transform:scaleX(max(.012,var(--p,0)));transform-origin:0 0;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+/* the days */
+.yp-strip{position:relative;display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:6px max(24px,calc(50% - 19rem + 24px)) 12px;margin-top:-1px}.yp-strip::-webkit-scrollbar{display:none}
+.yp-day{position:relative;isolation:isolate;flex:none;min-width:58px;height:66px;padding:0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--l-ink);touch-action:manipulation}
+.yp-day:before{content:'';position:absolute;z-index:-1;inset:0;transform:skewX(calc(var(--sl)*-7deg));border-radius:var(--u-r);background:var(--l-plate);box-shadow:0 0 0 1.5px var(--l-line),0 var(--u-edge) 0 1.5px var(--l-edge)}
+.yp-day b{font-weight:850;font-size:1.25rem;line-height:1.1}.yp-day span{font-size:.75rem;line-height:1.2;font-weight:600;color:var(--l-soft);white-space:nowrap}.yp-now span{color:var(--l-red);font-weight:800}
+.yp-rest:before{background:none;box-shadow:inset 0 0 0 1.5px var(--l-line)}.yp-rest b{font-size:.9375rem;font-weight:700}
+.yp-day[aria-pressed=true]{color:var(--u-on-ink)}.yp-day[aria-pressed=true]:before{background:var(--u-on);box-shadow:0 0 0 1.5px var(--u-on),0 var(--u-edge) 0 1.5px var(--u-on-edge)}.yp-day[aria-pressed=true] span{color:var(--u-on-ink)}
+.yp-day i{position:absolute;right:-5px;top:-5px;width:22px;height:22px;border-radius:50%;background:var(--u-tick);color:var(--u-gold-ink);opacity:0;transform:scale(.4);transition:transform .22s cubic-bezier(.3,1.5,.5,1),opacity .12s}.yp-day i svg{display:block;width:22px;height:22px;box-sizing:border-box;padding:3px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.yp-ok i{opacity:1;transform:none}
+.yp-day:focus-visible{outline:3px solid var(--l-ink);outline-offset:3px}
+/* the day you chose */
+.yp-page{padding-top:4px}.yp-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:56px}#yp-day:not(#u){margin:0;font-weight:900;font-size:1.75rem;font-stretch:115%;line-height:1.1;letter-spacing:-.025em;color:var(--l-ink)}#yp-day small{font-weight:650;font-size:1rem;letter-spacing:0;color:var(--l-soft)}#yp-date:not(#u){margin:.1rem 0 0;font-size:.9375rem}#yp-old{flex:none;min-height:44px;padding:0 1.1rem;font-weight:750}
+#yp-say{margin:.5rem 0}.yp [hidden]:not(#u){display:none}#yp-list{margin-top:.5rem}
+/* the main action stays in reach while the list is longer than the screen */
+#yp-go:not(#u#u#u){position:sticky;z-index:2;bottom:-20px;margin-top:1.1rem}/* -20px: the space under #body (the tab bar and 2rem) is already left out */
+@media (max-height:700px){#yp-go:not(#u#u#u){position:relative;bottom:auto}}.yp-sum{text-align:center;margin:1rem 0 0}.yp .rgo b{font-size:1.125rem}.yp .rtk[aria-pressed=true]{color:var(--u-gold-ink)}.yp .rtk[aria-pressed=true] svg{background:var(--u-tick);border-color:var(--u-tick)}
+@media (max-width:359px){.yp-head{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.yp-river i:before,.yp-day i{transition:none}}
+/* the ground starts under the painting; in the dark it runs from teal to bronze */
+.yp{--top:clamp(228px,30vh,400px);box-sizing:border-box;min-height:100%;padding-bottom:calc(var(--tb) + 2rem);background:var(--l-ground,linear-gradient(var(--l-page),var(--l-page))) no-repeat 0 var(--top)/100% calc(100% - var(--top))}

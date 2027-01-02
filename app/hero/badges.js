@@ -31,8 +31,11 @@ const L=[
 export const BADGES=L.map(([id,name,how,pic,metal,of])=>({id,name,how,pic,metal,of}));
 export const badges=(S,ch={})=>L.map(([id,name,how,pic,metal,of,f])=>{const n=f(S,ch);return{id,name,how,pic,metal,of,have:Math.min(of,n),on:n>=of}});
 /* what a badge brings along. The scenes are ones the app already paints: [colours, place] */
-export const SCENES=[...BANNERS.map(([id,name,l])=>({id,name,mood:id,place:'',lvl:l})),
-  {id:'harbour',name:'Harbour',mood:'sea',place:'harbour',badge:'road4'},{id:'lamps',name:'Scroll room',mood:'gold',place:'scrolls',badge:'whole'},{id:'olives',name:'Olive grove',mood:'forest',place:'olives',badge:'branch'},{id:'heaven',name:'Above the clouds',mood:'dawn',place:'clouds',badge:'road16'},
+/* pic: the painting in look/. A banner without one waits for its picture: it is not offered, and where somebody wears it already they see a painting of the same mood */
+const PIC={mist:'lake',dawn:'mountain',sea:'shore',desert:'desert',forest:'olive',night:'night',storm:'rain',rose:'dusk',gold:'road'};
+export const picOf=s=>s.pic||PIC[s.mood]||'lake';
+export const SCENES=[...BANNERS.map(([id,name,l])=>({id,name,mood:id,place:'',pic:PIC[id],lvl:l})),
+  {id:'harbour',name:'Harbour',mood:'sea',place:'harbour',badge:'road4'},{id:'lamps',name:'Scroll room',mood:'gold',place:'scrolls',badge:'whole'},{id:'olives',name:'Olive grove',mood:'forest',place:'olives',badge:'branch'},{id:'heaven',name:'Above the clouds',mood:'dawn',place:'clouds',pic:'cloud',badge:'road16'},
   {id:'stable',name:'Stable at night',mood:'night',place:'stable',badge:'xmas'},{id:'snow',name:'Snowy street',mood:'night',place:'snowstreet',badge:'xmas'},{id:'garden',name:'Garden at dawn',mood:'dawn',place:'garden',badge:'easter'},{id:'upper',name:'Upper room',mood:'gold',place:'upper',badge:'pentecost'}];
 export const FRAMES=[{id:'plain',name:'Plain'},{id:'bronze',name:'Bronze',badge:'week'},{id:'silver',name:'Silver',badge:'month'},{id:'gold',name:'Gold',badge:'hundred'},{id:'leaf',name:'Olive',badge:'branch'},{id:'holly',name:'Christmas',badge:'xmas'},{id:'dawn',name:'Easter',badge:'easter'},{id:'flame',name:'Pentecost',badge:'pentecost'}];
 export const mayUse=(S,o,ch)=>o.badge?badges(S,ch).find(b=>b.id===o.badge).on:!o.lvl||level(S)>=o.lvl;

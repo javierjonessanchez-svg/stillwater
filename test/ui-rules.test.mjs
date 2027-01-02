@@ -5,7 +5,7 @@ const JS=[...dir('./'),...dir('hero/')].filter(f=>f.endsWith('.js')),app=read('a
 const MOVES=['transform','opacity','translate','scale','rotate','offset','visibility'];
 
 test('keyframes only move, turn, scale or fade',()=>{const old={rip:['border-width'],sk:['background-position'],tick:['stroke-dashoffset']},bad=[]; // the three old ones are tiny or brief
-  for(const m of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g))for(const p of m[2].matchAll(/([a-z-]+)\s*:/g))if(!MOVES.includes(p[1])&&!old[m[1]]?.includes(p[1]))bad.push(`${m[1]}: ${p[1]}`);
+  for(const m of css.matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g))for(const p of m[2].matchAll(/([a-z-]+)\s*:/g))if(p[1]!=='animation-timing-function'&&!MOVES.includes(p[1])&&!old[m[1]]?.includes(p[1]))bad.push(`${m[1]}: ${p[1]}`);
   assert.deepEqual(bad,[],'animating these makes an iPhone redraw every frame. Use transform and opacity')});
 
 test('transitions leave size and place alone',()=>{const bad=[...css.matchAll(/transition:([^;}]+)/g)].flatMap(m=>m[1].replace(/\([^)]*\)/g,'').split(',')).map(x=>x.trim().split(' ')[0]).filter(x=>['all','top','left','right','bottom','margin','padding','filter','box-shadow','clip-path','max-height'].includes(x));assert.deepEqual(bad,[])});

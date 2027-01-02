@@ -1,0 +1,281 @@
+/* Speed-reading mode. Colours and fonts come only from the page's CSS variables. */
+
+.speed {
+  --rd-page: var(--paper);
+  --rd-text: var(--text);
+  --rd-mute: var(--mute);
+  --rd-line: var(--line);
+  --rd-accent: var(--accent);
+  --rd-font: var(--serif);
+  --rd-leading: 1.75;
+  --rd-size: 1;
+  --sp-word: calc(clamp(46px, 15vw, 76px) * (.6 + .4 * var(--rd-size)));
+  --sp-wrap: calc(var(--sp-word) * 2);
+  --sp-guide: calc(var(--sp-word) * 1.42);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+  font-family: var(--sans);
+  color: var(--rd-text);
+  background: var(--rd-page);
+  -webkit-tap-highlight-color: var(--rd-page);
+}
+
+.speed[data-font="sans"] {
+  --rd-font: 'Alegreya Sans', var(--sans);
+}
+
+.speed[data-font="easy"] {
+  --rd-font: var(--sans);
+  --rd-leading: 1.9;
+}
+
+.speed *,
+.speed *::before,
+.speed *::after {
+  box-sizing: border-box;
+}
+
+/* Word area: reference above, pivot letter held at the horizontal centre. */
+.sp-stage {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 8px 0 4px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.sp-ref {
+  min-height: 1rem;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--rd-mute);
+}
+
+.sp-wrap {
+  position: relative;
+  width: 100%;
+  height: var(--sp-wrap);
+  overflow: hidden;
+}
+
+.sp-guides {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: var(--sp-guide);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.sp-guides i {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--rd-accent);
+}
+
+.sp-word {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(0, -50%);
+  display: inline-flex;
+  align-items: baseline;
+  white-space: nowrap;
+  font-family: var(--rd-font);
+  font-size: var(--sp-word);
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--rd-text);
+}
+
+.sp-piv {
+  color: var(--rd-accent);
+}
+
+/* Whole-chapter area under the word: scrolls on its own between word and progress line. */
+.sp-verse {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0.35rem 0 1.1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  font-family: var(--rd-font);
+  font-size: calc(clamp(1.05rem, 4.2vw, 1.25rem) * var(--rd-size));
+  line-height: var(--rd-leading);
+  text-align: left;
+  color: var(--rd-text);
+}
+
+.sp-v {
+  opacity: 1;
+}
+
+.sp-vn {
+  margin-right: 0.35em;
+  font-size: 0.62em;
+  font-weight: 600;
+  color: var(--rd-mute);
+  vertical-align: 0.35em;
+}
+
+.speed.sp-playing .sp-v {
+  opacity: 0.55;
+}
+
+.speed.sp-playing .sp-v.sp-v-on {
+  opacity: 1;
+}
+
+.sp-vw {
+  display: inline-block;
+  margin: -0.12em 0;
+  padding: 0.12em 0.06em;
+  border-bottom: 2px solid var(--rd-page);
+  border-radius: 0.25em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sp-vw-on {
+  color: var(--rd-accent);
+  border-bottom-color: var(--rd-accent);
+}
+
+.sp-msg {
+  margin: 0;
+  font-family: var(--rd-font);
+  font-size: 1.2rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--rd-text);
+}
+
+.sp-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.9rem;
+}
+
+/* Thin chapter progress line. */
+.sp-progress {
+  flex: 0 0 auto;
+  width: 100%;
+  height: 2px;
+  margin: 0 0 1.1rem;
+  background: var(--rd-line);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.sp-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--rd-accent);
+  border-radius: 2px;
+}
+
+/* Controls: Back, Play/Pause (largest), Slower, speed label, Faster. */
+.sp-controls {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.sp-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rd-line);
+  border-radius: 999px;
+  background: var(--rd-page);
+  color: var(--rd-text);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sp-btn:hover {
+  border-color: var(--rd-text);
+}
+
+.sp-btn:focus-visible {
+  outline: 2px solid var(--rd-accent);
+  outline-offset: 2px;
+}
+
+.sp-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sp-play {
+  min-width: 108px;
+  min-height: 58px;
+  padding: 0 28px;
+  border-color: var(--rd-accent);
+  background: var(--rd-accent);
+  color: var(--rd-page);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.sp-play:hover {
+  border-color: var(--rd-accent);
+}
+
+.sp-wpm {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: var(--rd-mute);
+  white-space: nowrap;
+}
+
+.sp-quiet {
+  flex: 0 0 auto;
+  margin: 1.25rem 0 0;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--rd-mute);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-verse {
+    scroll-behavior: auto;
+  }
+
+  .sp-word {
+    will-change: auto;
+  }
+}

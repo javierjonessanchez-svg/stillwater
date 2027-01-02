@@ -1,0 +1,28 @@
+Advent|Adviento
+All Saints’ Day|Día de Todos los Santos
+Ascension Day|Día de la Ascensión
+Ash Wednesday|Miércoles de Ceniza
+Christmas Day|Navidad
+Christmas Eve|Nochebuena
+Easter Monday|Lunes de Pascua
+Easter Sunday|Domingo de Resurrección
+Easter week|Semana de Pascua
+Epiphany|Epifanía
+Father’s Day|Día del Padre
+Good Friday|Viernes Santo
+Holy Saturday|Sábado Santo
+Maundy Thursday|Jueves Santo
+Monday of Holy Week|Lunes Santo
+Mother’s Day|Día de la Madre
+New Year’s Day|Año Nuevo
+New Year’s Eve|Víspera de Año Nuevo
+Palm Sunday|Domingo de Ramos
+Pentecost|Pentecostés
+Reformation Day|Día de la Reforma
+Second Sunday of Easter|Segundo domingo de Pascua
+Thanksgiving|Día de Acción de Gracias
+The days of Christmas|Días de Navidad
+Trinity Sunday|Domingo de la Trinidad
+Tuesday of Holy Week|Martes Santo
+Valentine’s Day|Día de San Valentín
+Wednesday of Holy Week|Miércoles Santo

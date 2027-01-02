@@ -1,0 +1,22 @@
+// The three styles stay apart: what each loads and what each leaves out. Read from the files; the screens themselves are opened by styles.cjs
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
+const at=f=>readFileSync(new URL('../app/'+f,import.meta.url),'utf8'),html=at('index.html'),app=at('app.js');
+const sheets=Object.fromEntries([...html.matchAll(/rel="stylesheet" href="([^"]+)"(?: data-for="([^"]+)")?( media="not all")?/g)].map(m=>[m[1],{for:m[2]?.split(' '),off:!!m[3]}]));
+test('the painted sheets are off in Cozy, and the other two styles have a sheet of their own',()=>{
+  for(const f of['look/look.css','look/home.css','look/ui.css'])assert.deepEqual(sheets[f].for,['saga','neutral'],f);
+  assert.deepEqual(sheets['look/cozy.css'],{for:['cozy'],off:true});assert.deepEqual(sheets['look/neutral.css'],{for:['neutral'],off:true})});
+test('the Cozy files ask for no picture of Saga or Neutral, and the Neutral ones for no painting',()=>{
+  for(const f of['look/cozy.js','look/cozy.css'])assert.doesNotMatch(at(f),/look\/[\w-]+\.webp|from '\.\/(sky|page)\.js'/,f);
+  for(const f of['look/neutral.css','look/calm.js'])assert.doesNotMatch(at(f).replace(/look\/n-[\w-]+\.webp/g,''),/look\/[\w-]+\.webp/,f)});
+test('the styles the app offers are the three, each with its picture',()=>{
+  const k=[...app.match(/STYLES=\[(.*?)\]\]/)[1].matchAll(/\['(\w+)'/g)].map(m=>m[1]);assert.deepEqual(k,['cozy','saga','neutral']);
+  for(const s of k)assert.ok(existsSync(new URL(`../app/look/pick-${s}.webp`,import.meta.url)),s)});
+test('no file reads the old S.style',()=>{for(const f of['app.js','sync.js','hero/hero.js','hero/hub.js','sermons.js','grow.js'])assert.doesNotMatch(at(f),/\bS\.style\b/,f)});
+test('layers pinned to the screen in For You let the finger through, or the feed cannot be swiped on its pictures',()=>{
+  const r=[...at('look/look.css').replace(/\/\*[\s\S]*?\*\//g,'').matchAll(/(#feed[^{}]*)\{([^}]*position:fixed[^}]*)\}/g)];assert.ok(r.length);for(const m of r)assert.match(m[2],/pointer-events:none/,m[1])});
+test('the twelve photographs of Neutral: day and night, each with its file and its maker, and words as light as the picture is dark',async()=>{
+  const {CALM,tone,calmOf,calmDay}=await import('../app/look/calm.js'),made=JSON.parse(readFileSync(new URL('../notes/neutral-photos.json',import.meta.url),'utf8')),lum=c=>.3*c[0]+.59*c[1]+.11*c[2];assert.equal(CALM.length,12);
+  for(const p of CALM)for(const n of[false,true]){const t=tone(p,n);assert.ok(existsSync(new URL('../app/look/'+t.pic,import.meta.url)),t.pic);assert.equal(t.light,lum(t.mid)<120,p);assert.equal(made.find(m=>'n-'+m.name===p)?.licence,'CC0',p)}
+  const row=[];for(let i=0;i<300;i++)row.push(calmOf('JHN.3.'+i,row));row.forEach((p,i)=>assert.ok(!row.slice(Math.max(0,i-3),i).includes(p)));assert.equal(new Set(row).size,12);
+  for(let i=0;i<300;i++)assert.equal(tone(calmOf('PSA.1.'+i,['night'])).light,false);
+  for(let i=0;i<20;i++)assert.notEqual(calmDay(new Date(2027,0,i)),calmDay(new Date(2027,0,i+1)))});

@@ -1,0 +1,45 @@
+/* the Bible tab: a calm page between the title and the tabs, and the switch between the three ways of reading */
+#read{position:fixed;inset:0;z-index:2;background:var(--rd-page,var(--paper));color:var(--rd-text,var(--text));padding:calc(var(--st) + 6.1rem) 0 calc(var(--tb) + .2rem)}
+.rd-host{height:100%;max-width:40rem;margin:0 auto}
+#ways{position:fixed;z-index:3;top:calc(var(--st) + 3.3rem);left:50%;transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:24px;background:rgba(18,18,18,.4)}
+#ways[hidden]{display:none}
+#ways button{min-height:38px;min-width:5rem;padding:0 .9rem;border-radius:20px;color:#fff;font:600 .9375rem/1 var(--sans)}
+#ways button[aria-pressed=true]{background:#fff;color:#17212a}
+body.reading #ways{background:var(--fill)}body.reading #ways button{color:var(--text)}body.reading #ways button[aria-pressed=true]{background:var(--btn);color:var(--on)}
+body.reading :is(#feed,#bar,#water){visibility:hidden}
+body.reading #where{color:var(--text);text-shadow:none}body.reading #snd{color:var(--text);filter:none;text-shadow:none}
+body.sheeted:not(.paged) #ways{z-index:1}body.paged #ways{display:none}
+body:not(.reading):not(.fy) .v{padding-top:calc(var(--st) + 6.4rem)}
+body.reading #snow{display:none}
+body.reading:not(.paged) #tabbar{color:var(--mute);background:color-mix(in srgb,var(--card) 84%,transparent);box-shadow:inset 0 0 0 1px var(--line),0 8px 26px -8px rgba(0,0,0,.3)}
+body.reading:not(.paged) #tabbar button{opacity:1;color:var(--mute)}body.reading:not(.paged) #tabbar button[aria-current]{color:var(--text)}body.reading:not(.paged) .tpill{background:var(--fill)}
+html[data-shade=dark] body.reading:not(.paged) #tabbar{background:rgba(26,24,25,.86)}
+/* speed reading: the word high up, the controls always in the same place at the foot */
+.rd-host>.speed{height:100%;display:flex;flex-direction:column;padding:0 16px 10px}
+.rd-host .sp-stage{flex:none;padding-top:clamp(0px,7vh,4rem)}
+.rd-host .sp-verse{flex:1 1 0;min-height:0;overflow-y:auto;margin:.2rem 0 .8rem}
+.rd-host .sp-progress,.rd-host .sp-quiet{flex:none}.rd-host .sp-quiet{margin:.7rem 0 0}
+.rd-host .sp-controls{flex:none;display:grid;grid-template:"s w f" "b p a" / 1fr auto 1fr;gap:.9rem .6rem;justify-items:center}
+.sp-slower{grid-area:s;justify-self:end}.sp-wpm{grid-area:w;min-width:9.2rem;justify-content:center;color:var(--text);font-variant-numeric:tabular-nums}.sp-faster{grid-area:f;justify-self:start}.sp-back{grid-area:b;justify-self:end;align-self:center}.sp-play{grid-area:p;min-width:9.2rem}
+@media (max-width:359px){.rd-host>.speed{padding-inline:10px}.rd-host .sp-controls{column-gap:.3rem}.rd-host .sp-btn:not(.sp-play){padding:0 .8rem}.rd-host .sp-wpm{min-width:8.4rem}}
+body.reading:not(.sheeted) #toast{top:auto;bottom:calc(var(--tb) + 2.6rem)}
+/* underlined verses, also where one verse is shown alone or in Saved (1-4 fill, 5-8 underline, the same four colours) */
+.hl5,.hl6,.hl7,.hl8,.hs5,.hs6,.hs7,.hs8{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.22em}
+.hl5,.hs5{text-decoration-color:#F2D272}.hl6,.hs6{text-decoration-color:#F0B7BB}.hl7,.hs7{text-decoration-color:#A9D3EC}.hl8,.hs8{text-decoration-color:#B5DBA4}
+/* letters and size: a button by the thumb, its panel opens upwards */
+.rd-aa{position:absolute;z-index:3;right:16px;bottom:12px;width:52px;height:52px;border-radius:50%;background:var(--rd-bar,var(--card));color:var(--rd-text,var(--text));box-shadow:0 0 0 1px var(--rd-line,var(--line)),0 8px 22px -8px rgba(0,0,0,.45);font:500 1.25rem/1 var(--serif);transition:opacity .2s,transform .2s}
+.rd-aa.rd-away:not(:focus-visible){opacity:0;transform:translateY(12px);pointer-events:none}
+.ch-host:has(.ch-bar:not([hidden])) .rd-aa,.ch-host:has(.ch-error:not([hidden])) .rd-aa{display:none}
+.rd-host .sp-controls .rd-aa{position:static;grid-area:a;justify-self:start;align-self:center;width:48px;height:48px;box-shadow:inset 0 0 0 1px var(--rd-line,var(--line));background:none}
+.rd-host .ch-page{padding-bottom:84px}
+.rd-veil{position:fixed;inset:0;z-index:4}.rd-veil[hidden],.rd-type[hidden]{display:none}
+.rd-type{position:fixed;z-index:5;right:max(16px,calc(50vw - 19rem));bottom:calc(var(--tb) + 76px);width:min(18rem,calc(100vw - 32px));padding:8px;border-radius:22px;background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--line),0 14px 36px -10px rgba(0,0,0,.5)}
+.rd-type button{min-height:48px;border-radius:14px;color:var(--text)}
+.rd-type [data-font]{display:block;width:100%;padding:0 14px;font-size:1.125rem;text-align:left}
+.rd-type [aria-pressed=true]{background:var(--fill);box-shadow:inset 0 0 0 2px var(--accent)}
+.rd-size{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font:500 .9375rem/1 var(--sans);font-variant-numeric:tabular-nums}
+.rd-size button{width:64px;background:var(--fill);font:500 1.5rem/1 var(--serif)}.rd-size button:first-child{font-size:1rem}.rd-size button:disabled{opacity:.35}
+body.sheeted :is(.rd-type,.rd-veil){display:none}
+@media (prefers-reduced-motion:reduce){.rd-aa{transition:none}}
+/* short screens: the chapter gets the room */
+@media (max-height:700px){.rd-host .sp-stage{padding-top:.6rem}.rd-host .sp-quiet{display:none}.rd-host .sp-controls{gap:.5rem .6rem}.rd-host .sp-verse{margin:0 0 .5rem}.rd-host>.speed{padding-bottom:4px}.ch-bin{gap:6px}.rd-host .ch-bar{padding-block:4px 8px}}

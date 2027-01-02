@@ -53,9 +53,10 @@ const POOL=[
   [['c:',2,'Read a whole chapter on 2 days'],['c:',3,'Read a whole chapter on 3 days'],['p:',2,'Do 2 days of a plan or study'],['p:',3,'Do 3 days of a plan or study']],
   [['q:',2,'Get 2 quiz questions right'],['m:',1,'Listen to a part of a sermon'],['y:',1,'Read a story to the end'],['c:',1,'Read one whole chapter'],['t:',1,'Find a hidden treasure']]];
 /* Some things run out (quizzes, stories, treasures). When there are none left to do, that mission becomes a chapter. */
-export function missions(S,at){const m=monday(at),in7=n=>n>=m&&n<m+7,w=Math.floor((m+3)/7);
+/* hunt: whether treasures can be found now. They belong to the character, which waits for its pictures */
+export function missions(S,at,hunt=true){const m=monday(at),in7=n=>n>=m&&n<m+7,w=Math.floor((m+3)/7);
   const did=k=>k==='days'?Object.keys(S.done||{}).filter(d=>in7(dayNo(d))).length:Object.entries(S.got||{}).filter(([x,v])=>x.startsWith(k)&&in7(x[1]===':'&&'dpc'.includes(x[0])?dayNo(x.slice(2)):v)).length;
-  return POOL.map((q,i)=>{let[k,n,t]=q[(w*(i+1)+i)%q.length];const left={'q:':40,'y:':18,'m:':32,'t:':14}[k];if(left&&Object.entries(S.got||{}).filter(([x,v])=>x.startsWith(k)&&v<m).length>left-n)[k,n,t]=['c:',1,'Read one whole chapter'];const h=Math.min(n,did(k));return{text:t,have:h,of:n,done:h>=n}})}
+  return POOL.map((q,i)=>{let[k,n,t]=q[(w*(i+1)+i)%q.length];const left={'q:':40,'y:':18,'m:':32,'t:':14}[k];if(k==='t:'&&!hunt||left&&Object.entries(S.got||{}).filter(([x,v])=>x.startsWith(k)&&v<m).length>left-n)[k,n,t]=['c:',1,'Read one whole chapter'];const h=Math.min(n,did(k));return{text:t,have:h,of:n,done:h>=n}})}
 
 /* ---------- chests ---------- */
 const inXmas=k=>/-12-/.test(k)||/-01-0[1-6]$/.test(k);
