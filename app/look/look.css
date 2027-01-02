@@ -9,7 +9,7 @@
 #feed>.look{contain:size style;overflow:visible;--cut:calc(var(--lean)*var(--sl)*min(15vw,7rem));clip-path:polygon(0 var(--cut),100% 0,100% 100%,0 calc(100% + var(--cut)))}
 /* pinned to the screen, so a finger has to go through them to the page: a touch on a pinned layer never scrolls the feed */
 #feed>.look>.l-bg,#feed>.look:after{position:fixed;pointer-events:none}#feed .l-front{position:fixed;pointer-events:none;left:0!important;top:var(--y)!important}
-#feed .look :is(.l-say,.l-info){opacity:calc(1 - 1.3*var(--lean))} /* sharp words racing past would flicker, so they melt away and come back */
+#feed .look :is(.l-say,.l-info){opacity:calc(1.9 - 2.4*var(--lean))} /* sharp words racing past would flicker, so they are away in the middle of the move and back before the page stops */
 #feed>.look.l-move:before{--cut:inherit;content:'';position:absolute;z-index:4;inset:0 0 auto;height:calc(var(--cut) + 7px);pointer-events:none;background:var(--g-edge);clip-path:polygon(0 var(--cut),100% 0,100% 7px,0 100%)}
 .look .l-say{position:absolute;z-index:2;left:var(--l);right:max(20px,calc(50% - 25rem));top:var(--top,9%);width:auto;max-width:none;margin:0;text-align:left;text-shadow:none;will-change:auto;isolation:auto}.look.l-narrow .l-say{right:var(--side)}.look .l-say:before,.look .l-info:before{content:none}
 .l-t{margin:0;user-select:text;-webkit-user-select:text}.l-key{display:block;font-weight:750;font-size:calc(var(--key,3)*var(--u));line-height:.99;letter-spacing:-.022em;text-wrap:balance}
@@ -23,7 +23,7 @@
 .look .ink[class*=hl]{background:none;color:inherit;padding:0}.ink:is(.hl1,.hl5){--hl:var(--rd-1)}.ink:is(.hl2,.hl6){--hl:var(--rd-2)}.ink:is(.hl3,.hl7){--hl:var(--rd-3)}.ink:is(.hl4,.hl8){--hl:var(--rd-4)}.look .l-low .ink[class*=hl],.look .ink[class*=hl] .l-w:not(.l-pt){background:linear-gradient(transparent var(--from,74%),var(--hl) var(--from,74%),var(--hl) 94%,transparent 94%)}
 .ink:is(.hl5,.hl6,.hl7,.hl8){--from:87%} /* 5 to 8: the same four as a thin underline */
 /* the words arrive once the page has landed */
-@media (prefers-reduced-motion:no-preference){.look.l-wait .l-w{opacity:0}.look.l-land .l-w{animation:l-arrive .8s cubic-bezier(.2,.7,.2,1) calc(.1s + var(--i)*45ms) both}@keyframes l-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
+@media (prefers-reduced-motion:no-preference){.look.l-wait .l-w{opacity:0}.look.l-land .l-w{animation:l-arrive .26s cubic-bezier(.2,.7,.2,1) min(var(--i)*8ms,.12s) both}@keyframes l-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}}
 /* the buttons beside the picture: white with a soft dark edge, so they read on bright paintings too */
 body.fy #bar{filter:none;right:max(.35rem,env(safe-area-inset-right));gap:clamp(.1rem,1vh,.55rem);bottom:calc(var(--tb) + .6rem)}body.fy #bar button{min-width:58px;min-height:clamp(44px,6.3vh,54px);gap:.1rem;font-size:.75rem;font-weight:700;text-shadow:0 0 1px #14203f,0 0 2px #14203f,0 0 3px #14203f,0 0 4px #14203f,0 0 6px rgba(20,32,63,.8),0 1px 9px rgba(20,32,63,.6)}
 body.fy #bar span{position:static;width:auto;height:auto;overflow:visible;clip-path:none}body.fy #bar .i{width:1.75rem;height:1.75rem;stroke-width:2;overflow:visible;filter:drop-shadow(0 0 1px #14203f) drop-shadow(0 0 2px rgba(20,32,63,.8)) drop-shadow(0 1px 5px rgba(20,32,63,.5))}

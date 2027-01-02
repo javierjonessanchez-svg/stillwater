@@ -199,4 +199,4 @@ body:not(.fy):not(.reading) .v .t{font-family:'Alegreya Var','Alegreya',Georgia,
 .grow .gcard{background:var(--u-gold);border-radius:6px}.grow .gcard>*{visibility:hidden}.grow .gt>.dim{position:absolute;height:100%}
 /* the week on the You page: slanted marks like everywhere else */
 :is(.week,#u#u#u){gap:.7rem}:is(.week li,#u#u#u){position:relative;isolation:isolate;border-radius:0;background:none;box-shadow:none;color:var(--l-soft);font-weight:750}.week li:before{content:'';position:absolute;z-index:-1;inset:0;transform:skewX(calc(var(--sl)*-11deg));border-radius:4px;background:var(--fill)}:is(.week .on,#u#u#u){color:var(--u-on-ink)}.week .on:before{background:var(--u-on)}.week .now:before{box-shadow:0 0 0 2px var(--l-page),0 0 0 4px var(--l-red)}:is(.hero .big,#u#u#u){font-family:var(--sans);font-weight:900;font-stretch:120%}
-.dp{transition:opacity .22s ease-out}.dp.dpoff{opacity:0;transition-duration:.03s}
+.dp{transition:opacity .12s ease-out}.dp.dpoff{opacity:0;transition-duration:.03s}
