@@ -30,4 +30,7 @@ test('the style read before the app starts is the one the app will use',()=>{
 test('every style shows the devotional one part on each screen',()=>{
   for(const f of['ui','neutral','cozy'])assert.doesNotMatch(at('look/'+f+'.css'),/\.days[^{}]*\{[^}]*scroll-snap-type:none/,f);assert.doesNotMatch(app,/flows/);assert.match(app,/dvo\.fitPages\(D\);/)});
 test('the devotional has no bars on top, and a shared verse of the day names the version its words come from',()=>{
-  const day=app.slice(app.indexOf('async function openDay'),app.indexOf('async function daily()'));assert.doesNotMatch(day,/class="prog"/);assert.match(day,/shareImage\(\{id,ref:v\[2\],t:v\[1\],tr:spanish\(\)\?'RV1909':'BSB'/)});
+  const day=app.slice(app.indexOf('async function openDay'),app.indexOf('async function daily()'));assert.doesNotMatch(day,/class="prog"/);assert.match(day,/shareImage\(todays\(v,A\.place\)\)/);assert.match(app,/const todays=.*ref:v\[2\],t:v\[1\],tr:spanish\(\)\?'RV1909':'BSB'/)});
+test('Neutral\'s Home: the verse card is one button, its like, share and more stand outside it, and no Home says how long the devotional takes',()=>{
+  const card=app.match(/verseCard=\(\)=>`(.*?)`;/)[1],main=card.slice(card.indexOf('id="today"'),card.indexOf('</button>'));assert.doesNotMatch(main,/<button/);assert.match(main,/Open the devotional/);
+  for(const b of['vlike','vshare','vmore'])assert.match(card.slice(card.indexOf('</button>')),new RegExp(`id="${b}" aria-label=`),b);assert.doesNotMatch(app,/dvo\.minutes/);assert.doesNotMatch(app.slice(app.indexOf('function openHome'),app.indexOf('async function openDay')),/minutes/)});

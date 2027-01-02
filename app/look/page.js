@@ -3,7 +3,7 @@ import {splitVerse} from './words.js';import {startScene,frame} from './land.js'
 import {CALM,known as isCalm,tone,calmOf,calmDay,calmSky,wake,files} from './calm.js';import {spotOf as spot} from './spots.js';
 /* Neutral has its own quiet backgrounds (calm.js); everything else about a page is the same. app.js says which style is on */
 let calm=false;export const calmly=v=>{calm=v};export const spotOf=(id,mood,before)=>calm?calmOf(id,before):spot(id,mood,before);
-export const calmTop=(p,night)=>tone(p,night).sky;export {calmSky,calmDay};export {swipeEdge} from './soft.js';
+export const calmTop=(p,night)=>tone(p,night).sky;export const calmPic=(p,night)=>new URL(tone(p,night).pic,import.meta.url).href;export {calmSky,calmDay};export {swipeEdge} from './soft.js';
 // key: the largest size of the big words. low: the largest size of the rest. top: where the big words begin, in hundredths of the height.
 // light: cream words above, below. sky, mid, land: the painting's own colours, for the strip behind the clock and until the picture has loaded
 const LAY={shore:{key:4.6,low:1.72,top:8.6,light:[0,0],sky:[214,216,187],mid:[158,191,195],land:[217,178,147]},mountain:{key:4.1,low:1.72,top:8.6,light:[0,0],sky:[61,154,228],mid:[138,193,222],land:[124,140,90]},

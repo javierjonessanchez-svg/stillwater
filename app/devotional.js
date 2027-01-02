@@ -7,7 +7,6 @@ export function tailor(d,a={},n=0){const both=a.sex&&d.a[a.age+a.sex],[live,ask,
 /* how it begins, for Home: one or two sentences */
 export function begins(p,most=170){const s=p.match(/[^.!?]+[.!?]+[”"»’)]*\s*/g)||[p];return s[1]&&(s[0]+s[1]).trim().length<=most?(s[0]+s[1]).trim():s[0].trim()}
 /* reading time at an easy pace, with a minute to be still and pray */
-export function minutes(d,a={}){const t=tailor(d,a),n=[...d.p,t.live,t.also,t.need,t.ask,t.pray].join(' ').split(/\s+/).length;return Math.round(n/180)+2}
 /* the shared part over two screens, as even as the paragraphs allow */
 export function halves(p){const len=x=>x.join('').length;let at=1;for(let i=2;i<p.length;i++)if(Math.abs(len(p.slice(0,i))-len(p.slice(i)))<Math.abs(len(p.slice(0,at))-len(p.slice(at))))at=i;return[p.slice(0,at),p.slice(at)]}
 const EN={around:'Around this verse',arounds:'Around these verses',whole:'Read the whole chapter',voice:'From an older book',deep:'Study it deeper',you:'For you',fit:'Make this part fit you',facing:'For what you’re facing',think:'Think about it',answer:'Your answer',write:'Write it down, just for you',still:'Be still',breathe:['Breathe in as the circle grows, and out as it shrinks. Then read ','the verse','the passage',' once more, slowly.'],pray:'Pray',done:'That’s today',one:'Day one. Come back tomorrow.',row:'days in a row.',group:' Your group can see you’ve finished.',home:'Back to Home',share:'Share the verse',shares:'Share the passage'},
