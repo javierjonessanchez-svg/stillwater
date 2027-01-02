@@ -1,6 +1,5 @@
 // Speed-reading mode: one word at a time. Pure ES module, safe to import in Node (no DOM at top level).
 
-const QUIET = 'Good for an overview. Pause or go back any time.';
 const LOAD_ERROR = "This chapter isn't on this phone yet.";
 const START_WPM = 250;
 const MIN_WPM = 100;
@@ -133,8 +132,10 @@ function startIndex(list, verse) {
 }
 
 // Build the speed-reading widget inside host and return { play, pause, place, close, setSize, setFont }.
+// The speed has a button of its own beside Play; it opens Slower, the number and Faster, and nothing else.
+// onState(playing) says when the words run, so the page can clear everything else away.
 export function speed(host, options = {}) {
-  const { load, next, name, wpm: startWpm, size: startSize, font: startFont, onPlace, onWpm } = options;
+  const { load, next, name, wpm: startWpm, size: startSize, font: startFont, onPlace, onWpm, onState } = options;
   const doc = host.ownerDocument;
   const win = doc.defaultView;
   const clock = () => win.performance.now();
@@ -217,9 +218,18 @@ export function speed(host, options = {}) {
   const wpmEl = el('span', 'sp-wpm');
   const fastBtn = el('button', 'sp-btn sp-faster', 'Faster');
   fastBtn.type = 'button';
-  controls.append(backBtn, playBtn, slowBtn, wpmEl, fastBtn);
-  const quietEl = el('p', 'sp-quiet', QUIET);
-  root.append(stage, chapterEl, progress, controls, quietEl);
+  const pace = el('div', 'sp-pace');
+  pace.hidden = true;
+  pace.setAttribute('role', 'group');
+  pace.setAttribute('aria-label', 'Reading speed');
+  wpmEl.setAttribute('aria-live', 'polite');
+  pace.append(slowBtn, wpmEl, fastBtn);
+  const rateBtn = el('button', 'sp-btn sp-rate');
+  rateBtn.type = 'button';
+  const rateNum = el('b', '');
+  rateBtn.append(rateNum, el('small', '', 'wpm'));
+  controls.append(backBtn, playBtn, rateBtn, pace);
+  root.append(stage, chapterEl, progress, controls);
   host.replaceChildren(root);
 
   // Ask the caller for a name, with a plain fallback such as "John 3:16".
@@ -243,7 +253,21 @@ export function speed(host, options = {}) {
   }
 
   // Refresh the "N words a minute" label.
-  function drawWpm() { wpmEl.textContent = wpm + ' words a minute'; }
+  function drawWpm() {
+    wpmEl.textContent = wpm + ' words a minute';
+    rateNum.textContent = wpm;
+    rateBtn.setAttribute('aria-label', 'Reading speed, ' + wpm + ' words a minute');
+  }
+
+  // Open or close the speed's own small panel.
+  function showPace(open) {
+    pace.hidden = !open;
+    rateBtn.setAttribute('aria-expanded', String(open));
+  }
+  function onRate() { showPace(pace.hidden); }
+  // A press anywhere else closes it, and so does Escape.
+  function onOutside(e) { if (!pace.hidden && !pace.contains(e.target) && !rateBtn.contains(e.target)) showPace(false); }
+  function onPaceKey(e) { if (e.key === 'Escape' && !pace.hidden) { e.stopPropagation(); showPace(false); rateBtn.focus(); } }
 
   // Apply the chosen chapter text size and font to the root.
   function drawType() {
@@ -255,6 +279,7 @@ export function speed(host, options = {}) {
   function drawControls() {
     const active = state === 'paused' || state === 'playing';
     root.classList.toggle('sp-playing', state === 'playing');
+    call(onState, state === 'playing');
     playBtn.textContent = state === 'playing' ? 'Pause' : 'Play';
     playBtn.setAttribute('aria-label', state === 'playing' ? 'Pause' : 'Play');
     playBtn.disabled = !active;
@@ -643,28 +668,15 @@ export function speed(host, options = {}) {
 
   // Tapping any word of the chapter continues from that word, paused or playing.
   function onChapterClick(e) {
-    if (state !== 'paused' && state !== 'playing') return;
+    if (state === 'playing') { togglePlay(); return; } // while the words run, a tap anywhere stops them
+    if (state !== 'paused') return;
     const hit = e.target && e.target.closest ? e.target.closest('.sp-vw') : null;
     if (!hit || !chapterEl.contains(hit)) return;
     const j = Number(hit.dataset.i);
     if (!Number.isInteger(j) || j < 0 || j >= list.length || j === idx) return;
     idx = j;
-    if (state === 'playing') {
-      firstHold = false;
-      followWaitUntil = 0;
-      clearFollowTimer();
-      drawWord();
-      drawProgress();
-      markCurrent(idx);
-      followOnWord(curSpan);
-      lastVerse = list[idx].v;
-      shownAt = clock();
-      due = shownAt + dur[idx];
-      announce();
-    } else {
-      place();
-      revealCurrent();
-    }
+    place();
+    revealCurrent();
   }
 
   // Hand scrolling never pauses, but following waits three seconds.
@@ -732,6 +744,9 @@ export function speed(host, options = {}) {
   playBtn.addEventListener('click', togglePlay);
   slowBtn.addEventListener('click', onSlow);
   fastBtn.addEventListener('click', onFast);
+  rateBtn.addEventListener('click', onRate);
+  controls.addEventListener('keydown', onPaceKey);
+  doc.addEventListener('pointerdown', onOutside);
   doc.addEventListener('keydown', onKey);
   doc.addEventListener('visibilitychange', onVisibility);
   win.addEventListener('resize', onResize);
@@ -741,6 +756,7 @@ export function speed(host, options = {}) {
     closed = true;
     loadSeq++;
     state = 'closed';
+    call(onState, false);
     if (raf) { win.cancelAnimationFrame(raf); raf = 0; }
     clearFollowTimer();
     if (progTimer) { clearTimeout(progTimer); progTimer = 0; }
@@ -758,9 +774,11 @@ export function speed(host, options = {}) {
     playBtn.removeEventListener('click', togglePlay);
     slowBtn.removeEventListener('click', onSlow);
     fastBtn.removeEventListener('click', onFast);
+    doc.removeEventListener('pointerdown', onOutside);
     host.replaceChildren();
   }
 
+  showPace(false);
   drawWpm();
   drawControls();
   const firstRef = options.ref && typeof options.ref === 'object' ? { ...options.ref } : { b: '', c: 1, v: 1 };

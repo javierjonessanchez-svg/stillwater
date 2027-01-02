@@ -22,3 +22,23 @@ export function grew(n){let was=null;try{const v=localStorage.getItem(K);was=v==
 
 /* A small shake of the head, for a wrong password. */
 export function shake(el){if(!el||calm())return;el.animate([0,-7,6,-4,2,0].map(x=>({transform:`translateX(${x}px)`})),{duration:340,easing:'ease-in-out'})}
+
+/* Neutral: one page softly takes the place of another. change() swaps the page at once; the old one then lies on top for a moment and fades, while the words of the new one slide in.
+   way: 1 deeper or to the right, -1 back or to the left, 0 a page over the feed. Nothing waits for it: a new tap ends the move and starts its own. Only position and fades */
+const SOFT='cubic-bezier(.22,.7,.2,1)';let ends=null,inside=false;
+export const settled=()=>ends?.();
+export function glide(sheet,way,change){if(inside||calm())return change();ends?.();
+  const body=sheet.querySelector('#body'),feed=document.querySelector('#feed'),was=!sheet.hidden,kids=[...body.childNodes],old=was?sheet.cloneNode(false):null,y=body.scrollTop,inner=body.querySelector('.days'),iy=inner?.scrollTop,box=body.cloneNode(false),
+    drift=was?body.getAnimations({subtree:true}).filter(a=>a.animationName).map(a=>[a.effect.target,a.animationName,a.currentTime]):[];
+  if(was)for(const e of sheet.children)old.append(e===body?box:e.cloneNode(true));
+  const full=sheet.classList.contains('page');inside=true;try{change()}finally{inside=false}
+  const now=!sheet.hidden;if(was&&now&&kids[0]&&kids[0].parentNode===body)return; // it was the same page after all
+  const A=[],go=(e,from,to,ms,easing=SOFT,delay=0)=>{if(e)A.push(e.animate([from,to],{duration:ms,delay,easing,fill:'both'}))},wordsOf=b=>{const d=b.querySelector('.days'),l=b.querySelectorAll('.hm-in');return d?[d]:l.length?[...l]:[b]};
+  if(was&&!/100%/.test(sheet.style.transform+old.style.transform)){box.append(...kids);old.inert=true;old.setAttribute('aria-hidden','true');old.style.animation='none';old.style.transition='none';sheet.after(old);box.scrollTop=y;if(inner){inner.style.scrollSnapType='none';inner.scrollTop=iy}
+    for(const a of drift.length?box.getAnimations({subtree:true}):[]){const d=drift.find(d=>d[0]===a.effect.target&&d[1]===a.animationName);if(d)a.currentTime=d[2];a.pause()} // a moved picture goes on from where it was
+    if(full||now){go(old,{opacity:1},{opacity:0},190,'ease-out');for(const e of wordsOf(box))go(e,{opacity:1},{opacity:0},90,'ease-out')} // its words are gone before the new ones are there
+    else go(old,{transform:'none'},{transform:'translateY(100%)'},210,'cubic-bezier(.4,0,.8,.6)')}
+  if(now&&(was||sheet.classList.contains('page'))){const deep=sheet.dataset.kind==='day',from={opacity:0,transform:deep?'translateY(18px)':`translateX(${way*22}px)`};if(!was){go(sheet,{opacity:0},{opacity:1},200,'ease-out');go(feed,{opacity:1},{opacity:0},90,'ease-out')}
+    for(const e of[...wordsOf(body),sheet.querySelector('#sheetTitle')])go(e,from,{opacity:1,transform:'none'},220,SOFT,was?60:0)}
+  if(!now&&(!was||full))go(feed,{opacity:0},{opacity:1},220,'ease-out',was?40:0);
+  const end=ends=()=>{if(ends===end)ends=null;for(const a of A)a.cancel();old?.remove()};Promise.all(A.map(a=>a.finished)).then(end,()=>{})}

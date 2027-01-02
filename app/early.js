@@ -1,0 +1,2 @@
+// Before anything is drawn: which style is chosen, and light or dark, so that the opening already has the right logo. Everything else is set by app.js
+try{const s=JSON.parse(localStorage.stillwater||'{}'),d=document.documentElement.dataset;if(s.art==='neutral'){d.style='neutral';d.shade=s.shade==='light'||s.shade==='dark'?s.shade:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}}catch{}

@@ -27,6 +27,11 @@ export function bible(x){
   const nl=document.createElement('label'),nc=document.createElement('input');nl.className='rd-notes';nc.type='checkbox';nl.append('Notes from commentaries',nc);nc.onchange=()=>{x.notesOn(nc.checked);if(lent)lent.again();else if(read().way==='chapter'&&now){at=now.place()||at;draw()}};type.append(nl);
   /* the button steps aside while reading on, and comes back when scrolling up */
   let top=0;host.addEventListener('scroll',e=>{const t=e.target.scrollTop;if(!e.target.classList.contains('ch-scroll')||Math.abs(t-top)<8)return;aa.classList.toggle('rd-away',t>top&&t>40);top=t},{capture:true,passive:true});
+  /* while the words run in Speed, the page clears away; a tap anywhere brings it back */
+  const running=on=>document.body.classList.toggle('sp-on',on);
+  document.addEventListener('click',e=>{if(e.isTrusted&&document.body.classList.contains('sp-on')&&!e.target.closest('.sp-stage,.sp-verse,.sp-controls')){e.stopPropagation();e.preventDefault();ctl()?.pause()}},true);
+  /* the panel shows what the way being read can use: one verse at a time has no letters to choose */
+  const dress=w=>{type.dataset.way=w};
   type.addEventListener('keydown',e=>{if(e.key==='Escape'){fold(false);aa.focus()}});
   box.append(host);document.querySelector('#feed').after(box,bar,veil,type);
   let now=null,at=null,quiet=false,timer=0;
@@ -36,8 +41,8 @@ export function bible(x){
   function placed(p){const first=!at;at={b:p.b,c:p.c,v:p.v};x.place(at,quiet,first);clearTimeout(timer);if(p.last&&!quiet){const r={...at};timer=setTimeout(()=>{if(!document.hidden&&!box.hidden)x.done(r)},4000)}}
   function draw(){drop();const o={ref:at,onPlace:placed,busy:x.busy,size:size(),font:read().font};
     if(read().way==='chapter')now=chapter(host,{...o,books:x.books,load:x.load,name:x.heading,marks:x.marks,onMark:x.mark,onCopy:x.copy,onStudy:r=>x.study(r),onEdge:d=>x.edge(d),onHead:x.head,notes:x.notes,onNote:x.note});
-    else now=speed(host,{...o,load:async r=>(await x.load(r.b))[r.c-1]||[],next:r=>step(x.books,r,1),name:r=>x.heading(r.b,r.c)+(r.v?':'+r.v:''),wpm:read().wpm,onWpm:n=>{mem.wpm=n;keep()},onPlace:p=>placed({...p,last:p.v>=x.verses(p.b,p.c)})})
-    top=0;aa.classList.remove('rd-away');(host.querySelector('.sp-controls')||host).append(aa)}
+    else now=speed(host,{...o,load:async r=>(await x.load(r.b))[r.c-1]||[],next:r=>step(x.books,r,1),name:r=>x.heading(r.b,r.c)+(r.v?':'+r.v:''),wpm:read().wpm,onState:running,onWpm:n=>{mem.wpm=n;keep()},onPlace:p=>placed({...p,last:p.v>=x.verses(p.b,p.c)})})
+    top=0;aa.classList.remove('rd-away');(host.querySelector('.sp-controls')||host).append(aa);dress(read().way)}
   function choose(k){if(k===read().way)return;const from=at;mem.way=k;keep();fold(false);mark();if(k==='verses'){hide();bar.hidden=false;x.toVerses(from)}else{at=x.here();open(at,quiet)}}
   /* ref {b,c,v}. Returns false when the reader has chosen one verse at a time */
   function open(ref,q=false){quiet=q;bar.hidden=false;mark();if(read().way==='verses'){hide();bar.hidden=false;return false}at=ref;box.hidden=false;document.body.classList.add('reading');draw();return true}
@@ -46,8 +51,9 @@ export function bible(x){
   function lend(el,o){take();const q={way:o.way,el,at:{...o.ref}};lent=q;const placed=r=>{q.at={b:r.b,c:r.c,v:r.v};o.onPlace(q.at)};
     q.again=()=>{q.at=q.ctl?.place()||q.at;q.ctl?.close();el.replaceChildren();const s={ref:q.at,onPlace:placed,size:size(),font:read().font};
       q.ctl=q.way==='chapter'?chapter(el,{...s,books:[],load:o.load,name:o.name,marks:x.marks,onMark:x.mark,onCopy:x.copy,onStudy:r=>x.study(r,true),onEdge(){},notes:x.notes,onNote:(r,n)=>x.note(r,n,true)})
-        :speed(el,{...s,load:async r=>(await o.load(r.b))[r.c-1]||[],next:()=>null,name:r=>o.name()+(r.v?', verse '+r.v:''),wpm:read().wpm,onWpm:n=>{mem.wpm=n;keep()}});
-      aa.classList.remove('rd-away');(el.querySelector('.sp-controls')||el).append(aa);el.closest('.pr').append(veil,type);fold(false);mark()};q.again()}
+        :speed(el,{...s,load:async r=>(await o.load(r.b))[r.c-1]||[],next:()=>null,name:r=>o.name()+(r.v?', verse '+r.v:''),wpm:read().wpm,onState:running,onWpm:n=>{mem.wpm=n;keep()}});mark();dress(q.way)};q.again()}
+  /* a plan's page takes the button and its panel for as long as it is open, with its own switch between the ways on top. take() gives them back */
+  function panel(pr,foot,ways,w){type.querySelector('.duo')?.remove();type.prepend(ways);pr.append(veil,type);foot.append(aa);aa.classList.remove('rd-away');aa.setAttribute('aria-label','Way of reading, letters and size');dress(w)}
   /* the passage is closed, and the letters button goes back to the Bible tab */
-  function take(){if(!lent)return;const q=lent;lent=null;q.ctl?.close();fold(false);bar.after(veil,type);(host.querySelector('.sp-controls')||host).append(aa);mark()}
-  return{lend,take,lent:()=>lent&&(lent.ctl?.place()||lent.at),open,hide,on:()=>!box.hidden,whole:()=>read().way!=='verses',place:()=>now?.place()||at,resize:()=>now?.setSize(size()),repaint:()=>now?.repaint?.(),again:()=>{if(!box.hidden){at=now?.place()||at;draw()}},pause:()=>now?.pause?.()}}
+  function take(){const away=aa.closest('.pr');if(!lent&&!away)return;const q=lent;lent=null;q?.ctl?.close();fold(false);type.querySelector('.duo')?.remove();aa.setAttribute('aria-label','Letters and size');bar.after(veil,type);(host.querySelector('.sp-controls')||host).append(aa);mark();dress(read().way)}
+  return{lend,panel,fold:()=>fold(false),take,lent:()=>lent&&(lent.ctl?.place()||lent.at),open,hide,on:()=>!box.hidden,whole:()=>read().way!=='verses',place:()=>now?.place()||at,resize:()=>now?.setSize(size()),repaint:()=>now?.repaint?.(),again:()=>{if(!box.hidden){at=now?.place()||at;draw()}},pause:()=>now?.pause?.()}}

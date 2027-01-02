@@ -59,3 +59,10 @@ body.inday #tabbar{display:none}#sheet[data-kind=day]{padding:0;background:#1212
 #yp-go:not(#u#u#u){bottom:14px}#sheet[data-kind=plan]:not(.page) .sheetHead:not(#u){top:1.5rem}
 .duo button,#ver{min-height:44px}
 #sheet.page #yp-go:not(#u#u#u){bottom:calc(var(--tb) + .7rem)}
+.rd-type .duo [aria-pressed=true]:not(#u#u#u#u#u){color:var(--text)}
+.pr:not([data-way=verses]){--l-ink:var(--text);--l-soft:var(--mute)}
+
+/* where you are in the devotional, level with the buttons */
+.dat{position:absolute;z-index:2;left:1.7rem;top:var(--st);height:44px;margin:0;display:flex;align-items:center;font:600 1rem/1 var(--sans);color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6);pointer-events:none}
+/* the verse's own Share, on the first page of the devotional */
+.dsh.hm-b{display:inline-flex;gap:.5rem;margin:1.5rem 0 0;padding:0 1.3rem;border-radius:24px;background:rgba(20,24,30,.62);color:#fff;text-shadow:none}.dsh .i{width:1.3rem;height:1.3rem}
